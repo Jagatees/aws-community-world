@@ -121,7 +121,7 @@ Golden Jackets currently has 64 mapped profiles across five countries and includ
 
 Counts reflect the checked-in JSON files and change as refresh scripts are run.
 
-The [1 November 2026 refresh](docs/monthly-community-refresh-2026-11-01.md) added two Community Builders and 603 Student Builder Groups. New records have a `NEW` badge over their marker or portrait, including in grouped markers, Minimal, Gallery, Directory, and profile details. The badge means new in that directory; existing Builders newly recognized as Heroes are not counted as new people in the community.
+The [1 December 2026 refresh](docs/monthly-community-refresh-2026-12-01.md) added four Heroes, one Community Builder, and 15 User Groups. New records have a `NEW` badge over their marker or portrait, including in grouped markers, Minimal, Gallery, Directory, and profile details. The badge means new in that directory; existing Builders newly recognized as Heroes are not counted as new people in the community.
 
 ## Tech stack
 

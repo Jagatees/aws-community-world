@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { chromium } from 'playwright';
+import { mergeHeroDirectoryFields } from './community-data-merge.mjs';
 import { includeStudentGroupAdditions } from './student-group-additions.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -375,8 +376,9 @@ async function scrapeHeroes(page) {
   const heroesWithProfiles = await addHeroBuilderProfileUrls(page, rawHeroes, previousForHero);
   const heroesWithStoredCoordinates = heroesWithProfiles.map((hero) => {
     const previous = previousForHero(hero);
-    if (!previous || !canReuseCoordinates(hero, previous)) return hero;
-    return { ...hero, lat: Number(previous.lat), lng: Number(previous.lng) };
+    const mergedHero = mergeHeroDirectoryFields(hero, previous);
+    if (!previous || !canReuseCoordinates(mergedHero, previous)) return mergedHero;
+    return { ...mergedHero, lat: Number(previous.lat), lng: Number(previous.lng) };
   });
   const withCoordinates = await addCoordinates(heroesWithStoredCoordinates);
   const heroes = withCoordinates.map((hero) => {

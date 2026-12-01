@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-11-23T08:34:37.689Z",
+  "updatedAt": "2026-12-01T09:13:21.258Z",
   "snapshotTimeZone": "Asia/Singapore",
   "identityMethod": "Category-specific stable public identity, with Cloud Club and Student Builder Group names normalized across the rename.",
   "snapshots": [
@@ -16788,49 +16788,121 @@
       }
     },
     {
-      "date": "2026-11-23",
+      "date": "2026-12-01",
       "source": {
         "type": "working-tree"
       },
       "categories": {
         "heroes": {
-          "total": 255,
-          "classified": 248,
-          "unclassified": 7,
-          "coveragePercent": 97.3,
+          "total": 259,
+          "classified": 256,
+          "unclassified": 3,
+          "coveragePercent": 98.8,
           "regions": {
-            "north-america": 53,
+            "north-america": 54,
             "south-america": 14,
-            "europe": 76,
-            "asia": 85,
-            "africa": 6,
-            "oceania": 14
+            "europe": 78,
+            "asia": 89,
+            "africa": 5,
+            "oceania": 16
           },
           "changes": {
-            "added": 0,
-            "removed": 0,
-            "net": 0,
-            "retained": 255,
+            "added": 7,
+            "removed": 3,
+            "net": 4,
+            "retained": 252,
             "addedByRegion": {
-              "north-america": 0,
-              "south-america": 0,
+              "north-america": 1,
+              "south-america": 3,
               "europe": 0,
-              "asia": 0,
+              "asia": 2,
               "africa": 0,
-              "oceania": 0
+              "oceania": 1
             },
             "removedByRegion": {
               "north-america": 0,
-              "south-america": 0,
+              "south-america": 2,
               "europe": 0,
-              "asia": 0,
+              "asia": 1,
               "africa": 0,
               "oceania": 0
             },
             "addedUnclassified": 0,
             "removedUnclassified": 0,
-            "addedItems": [],
-            "removedItems": [],
+            "addedItems": [
+              {
+                "name": "Andres Moreno",
+                "location": "TX, United States",
+                "country": "United States",
+                "region": "north-america",
+                "url": "https://builder.aws.com/community/@andmoredev"
+              },
+              {
+                "name": "Geethika Guruge",
+                "location": "New Zealand",
+                "country": "New Zealand",
+                "region": "oceania",
+                "url": "https://builder.aws.com/community/@geethika"
+              },
+              {
+                "name": "Gerardo Enrique Paul Castro Arica",
+                "location": "Peru",
+                "country": "Peru",
+                "region": "south-america",
+                "url": "https://builder.aws.com/community/@gerardokaztro"
+              },
+              {
+                "name": "Jéssica Coelho",
+                "location": "Brazil",
+                "country": "Brazil",
+                "region": "south-america",
+                "url": "https://builder.aws.com/community/@jesscoelho"
+              },
+              {
+                "name": "Kazuho Cryer-Shinozuka",
+                "location": "Japan",
+                "country": "Japan",
+                "region": "asia",
+                "url": "https://builder.aws.com/community/@cryer"
+              },
+              {
+                "name": "Matias Kreder",
+                "location": "Argentina",
+                "country": "Argentina",
+                "region": "south-america",
+                "url": "https://builder.aws.com/community/@mkreder"
+              },
+              {
+                "name": "Mikey Fan",
+                "location": "Beijing, China",
+                "country": "China",
+                "region": "asia",
+                "url": "https://builder.aws.com/community/@mikeyfan"
+              }
+            ],
+            "removedItems": [
+              {
+                "name": "FAN GUIJU",
+                "location": "Beijing, China",
+                "country": "China",
+                "region": "asia",
+                "url": "https://builder.aws.com/community/@mikeyfan"
+              },
+              {
+                "name": "Gerardo Castro Arica",
+                "location": "Peru",
+                "country": "Peru",
+                "region": "south-america",
+                "url": "https://builder.aws.com/community/@gerardokaztro"
+              },
+              {
+                "name": "Matias Kreder [AWS Hero]",
+                "location": "Argentina",
+                "country": "Argentina",
+                "region": "south-america",
+                "url": "https://builder.aws.com/community/@mkreder"
+              }
+            ],
             "quality": {
               "confidence": "high",
               "comparable": true,
@@ -16841,29 +16913,29 @@
           }
         },
         "community-builders": {
-          "total": 3041,
-          "classified": 2891,
-          "unclassified": 150,
-          "coveragePercent": 95.1,
+          "total": 3042,
+          "classified": 3022,
+          "unclassified": 20,
+          "coveragePercent": 99.3,
           "regions": {
-            "north-america": 505,
-            "south-america": 259,
-            "europe": 572,
-            "asia": 1189,
-            "africa": 267,
-            "oceania": 99
+            "north-america": 491,
+            "south-america": 264,
+            "europe": 625,
+            "asia": 1263,
+            "africa": 274,
+            "oceania": 105
           },
           "changes": {
-            "added": 0,
+            "added": 1,
             "removed": 0,
-            "net": 0,
+            "net": 1,
             "retained": 3041,
             "addedByRegion": {
               "north-america": 0,
               "south-america": 0,
               "europe": 0,
               "asia": 0,
-              "africa": 0,
+              "africa": 1,
               "oceania": 0
             },
             "removedByRegion": {
@@ -16876,7 +16948,15 @@
             },
             "addedUnclassified": 0,
             "removedUnclassified": 0,
-            "addedItems": [],
+            "addedItems": [
+              {
+                "name": "Olaleye Aanuoluwapo Kayode",
+                "location": "Nigeria",
+                "country": "Nigeria",
+                "region": "africa",
+                "url": "https://builder.aws.com/community/@dgreatoak"
+              }
+            ],
             "removedItems": [],
             "quality": {
               "confidence": "high",
@@ -16888,43 +16968,178 @@
           }
         },
         "user-groups": {
-          "total": 609,
-          "classified": 608,
+          "total": 624,
+          "classified": 623,
           "unclassified": 1,
           "coveragePercent": 99.8,
           "regions": {
-            "north-america": 113,
+            "north-america": 118,
             "south-america": 98,
-            "europe": 164,
-            "asia": 182,
-            "africa": 33,
+            "europe": 167,
+            "asia": 184,
+            "africa": 38,
             "oceania": 18
           },
           "changes": {
-            "added": 0,
-            "removed": 0,
-            "net": 0,
-            "retained": 609,
+            "added": 17,
+            "removed": 2,
+            "net": 15,
+            "retained": 607,
             "addedByRegion": {
-              "north-america": 0,
-              "south-america": 0,
-              "europe": 0,
-              "asia": 0,
-              "africa": 0,
+              "north-america": 5,
+              "south-america": 1,
+              "europe": 4,
+              "asia": 2,
+              "africa": 5,
               "oceania": 0
             },
             "removedByRegion": {
               "north-america": 0,
-              "south-america": 0,
-              "europe": 0,
+              "south-america": 1,
+              "europe": 1,
               "asia": 0,
               "africa": 0,
               "oceania": 0
             },
             "addedUnclassified": 0,
             "removedUnclassified": 0,
-            "addedItems": [],
-            "removedItems": [],
+            "addedItems": [
+              {
+                "name": "AWS Detroit User Group",
+                "location": "Detroit, United States",
+                "country": "United States",
+                "region": "north-america",
+                "url": "https://www.meetup.com/detroit-aws-user-group"
+              },
+              {
+                "name": "AWS San Francisco User Group",
+                "location": "San Francisco, United States",
+                "country": "United States",
+                "region": "north-america",
+                "url": "https://www.meetup.com/aws-san-francisco-user-group"
+              },
+              {
+                "name": "AWS Twin Cities User Group",
+                "location": "Minneapolis, United States",
+                "country": "United States",
+                "region": "north-america",
+                "url": "https://www.meetup.com/aws-twin-cities-user-group"
+              },
+              {
+                "name": "AWS UG Women in Tech Islamabad",
+                "location": "Islamabad, Pakistan",
+                "country": "Pakistan",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-ug-women-in-tech-islamabad"
+              },
+              {
+                "name": "AWS User Group - Waterloo",
+                "location": "Waterloo, Canada",
+                "country": "Canada",
+                "region": "north-america",
+                "url": "https://www.meetup.com/aws-waterloo"
+              },
+              {
+                "name": "AWS User Group Barnsley",
+                "location": "Barnsley, United Kingdom",
+                "country": "United Kingdom",
+                "region": "europe",
+                "url": "https://www.meetup.com/aws-barnsley-tech-meetup/"
+              },
+              {
+                "name": "AWS User Group Bochum",
+                "location": "Bochum, Germany",
+                "country": "Germany",
+                "region": "europe",
+                "url": "https://www.meetup.com/bochum-meetup-and-explore-the-community-meetup-group/"
+              },
+              {
+                "name": "AWS User Group Ciudad de México",
+                "location": "Mexico City, Mexico",
+                "country": "Mexico",
+                "region": "north-america",
+                "url": "https://www.meetup.com/awsugcdmx/"
+              },
+              {
+                "name": "AWS User Group Cúcuta",
+                "location": "Cúcuta, Colombia",
+                "country": "Colombia",
+                "region": "south-america",
+                "url": "https://www.meetup.com/es/aws-user-group-cucuta/"
+              },
+              {
+                "name": "AWS User Group Derby",
+                "location": "Derby, United Kingdom",
+                "country": "United Kingdom",
+                "region": "europe",
+                "url": "https://www.meetup.com/techderby-aws-community/"
+              },
+              {
+                "name": "AWS User Group Ibadan",
+                "location": "Ibadan, Nigeria",
+                "country": "Nigeria",
+                "region": "africa",
+                "url": "https://www.meetup.com/ibadan-aws-users-meetup-group/"
+              },
+              {
+                "name": "AWS User Group Ilorin",
+                "location": "Ilorin, Nigeria",
+                "country": "Nigeria",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-user-group-ilorin/"
+              },
+              {
+                "name": "AWS User Group Lithuania",
+                "location": "Vilnius, Lithuania",
+                "country": "Lithuania",
+                "region": "europe",
+                "url": "https://www.meetup.com/aws-user-group-lithuania/"
+              },
+              {
+                "name": "AWS User Group Mukono",
+                "location": "Mukono, Uganda",
+                "country": "Uganda",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-user-group-mukono/"
+              },
+              {
+                "name": "AWS User Group Trivandrum",
+                "location": "Trivandrum, India",
+                "country": "India",
+                "region": "asia",
+                "url": "https://www.meetup.com/awsug-tvm/"
+              },
+              {
+                "name": "AWS User Group Uyo",
+                "location": "Uyo, Nigeria",
+                "country": "Nigeria",
+                "region": "africa",
+                "url": "https://www.meetup.com/meetup-group-vsqpotmf/"
+              },
+              {
+                "name": "AWS Womens User Group Warri",
+                "location": "Warri, Nigeria",
+                "country": "Nigeria",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-users-meetup-group-warri/"
+              }
+            ],
+            "removedItems": [
+              {
+                "name": "AWS UG Cúcuta",
+                "location": "Cúcuta, Colombia",
+                "country": "Colombia",
+                "region": "south-america",
+                "url": "https://www.meetup.com/aws-ug-cucuta"
+              },
+              {
+                "name": "AWS User Group Vilnius",
+                "location": "Vilnius, Lithuania",
+                "country": "Lithuania",
+                "region": "europe",
+                "url": "https://www.meetup.com/aws-user-group-vilnius-lithuania"
+              }
+            ],
             "quality": {
               "confidence": "high",
               "comparable": true,
@@ -17081,41 +17296,41 @@
   "analytics": {
     "period": {
       "startDate": "2026-03-29",
-      "endDate": "2026-11-23",
-      "daysCovered": 239
+      "endDate": "2026-12-01",
+      "daysCovered": 247
     },
     "global": {
-      "totalRecords": 5577,
-      "classifiedRecords": 5397,
-      "coveragePercent": 96.8,
+      "totalRecords": 5597,
+      "classifiedRecords": 5551,
+      "coveragePercent": 99.2,
       "snapshots": 41
     },
     "categories": {
       "heroes": {
         "baselineDate": "2026-03-29",
-        "currentDate": "2026-11-23",
+        "currentDate": "2026-12-01",
         "baselineTotal": 262,
-        "currentTotal": 255,
-        "currentCoveragePercent": 97.3,
+        "currentTotal": 259,
+        "currentCoveragePercent": 98.8,
         "periodChange": {
-          "added": 28,
+          "added": 32,
           "removed": 35,
-          "net": -7,
+          "net": -3,
           "retained": 227,
           "retentionPercent": 86.6,
           "addedByRegion": {
-            "north-america": 6,
-            "south-america": 3,
+            "north-america": 8,
+            "south-america": 5,
             "europe": 7,
             "asia": 10,
             "africa": 0,
-            "oceania": 0
+            "oceania": 2
           },
           "removedByRegion": {
             "north-america": 9,
-            "south-america": 1,
+            "south-america": 2,
             "europe": 13,
-            "asia": 9,
+            "asia": 8,
             "africa": 0,
             "oceania": 0
           },
@@ -17128,10 +17343,17 @@
               "url": "https://builder.aws.com/community/@alexlau811"
             },
             {
+              "name": "Andres Moreno",
+              "location": "TX, United States",
+              "country": "United States",
+              "region": "north-america",
+              "url": "https://builder.aws.com/community/@andmoredev"
+            },
+            {
               "name": "Austen Collins",
-              "location": "Location unavailable",
-              "country": null,
-              "region": null,
+              "location": "United States",
+              "country": "United States",
+              "region": "north-america",
               "url": "https://builder.aws.com/community/@austen"
             },
             {
@@ -17178,17 +17400,31 @@
             },
             {
               "name": "Eric Hammond",
-              "location": "CA, United States",
+              "location": "United States",
               "country": "United States",
               "region": "north-america",
               "url": "https://builder.aws.com/community/@esh"
             },
             {
-              "name": "FAN GUIJU",
-              "location": "Beijing, China",
-              "country": "China",
-              "region": "asia",
-              "url": "https://builder.aws.com/community/@mikeyfan"
+              "name": "Geethika Guruge",
+              "location": "New Zealand",
+              "country": "New Zealand",
+              "region": "oceania",
+              "url": "https://builder.aws.com/community/@geethika"
+            },
+            {
+              "name": "Gerardo Enrique Paul Castro Arica",
+              "location": "Peru",
+              "country": "Peru",
+              "region": "south-america",
+              "url": "https://builder.aws.com/community/@gerardokaztro"
+            },
+            {
+              "name": "Jéssica Coelho",
+              "location": "Brazil",
+              "country": "Brazil",
+              "region": "south-america",
+              "url": "https://builder.aws.com/community/@jesscoelho"
             },
             {
               "name": "Joanne Skiles",
@@ -17219,6 +17455,13 @@
               "url": "https://builder.aws.com/community/@juliafmorgado"
             },
             {
+              "name": "Kazuho Cryer-Shinozuka",
+              "location": "Japan",
+              "country": "Japan",
+              "region": "asia",
+              "url": "https://builder.aws.com/community/@cryer"
+            },
+            {
               "name": "Kohei \"Max\" MATSUSHITA",
               "location": "Japan",
               "country": "Japan",
@@ -17226,7 +17469,7 @@
               "url": "https://builder.aws.com/community/@maxjp"
             },
             {
-              "name": "Matias Kreder [AWS Hero]",
+              "name": "Matias Kreder",
               "location": "Argentina",
               "country": "Argentina",
               "region": "south-america",
@@ -17301,20 +17544,6 @@
               "country": "Romania",
               "region": "europe",
               "url": "https://builder.aws.com/community/@vlaaaaaaad"
-            },
-            {
-              "name": "Xiaofei Li",
-              "location": "Beijing, China",
-              "country": "China",
-              "region": "asia",
-              "url": "https://builder.aws.com/community/@xiaofei"
-            },
-            {
-              "name": "Zainab Maleki",
-              "location": "Location unavailable",
-              "country": null,
-              "region": null,
-              "url": "https://builder.aws.com/community/@zmaleki"
             }
           ],
           "removedItems": [
@@ -17410,6 +17639,13 @@
               "url": "https://builder.aws.com/community/@gauravkamboj"
             },
             {
+              "name": "Gerardo Castro Arica",
+              "location": "Peru",
+              "country": "Peru",
+              "region": "south-america",
+              "url": "https://builder.aws.com/community/@gerardokaztro"
+            },
+            {
               "name": "Gert Leenders",
               "location": "Belgium",
               "country": "Belgium",
@@ -17464,13 +17700,6 @@
               "country": "United States",
               "region": "north-america",
               "url": "https://builder.aws.com/community/@sqlbot"
-            },
-            {
-              "name": "Mikey Fan",
-              "location": "Beijing, China",
-              "country": "China",
-              "region": "asia",
-              "url": "https://builder.aws.com/community/@mikeyfan"
             },
             {
               "name": "Pamela Gotti",
@@ -17533,9 +17762,9 @@
         "regionGrowth": {
           "north-america": {
             "start": 54,
-            "current": 53,
-            "net": -1,
-            "growthPercent": -1.9
+            "current": 54,
+            "net": 0,
+            "growthPercent": 0
           },
           "south-america": {
             "start": 10,
@@ -17545,98 +17774,140 @@
           },
           "europe": {
             "start": 86,
-            "current": 76,
-            "net": -10,
-            "growthPercent": -11.6
+            "current": 78,
+            "net": -8,
+            "growthPercent": -9.3
           },
           "asia": {
             "start": 77,
-            "current": 85,
-            "net": 8,
-            "growthPercent": 10.4
+            "current": 89,
+            "net": 12,
+            "growthPercent": 15.6
           },
           "africa": {
             "start": 5,
-            "current": 6,
-            "net": 1,
-            "growthPercent": 20
+            "current": 5,
+            "net": 0,
+            "growthPercent": 0
           },
           "oceania": {
             "start": 16,
-            "current": 14,
-            "net": -2,
-            "growthPercent": -12.5
+            "current": 16,
+            "net": 0,
+            "growthPercent": 0
           }
         },
         "growthLeader": {
           "region": "asia",
           "start": 77,
-          "current": 85,
-          "net": 8,
-          "growthPercent": 10.4
+          "current": 89,
+          "net": 12,
+          "growthPercent": 15.6
         },
         "mostRepresented": {
           "region": "asia",
-          "total": 85
+          "total": 89
         },
         "peak": {
           "date": "2026-03-30",
           "total": 263
         },
         "latestMovement": {
-          "date": "2026-11-01",
-          "added": 2,
-          "removed": 2,
-          "net": 0,
-          "retained": 253,
+          "date": "2026-12-01",
+          "added": 7,
+          "removed": 3,
+          "net": 4,
+          "retained": 252,
           "addedByRegion": {
-            "north-america": 0,
-            "south-america": 0,
-            "europe": 1,
-            "asia": 0,
+            "north-america": 1,
+            "south-america": 3,
+            "europe": 0,
+            "asia": 2,
             "africa": 0,
-            "oceania": 0
+            "oceania": 1
           },
           "removedByRegion": {
             "north-america": 0,
-            "south-america": 0,
-            "europe": 1,
-            "asia": 0,
+            "south-america": 2,
+            "europe": 0,
+            "asia": 1,
             "africa": 0,
             "oceania": 0
           },
-          "addedUnclassified": 1,
-          "removedUnclassified": 1,
+          "addedUnclassified": 0,
+          "removedUnclassified": 0,
           "addedItems": [
             {
-              "name": "Johannes Koch",
-              "location": "Hesse, Germany",
-              "country": "Germany",
-              "region": "europe",
-              "url": "https://builder.aws.com/community/@lockhead"
+              "name": "Andres Moreno",
+              "location": "TX, United States",
+              "country": "United States",
+              "region": "north-america",
+              "url": "https://builder.aws.com/community/@andmoredev"
             },
             {
-              "name": "Zainab Maleki",
-              "location": "Location unavailable",
-              "country": null,
-              "region": null,
-              "url": "https://builder.aws.com/community/@zmaleki"
+              "name": "Geethika Guruge",
+              "location": "New Zealand",
+              "country": "New Zealand",
+              "region": "oceania",
+              "url": "https://builder.aws.com/community/@geethika"
+            },
+            {
+              "name": "Gerardo Enrique Paul Castro Arica",
+              "location": "Peru",
+              "country": "Peru",
+              "region": "south-america",
+              "url": "https://builder.aws.com/community/@gerardokaztro"
+            },
+            {
+              "name": "Jéssica Coelho",
+              "location": "Brazil",
+              "country": "Brazil",
+              "region": "south-america",
+              "url": "https://builder.aws.com/community/@jesscoelho"
+            },
+            {
+              "name": "Kazuho Cryer-Shinozuka",
+              "location": "Japan",
+              "country": "Japan",
+              "region": "asia",
+              "url": "https://builder.aws.com/community/@cryer"
+            },
+            {
+              "name": "Matias Kreder",
+              "location": "Argentina",
+              "country": "Argentina",
+              "region": "south-america",
+              "url": "https://builder.aws.com/community/@mkreder"
+            },
+            {
+              "name": "Mikey Fan",
+              "location": "Beijing, China",
+              "country": "China",
+              "region": "asia",
+              "url": "https://builder.aws.com/community/@mikeyfan"
             }
           ],
           "removedItems": [
             {
-              "name": "Johannes Koch [AWS Hero]",
-              "location": "Hesse, Germany",
-              "country": "Germany",
-              "region": "europe",
-              "url": "https://builder.aws.com/community/@lockhead"
+              "name": "FAN GUIJU",
+              "location": "Beijing, China",
+              "country": "China",
+              "region": "asia",
+              "url": "https://builder.aws.com/community/@mikeyfan"
             },
             {
-              "name": "Zainab",
-              "location": "Location unavailable",
-              "country": null,
-              "region": null,
-              "url": "https://builder.aws.com/community/@zmaleki"
+              "name": "Gerardo Castro Arica",
+              "location": "Peru",
+              "country": "Peru",
+              "region": "south-america",
+              "url": "https://builder.aws.com/community/@gerardokaztro"
+            },
+            {
+              "name": "Matias Kreder [AWS Hero]",
+              "location": "Argentina",
+              "country": "Argentina",
+              "region": "south-america",
+              "url": "https://builder.aws.com/community/@mkreder"
             }
           ],
           "quality": {
@@ -17650,23 +17921,23 @@
       },
       "community-builders": {
         "baselineDate": "2026-03-29",
-        "currentDate": "2026-11-23",
+        "currentDate": "2026-12-01",
         "baselineTotal": 2494,
-        "currentTotal": 3041,
-        "currentCoveragePercent": 95.1,
+        "currentTotal": 3042,
+        "currentCoveragePercent": 99.3,
         "periodChange": {
-          "added": 1112,
+          "added": 1113,
           "removed": 565,
-          "net": 547,
+          "net": 548,
           "retained": 1929,
           "retentionPercent": 77.3,
           "addedByRegion": {
-            "north-america": 190,
-            "south-america": 134,
-            "europe": 136,
-            "asia": 407,
-            "africa": 114,
-            "oceania": 31
+            "north-america": 178,
+            "south-america": 141,
+            "europe": 171,
+            "asia": 461,
+            "africa": 126,
+            "oceania": 36
           },
           "removedByRegion": {
             "north-america": 114,
@@ -17686,9 +17957,9 @@
             },
             {
               "name": "Aakash Rana",
-              "location": "United States",
-              "country": "United States",
-              "region": "north-america",
+              "location": "Nepal",
+              "country": "Nepal",
+              "region": "asia",
               "url": "https://builder.aws.com/community/@aakashrana"
             },
             {
@@ -17755,29 +18026,29 @@
               "url": "https://builder.aws.com/community/@jabel"
             },
             {
-              "name": "Abhishek  Joshi",
+              "name": "Abhishek Agarwal",
+              "location": "WA, United States",
+              "country": "United States",
+              "region": "north-america",
+              "url": "https://builder.aws.com/community/@agarabhishek"
+            },
+            {
+              "name": "Abhishek Gujjar",
+              "location": "Canada",
+              "country": "Canada",
+              "region": "north-america",
+              "url": "https://builder.aws.com/community/@abhishekgujjar"
+            },
+            {
+              "name": "Abhishek Joshi [Alumni Advisor]",
               "location": "Gujarat, India",
               "country": "India",
               "region": "asia",
               "url": "https://builder.aws.com/community/@abhishek52"
             },
             {
-              "name": "Abhishek Agarwal",
-              "location": "Location unavailable",
-              "country": null,
-              "region": null,
-              "url": "https://builder.aws.com/community/@agarabhishek"
-            },
-            {
-              "name": "Abhishek Gujjar",
-              "location": "NL, Canada",
-              "country": "Canada",
-              "region": "north-america",
-              "url": "https://builder.aws.com/community/@abhishekgujjar"
-            },
-            {
               "name": "Abhishek Mishra",
-              "location": "Telangana, India",
+              "location": "Haryana, India",
               "country": "India",
               "region": "asia",
               "url": "https://builder.aws.com/community/@abhishekmishra"
@@ -17819,7 +18090,7 @@
             },
             {
               "name": "Aditya Dubey",
-              "location": "Maharashtra, India",
+              "location": "India",
               "country": "India",
               "region": "asia",
               "url": "https://builder.aws.com/community/@adityadubey"
@@ -17875,14 +18146,14 @@
             },
             {
               "name": "Aileen Villanueva",
-              "location": "United States",
-              "country": "United States",
+              "location": "Mexico",
+              "country": "Mexico",
               "region": "north-america",
               "url": "https://builder.aws.com/community/@aileenvl"
             },
             {
               "name": "AJ",
-              "location": "CA, United States",
+              "location": "United States",
               "country": "United States",
               "region": "north-america",
               "url": "https://builder.aws.com/community/@ajwill"
@@ -18104,68 +18375,68 @@
         "regionGrowth": {
           "north-america": {
             "start": 364,
-            "current": 505,
-            "net": 141,
-            "growthPercent": 38.7
+            "current": 491,
+            "net": 127,
+            "growthPercent": 34.9
           },
           "south-america": {
             "start": 160,
-            "current": 259,
-            "net": 99,
-            "growthPercent": 61.9
+            "current": 264,
+            "net": 104,
+            "growthPercent": 65
           },
           "europe": {
             "start": 563,
-            "current": 572,
-            "net": 9,
-            "growthPercent": 1.6
+            "current": 625,
+            "net": 62,
+            "growthPercent": 11
           },
           "asia": {
             "start": 1048,
-            "current": 1189,
-            "net": 141,
-            "growthPercent": 13.5
+            "current": 1263,
+            "net": 215,
+            "growthPercent": 20.5
           },
           "africa": {
             "start": 224,
-            "current": 267,
-            "net": 43,
-            "growthPercent": 19.2
+            "current": 274,
+            "net": 50,
+            "growthPercent": 22.3
           },
           "oceania": {
             "start": 82,
-            "current": 99,
-            "net": 17,
-            "growthPercent": 20.7
+            "current": 105,
+            "net": 23,
+            "growthPercent": 28
           }
         },
         "growthLeader": {
-          "region": "north-america",
-          "start": 364,
-          "current": 505,
-          "net": 141,
-          "growthPercent": 38.7
+          "region": "asia",
+          "start": 1048,
+          "current": 1263,
+          "net": 215,
+          "growthPercent": 20.5
         },
         "mostRepresented": {
           "region": "asia",
-          "total": 1189
+          "total": 1263
         },
         "peak": {
           "date": "2026-05-07",
           "total": 3546
         },
         "latestMovement": {
-          "date": "2026-11-01",
-          "added": 2,
+          "date": "2026-12-01",
+          "added": 1,
           "removed": 0,
-          "net": 2,
-          "retained": 3039,
+          "net": 1,
+          "retained": 3041,
           "addedByRegion": {
             "north-america": 0,
             "south-america": 0,
-            "europe": 1,
-            "asia": 1,
-            "africa": 0,
+            "europe": 0,
+            "asia": 0,
+            "africa": 1,
             "oceania": 0
           },
           "removedByRegion": {
@@ -18180,18 +18451,11 @@
           "removedUnclassified": 0,
           "addedItems": [
             {
-              "name": "Manuel Tarouca Martins",
-              "location": "Portugal",
-              "country": "Portugal",
-              "region": "europe",
-              "url": "https://builder.aws.com/community/@matm"
-            },
-            {
-              "name": "Rishabh Singh",
-              "location": "Telangana, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://builder.aws.com/community/@singhrishabh1670"
+              "name": "Olaleye Aanuoluwapo Kayode",
+              "location": "Nigeria",
+              "country": "Nigeria",
+              "region": "africa",
+              "url": "https://builder.aws.com/community/@dgreatoak"
             }
           ],
           "removedItems": [],
@@ -18206,27 +18470,27 @@
       },
       "user-groups": {
         "baselineDate": "2026-03-29",
-        "currentDate": "2026-11-23",
+        "currentDate": "2026-12-01",
         "baselineTotal": 608,
-        "currentTotal": 609,
+        "currentTotal": 624,
         "currentCoveragePercent": 99.8,
         "periodChange": {
-          "added": 82,
-          "removed": 81,
-          "net": 1,
-          "retained": 527,
-          "retentionPercent": 86.7,
+          "added": 96,
+          "removed": 80,
+          "net": 16,
+          "retained": 528,
+          "retentionPercent": 86.8,
           "addedByRegion": {
-            "north-america": 16,
-            "south-america": 19,
-            "europe": 12,
-            "asia": 31,
-            "africa": 4,
+            "north-america": 21,
+            "south-america": 18,
+            "europe": 15,
+            "asia": 33,
+            "africa": 9,
             "oceania": 0
           },
           "removedByRegion": {
             "north-america": 18,
-            "south-america": 6,
+            "south-america": 5,
             "europe": 28,
             "asia": 16,
             "africa": 11,
@@ -18255,6 +18519,13 @@
               "url": "https://luma.com/aws-community-bay-area"
             },
             {
+              "name": "AWS Detroit User Group",
+              "location": "Detroit, United States",
+              "country": "United States",
+              "region": "north-america",
+              "url": "https://www.meetup.com/detroit-aws-user-group"
+            },
+            {
               "name": "AWS Global Community Gatherings",
               "location": "Japan, Japan",
               "country": "Japan",
@@ -18269,18 +18540,25 @@
               "url": "https://www.meetup.com/meetup-group-lgybodvb/"
             },
             {
+              "name": "AWS San Francisco User Group",
+              "location": "San Francisco, United States",
+              "country": "United States",
+              "region": "north-america",
+              "url": "https://www.meetup.com/aws-san-francisco-user-group"
+            },
+            {
+              "name": "AWS Twin Cities User Group",
+              "location": "Minneapolis, United States",
+              "country": "United States",
+              "region": "north-america",
+              "url": "https://www.meetup.com/aws-twin-cities-user-group"
+            },
+            {
               "name": "AWS UG Cloud Del Norte",
               "location": "El Paso, Texas, United States",
               "country": "United States",
               "region": "north-america",
               "url": "https://www.meetup.com/awsugclouddelnorte/"
-            },
-            {
-              "name": "AWS UG Cúcuta",
-              "location": "Cúcuta, Colombia",
-              "country": "Colombia",
-              "region": "south-america",
-              "url": "https://www.meetup.com/aws-ug-cucuta"
             },
             {
               "name": "AWS UG Maputo",
@@ -18290,11 +18568,25 @@
               "url": "https://www.meetup.com/aws-maputo"
             },
             {
+              "name": "AWS UG Women in Tech Islamabad",
+              "location": "Islamabad, Pakistan",
+              "country": "Pakistan",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-ug-women-in-tech-islamabad"
+            },
+            {
               "name": "AWS User Group - Takoradi",
               "location": "Takoradi, Ghana",
               "country": "Ghana",
               "region": "africa",
               "url": "https://www.meetup.com/aws-user-group-takoradi/"
+            },
+            {
+              "name": "AWS User Group - Waterloo",
+              "location": "Waterloo, Canada",
+              "country": "Canada",
+              "region": "north-america",
+              "url": "https://www.meetup.com/aws-waterloo"
             },
             {
               "name": "AWS User Group AI/ML India",
@@ -18330,6 +18622,20 @@
               "country": "Indonesia",
               "region": "asia",
               "url": "https://www.meetup.com/aws-user-group-bali/"
+            },
+            {
+              "name": "AWS User Group Barnsley",
+              "location": "Barnsley, United Kingdom",
+              "country": "United Kingdom",
+              "region": "europe",
+              "url": "https://www.meetup.com/aws-barnsley-tech-meetup/"
+            },
+            {
+              "name": "AWS User Group Bochum",
+              "location": "Bochum, Germany",
+              "country": "Germany",
+              "region": "europe",
+              "url": "https://www.meetup.com/bochum-meetup-and-explore-the-community-meetup-group/"
             },
             {
               "name": "AWS User Group Bodensee",
@@ -18400,48 +18706,6 @@
               "country": "China",
               "region": "asia",
               "url": "https://awscommunity.cn/cities/chongqing/"
-            },
-            {
-              "name": "AWS User Group Costa Rica",
-              "location": "San Jose, Costa Rica",
-              "country": "Costa Rica",
-              "region": "north-america",
-              "url": "https://www.meetup.com/aws-user-group-san-jose-costa-rica/"
-            },
-            {
-              "name": "AWS User Group DO-Santo Domingo",
-              "location": "Santo Domingo, Dominican Republic",
-              "country": "Dominican Republic",
-              "region": "north-america",
-              "url": "https://www.meetup.com/awsusergroupsantodomingo/"
-            },
-            {
-              "name": "AWS User Group Düsseldorf",
-              "location": "Düsseldorf, Germany",
-              "country": "Germany",
-              "region": "europe",
-              "url": "https://www.meetup.com/aws-user-group-dusseldorf/"
-            },
-            {
-              "name": "AWS User Group Edo. Méx. Cuautitlán Izcalli",
-              "location": "Cuautitlán Izcalli, Mexico",
-              "country": "Mexico",
-              "region": "north-america",
-              "url": "https://www.meetup.com/aws-user-group-edo-mex-zona-norte/"
-            },
-            {
-              "name": "AWS User Group Faisalabad",
-              "location": "Faisalabad, Pakistan",
-              "country": "Pakistan",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-user-group-faisalabad/"
-            },
-            {
-              "name": "AWS User Group Fortaleza",
-              "location": "Fortaleza, Brazil",
-              "country": "Brazil",
-              "region": "south-america",
-              "url": "https://www.meetup.com/aws-user-group-fortaleza/"
             }
           ],
           "removedItems": [
@@ -18635,13 +18899,6 @@
               "url": "https://www.meetup.com/aws-user-group-cremona/"
             },
             {
-              "name": "AWS User Group Cúcuta",
-              "location": "Cúcuta, Colombia",
-              "country": "Colombia",
-              "region": "south-america",
-              "url": "https://www.meetup.com/es/aws-user-group-cucuta/"
-            },
-            {
               "name": "AWS User Group Dominican Republic",
               "location": "Santo Domingo, Dominican Republic",
               "country": "Dominican Republic",
@@ -18654,15 +18911,22 @@
               "country": "United Kingdom",
               "region": "europe",
               "url": "https://www.meetup.com/east-midlands-aws-user-group/"
+            },
+            {
+              "name": "AWS User Group Escuintla",
+              "location": "Escuintla, Guatemala",
+              "country": "Guatemala",
+              "region": "north-america",
+              "url": "https://www.meetup.com/aws-user-group-escuintla/"
             }
           ]
         },
         "regionGrowth": {
           "north-america": {
             "start": 115,
-            "current": 113,
-            "net": -2,
-            "growthPercent": -1.7
+            "current": 118,
+            "net": 3,
+            "growthPercent": 2.6
           },
           "south-america": {
             "start": 86,
@@ -18672,21 +18936,21 @@
           },
           "europe": {
             "start": 180,
-            "current": 164,
-            "net": -16,
-            "growthPercent": -8.9
+            "current": 167,
+            "net": -13,
+            "growthPercent": -7.2
           },
           "asia": {
             "start": 167,
-            "current": 182,
-            "net": 15,
-            "growthPercent": 9
+            "current": 184,
+            "net": 17,
+            "growthPercent": 10.2
           },
           "africa": {
             "start": 40,
-            "current": 33,
-            "net": -7,
-            "growthPercent": -17.5
+            "current": 38,
+            "net": -2,
+            "growthPercent": -5
           },
           "oceania": {
             "start": 20,
@@ -18698,36 +18962,36 @@
         "growthLeader": {
           "region": "asia",
           "start": 167,
-          "current": 182,
-          "net": 15,
-          "growthPercent": 9
+          "current": 184,
+          "net": 17,
+          "growthPercent": 10.2
         },
         "mostRepresented": {
           "region": "asia",
-          "total": 182
+          "total": 184
         },
         "peak": {
-          "date": "2026-10-01",
-          "total": 609
+          "date": "2026-12-01",
+          "total": 624
         },
         "latestMovement": {
-          "date": "2026-11-01",
-          "added": 1,
-          "removed": 1,
-          "net": 0,
-          "retained": 608,
+          "date": "2026-12-01",
+          "added": 17,
+          "removed": 2,
+          "net": 15,
+          "retained": 607,
           "addedByRegion": {
-            "north-america": 1,
-            "south-america": 0,
-            "europe": 0,
-            "asia": 0,
-            "africa": 0,
+            "north-america": 5,
+            "south-america": 1,
+            "europe": 4,
+            "asia": 2,
+            "africa": 5,
             "oceania": 0
           },
           "removedByRegion": {
-            "north-america": 1,
-            "south-america": 0,
-            "europe": 0,
+            "north-america": 0,
+            "south-america": 1,
+            "europe": 1,
             "asia": 0,
             "africa": 0,
             "oceania": 0
@@ -18736,20 +19000,139 @@
           "removedUnclassified": 0,
           "addedItems": [
             {
-              "name": "AWS Community SF Bay Area",
-              "location": "San Mateo, California, USA, United States",
+              "name": "AWS Detroit User Group",
+              "location": "Detroit, United States",
               "country": "United States",
               "region": "north-america",
-              "url": "https://luma.com/aws-community-bay-area"
+              "url": "https://www.meetup.com/detroit-aws-user-group"
+            },
+            {
+              "name": "AWS San Francisco User Group",
+              "location": "San Francisco, United States",
+              "country": "United States",
+              "region": "north-america",
+              "url": "https://www.meetup.com/aws-san-francisco-user-group"
+            },
+            {
+              "name": "AWS Twin Cities User Group",
+              "location": "Minneapolis, United States",
+              "country": "United States",
+              "region": "north-america",
+              "url": "https://www.meetup.com/aws-twin-cities-user-group"
+            },
+            {
+              "name": "AWS UG Women in Tech Islamabad",
+              "location": "Islamabad, Pakistan",
+              "country": "Pakistan",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-ug-women-in-tech-islamabad"
+            },
+            {
+              "name": "AWS User Group - Waterloo",
+              "location": "Waterloo, Canada",
+              "country": "Canada",
+              "region": "north-america",
+              "url": "https://www.meetup.com/aws-waterloo"
+            },
+            {
+              "name": "AWS User Group Barnsley",
+              "location": "Barnsley, United Kingdom",
+              "country": "United Kingdom",
+              "region": "europe",
+              "url": "https://www.meetup.com/aws-barnsley-tech-meetup/"
+            },
+            {
+              "name": "AWS User Group Bochum",
+              "location": "Bochum, Germany",
+              "country": "Germany",
+              "region": "europe",
+              "url": "https://www.meetup.com/bochum-meetup-and-explore-the-community-meetup-group/"
+            },
+            {
+              "name": "AWS User Group Ciudad de México",
+              "location": "Mexico City, Mexico",
+              "country": "Mexico",
+              "region": "north-america",
+              "url": "https://www.meetup.com/awsugcdmx/"
+            },
+            {
+              "name": "AWS User Group Cúcuta",
+              "location": "Cúcuta, Colombia",
+              "country": "Colombia",
+              "region": "south-america",
+              "url": "https://www.meetup.com/es/aws-user-group-cucuta/"
+            },
+            {
+              "name": "AWS User Group Derby",
+              "location": "Derby, United Kingdom",
+              "country": "United Kingdom",
+              "region": "europe",
+              "url": "https://www.meetup.com/techderby-aws-community/"
+            },
+            {
+              "name": "AWS User Group Ibadan",
+              "location": "Ibadan, Nigeria",
+              "country": "Nigeria",
+              "region": "africa",
+              "url": "https://www.meetup.com/ibadan-aws-users-meetup-group/"
+            },
+            {
+              "name": "AWS User Group Ilorin",
+              "location": "Ilorin, Nigeria",
+              "country": "Nigeria",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-user-group-ilorin/"
+            },
+            {
+              "name": "AWS User Group Lithuania",
+              "location": "Vilnius, Lithuania",
+              "country": "Lithuania",
+              "region": "europe",
+              "url": "https://www.meetup.com/aws-user-group-lithuania/"
+            },
+            {
+              "name": "AWS User Group Mukono",
+              "location": "Mukono, Uganda",
+              "country": "Uganda",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-user-group-mukono/"
+            },
+            {
+              "name": "AWS User Group Trivandrum",
+              "location": "Trivandrum, India",
+              "country": "India",
+              "region": "asia",
+              "url": "https://www.meetup.com/awsug-tvm/"
+            },
+            {
+              "name": "AWS User Group Uyo",
+              "location": "Uyo, Nigeria",
+              "country": "Nigeria",
+              "region": "africa",
+              "url": "https://www.meetup.com/meetup-group-vsqpotmf/"
+            },
+            {
+              "name": "AWS Womens User Group Warri",
+              "location": "Warri, Nigeria",
+              "country": "Nigeria",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-users-meetup-group-warri/"
             }
           ],
           "removedItems": [
             {
-              "name": "Amazon Web Services - Bay Area",
-              "location": "San Mateo, California, USA, United States",
-              "country": "United States",
-              "region": "north-america",
-              "url": "https://luma.com/aws-community-bay-area"
+              "name": "AWS UG Cúcuta",
+              "location": "Cúcuta, Colombia",
+              "country": "Colombia",
+              "region": "south-america",
+              "url": "https://www.meetup.com/aws-ug-cucuta"
+            },
+            {
+              "name": "AWS User Group Vilnius",
+              "location": "Vilnius, Lithuania",
+              "country": "Lithuania",
+              "region": "europe",
+              "url": "https://www.meetup.com/aws-user-group-vilnius-lithuania"
             }
           ],
           "quality": {
@@ -18763,7 +19146,7 @@
       },
       "cloud-clubs": {
         "baselineDate": "2026-03-29",
-        "currentDate": "2026-11-23",
+        "currentDate": "2026-12-01",
         "baselineTotal": 623,
         "currentTotal": 1626,
         "currentCoveragePercent": 99.1,
@@ -19524,7 +19907,7 @@
       },
       "kiro-events": {
         "baselineDate": "2026-06-04",
-        "currentDate": "2026-11-23",
+        "currentDate": "2026-12-01",
         "baselineTotal": 17,
         "currentTotal": 8,
         "currentCoveragePercent": 12.5,
@@ -19828,7 +20211,7 @@
       },
       "community-days": {
         "baselineDate": "2026-07-18",
-        "currentDate": "2026-11-23",
+        "currentDate": "2026-12-01",
         "baselineTotal": 38,
         "currentTotal": 38,
         "currentCoveragePercent": 100,
@@ -20158,8 +20541,8 @@
       }
     },
     "upcoming": {
-      "total": 5,
-      "next30Days": 3,
+      "total": 3,
+      "next30Days": 2,
       "byRegion": {
         "north-america": 1,
         "south-america": 0,
@@ -20169,24 +20552,6 @@
         "oceania": 0
       },
       "items": [
-        {
-          "name": "AWS re:Invent 2026",
-          "location": "Online",
-          "country": "Online",
-          "region": null,
-          "url": "https://aws.amazon.com/events/reinvent/",
-          "category": "kiro-events",
-          "date": "2026-11-30T00:00:00.000Z"
-        },
-        {
-          "name": "Kiro Office Hours",
-          "location": "Online",
-          "country": "Online",
-          "region": null,
-          "url": "https://discord.gg/kirodotdev?event=1427356508974485664",
-          "category": "kiro-events",
-          "date": "2026-11-30T17:30:00.000Z"
-        },
         {
           "name": "Kiro Office Hours",
           "location": "Online",
