@@ -23,17 +23,13 @@
     "build:geolibre": "node scripts/build-geolibre-projects.mjs"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
     "@phosphor-icons/react": "^2.1.10",
     "@tailwindcss/vite": "^4.2.2",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/blob": "^2.5.0",
     "@vercel/speed-insights": "^2.0.0",
     "cobe": "^0.6.4",
     "d3-geo": "^3.1.1",
     "globe.gl": "^2.45.1",
-    "gsap": "^3.15.0",
-    "h3-js": "^4.4.0",
     "mapbox-gl": "^3.22.0",
     "maplibre-gl": "^6.2.0",
     "react": "^19.2.4",

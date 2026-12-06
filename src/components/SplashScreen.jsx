@@ -1,11 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import MobileHomeGlobe from './MobileHomeGlobe';
 import HomeSectionCycle from './HomeSectionCycle';
 import HomeSectionPreview from './HomeSectionPreview';
-import { HOME_COMMUNITY_MARKERS } from '../data/home-community-markers';
 import './SplashScreen.css';
-import kiroEvents from '../data/kiro-events.json';
-import builderEvents from '../data/builder-events.json';
+import { kiroEvents, builderEvents } from 'virtual:home-event-summary';
 import communityCounts from 'virtual:home-community-counts';
 import { isUpcomingEvent } from '../utils/upcomingEvents';
 
@@ -18,6 +16,13 @@ const COMMUNITY_STATS = [
   { key: 'golden-jackets', label: 'Golden Jackets', count: communityCounts['golden-jackets'], color: '#D4AF37' },
   { key: 'aws-ambassadors', label: 'AWS Ambassadors', count: communityCounts['aws-ambassadors'], color: '#2D72D2' },
 ];
+
+function getEventMarkers() {
+  return [...kiroEvents, ...builderEvents].filter(event => isUpcomingEvent(event)
+    && Number.isFinite(event.lat) && Number.isFinite(event.lng)
+    && (event.lat !== 0 || event.lng !== 0))
+    .map(event => ({ location: [event.lat, event.lng], size: 0.05 }));
+}
 
 function getEventStats() {
   const now = new Date();
@@ -85,8 +90,6 @@ function HomeSectionHighlights({ section, compact = false }) {
   );
 }
 
-const HOME_GLOBE_ROTATION_SPEED = 0.018;
-const EVENT_GLOBE_ROTATION_SPEED = 0.035;
 
 function AnimatedNumber({ target, duration = 1800, delay = 0 }) {
   const [value, setValue] = useState(0);
@@ -121,312 +124,6 @@ function AnimatedNumber({ target, duration = 1800, delay = 0 }) {
   return <span>{value.toLocaleString()}</span>;
 }
 
-function createAvatarElement(marker) {
-  const wrapper = document.createElement('div');
-  wrapper.title = `${marker.name} · ${marker.role}`;
-  wrapper.style.cssText = `
-    position: relative;
-    width: 30px;
-    height: 30px;
-    pointer-events: none;
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  `;
-
-  const face = document.createElement('span');
-  face.style.cssText = `
-    width: 30px;
-    height: 30px;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    border: 2px solid ${marker.color};
-    border-radius: 50%;
-    color: #FFFFFF;
-    background: #0d1e2e;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.55), 0 0 0 3px rgba(${marker.rgb},0.16);
-    font: 800 ${marker.badge.length > 2 ? '7px' : '9px'}/1 Arial, sans-serif;
-    letter-spacing: -0.02em;
-  `;
-
-  const categoryDot = document.createElement('span');
-  categoryDot.style.cssText = `
-    position: absolute;
-    right: -1px;
-    bottom: -1px;
-    width: 8px;
-    height: 8px;
-    border: 2px solid #071522;
-    border-radius: 50%;
-    background: ${marker.color};
-  `;
-
-  const showBadge = () => {
-    face.textContent = marker.badge;
-  };
-
-  if (!marker.image) {
-    showBadge();
-    wrapper.append(face, categoryDot);
-    return wrapper;
-  }
-
-  const img = document.createElement('img');
-  img.src = marker.image;
-  img.alt = marker.name;
-  img.draggable = false;
-  img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;';
-  img.onerror = () => {
-    img.remove();
-    showBadge();
-  };
-  face.appendChild(img);
-  wrapper.append(face, categoryDot);
-  return wrapper;
-}
-
-function createEventElement(event) {
-  const isKiro = event.category === 'kiro-events';
-  const color = isKiro ? '#8B5CF6' : event.category === 'builder-events' ? '#32C9D3' : '#FF9900';
-  const dateValue = event.date || event.startsAt;
-  const date = dateValue ? new Date(dateValue.includes('T') ? dateValue : `${dateValue}T12:00:00`) : null;
-  const day = date && !Number.isNaN(date.getTime()) ? date.getDate() : '--';
-  const wrapper = document.createElement('div');
-  wrapper.title = event.name;
-  wrapper.style.cssText = `
-    position: relative;
-    width: 40px;
-    height: 46px;
-    display: grid;
-    place-items: start center;
-    pointer-events: none;
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-    filter: drop-shadow(0 7px 8px rgba(0,0,0,0.5));
-  `;
-
-  const pin = document.createElement('span');
-  pin.style.cssText = `
-    width: 34px;
-    height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid ${color};
-    border-radius: 50% 50% 50% 5px;
-    background: linear-gradient(135deg, ${color} 0 16%, rgba(8, 22, 36, 0.98) 17% 100%);
-    box-shadow: 0 0 0 4px ${color}24, inset 0 0 0 1px rgba(255,255,255,0.1);
-    transform: rotate(-45deg);
-  `;
-
-  const face = document.createElement('span');
-  face.style.cssText = `
-    width: 25px;
-    height: 25px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    transform: rotate(45deg);
-    color: #FFFFFF;
-    line-height: 1;
-  `;
-
-  const brand = document.createElement('span');
-  brand.style.cssText = `
-    color: ${color};
-    font-size: ${isKiro ? '5px' : '6px'};
-    font-weight: 900;
-    letter-spacing: 0.08em;
-  `;
-  brand.textContent = isKiro ? 'KIRO' : 'AWS';
-
-  const dateNumber = document.createElement('span');
-  dateNumber.style.cssText = `
-    display: grid;
-    place-items: center;
-    min-width: 15px;
-    height: 12px;
-    border-radius: 3px;
-    background: rgba(255,255,255,0.1);
-    font-size: 10px;
-    font-weight: 900;
-  `;
-  dateNumber.textContent = `${day}`;
-
-  const pulse = document.createElement('span');
-  pulse.style.cssText = `
-    position: absolute;
-    left: 50%;
-    bottom: 1px;
-    width: 14px;
-    height: 4px;
-    border-radius: 50%;
-    background: ${color};
-    opacity: 0.28;
-    transform: translateX(-50%);
-    filter: blur(2px);
-  `;
-
-  face.append(brand, dateNumber);
-  pin.appendChild(face);
-  wrapper.append(pin, pulse);
-  return wrapper;
-}
-
-function shuffled(values) {
-  const next = [...values];
-  for (let index = next.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1));
-    [next[index], next[swapIndex]] = [next[swapIndex], next[index]];
-  }
-  return next;
-}
-
-function OrbitGlobe({ isEvents }) {
-  const containerRef = useRef(null);
-  const globeRef = useRef(null);
-  const rafRef = useRef(null);
-  const timersRef = useRef([]);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-    const container = containerRef.current;
-    let cancelled = false;
-
-    // Event data stays lazy; the home globe uses the small balanced preview set.
-    const markerDataPromise = isEvents
-      ? import('../data/kiro-events.json').then(({ default: kiroEvents }) => [
-        ...kiroEvents.map((event) => ({ ...event, category: 'kiro-events' })),
-        ...builderEvents,
-      ])
-      : Promise.resolve(HOME_COMMUNITY_MARKERS);
-
-    Promise.all([
-      import('globe.gl'),
-      markerDataPromise,
-    ]).then(([{ default: Globe }, markerData]) => {
-      if (cancelled || !containerRef.current) return;
-
-      const validMarkers = markerData.filter((marker) => (
-        (!isEvents || isUpcomingEvent(marker)) &&
-        Number.isFinite(Number(marker.lat)) &&
-        Number.isFinite(Number(marker.lng)) &&
-        !(Number(marker.lat) === 0 && Number(marker.lng) === 0)
-      ));
-      const markers = isEvents ? shuffled(validMarkers) : validMarkers;
-
-      let globe;
-      try {
-        globe = Globe()(container);
-      } catch (error) {
-        console.warn('Splash globe failed, using static fallback.', error);
-        if (!cancelled) setFailed(true);
-        return;
-      }
-
-      globe
-        .backgroundColor('rgba(0,0,0,0)')
-        .showAtmosphere(true)
-        .atmosphereColor('#4a90d9')
-        .atmosphereAltitude(0.18)
-        .globeImageUrl('/textures/earth-blue-marble.jpg')
-        .bumpImageUrl('/textures/earth-topology.png')
-        .showGraticules(false)
-        .pointOfView({ lat: 20, lng: 0, altitude: 2.2 })
-        .htmlElementsData(markers)
-        .htmlLat('lat')
-        .htmlLng('lng')
-        .htmlAltitude(0.06)
-        .htmlTransitionDuration(0)
-        .htmlElement(isEvents ? createEventElement : createAvatarElement);
-
-      const controls = globe.controls();
-      if (controls) {
-        controls.enableZoom = false;
-        controls.enablePan = false;
-        controls.enableRotate = false;
-        controls.minDistance = globe.getGlobeRadius() * 1.01;
-      }
-
-      // Keep the avatar overlay layer below app z-index
-      requestAnimationFrame(() => {
-        container.querySelectorAll('div[style*="pointer-events: none"]').forEach((el) => {
-          el.style.zIndex = '1';
-        });
-      });
-
-      globeRef.current = globe;
-
-      const tick = () => {
-        if (globeRef.current) {
-          const pov = globeRef.current.pointOfView();
-          globeRef.current.pointOfView({
-            lat: pov.lat,
-            lng: pov.lng + (isEvents ? EVENT_GLOBE_ROTATION_SPEED : HOME_GLOBE_ROTATION_SPEED),
-            altitude: pov.altitude,
-          });
-        }
-        rafRef.current = requestAnimationFrame(tick);
-      };
-      rafRef.current = requestAnimationFrame(tick);
-
-      const observer = new ResizeObserver(() => {
-        if (globeRef.current && containerRef.current) {
-          globeRef.current
-            .width(containerRef.current.clientWidth)
-            .height(containerRef.current.clientHeight);
-        }
-      });
-      observer.observe(container);
-      globeRef.current._observer = observer;
-    }).catch((error) => {
-      console.warn('Splash globe assets failed, using static fallback.', error);
-      if (!cancelled) setFailed(true);
-    });
-
-    return () => {
-      cancelled = true;
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      timersRef.current.forEach((timerId) => {
-        window.clearTimeout(timerId);
-        window.clearInterval(timerId);
-      });
-      timersRef.current = [];
-      if (globeRef.current?._observer) globeRef.current._observer.disconnect();
-      const renderer = globeRef.current?.renderer?.();
-      globeRef.current?._destructor?.();
-      renderer?.dispose?.();
-      renderer?.forceContextLoss?.();
-      container.innerHTML = '';
-      globeRef.current = null;
-    };
-  }, [isEvents]);
-
-  if (failed) {
-    return (
-      <div
-        aria-hidden="true"
-        style={{
-          width: '100%',
-          height: '100%',
-          overflow: 'hidden',
-          background: 'radial-gradient(circle at center, rgba(55, 97, 135, 0.34), rgba(9, 17, 26, 0.08) 58%, transparent 76%)',
-        }}
-      />
-    );
-  }
-
-  return (
-    <div
-      ref={containerRef}
-      style={{ width: '100%', height: '100%', overflow: 'hidden' }}
-    />
-  );
-}
-
 function CommunityGuideLinks() {
   return (
     <nav className="splash-guides" aria-label="AWS community guides">
@@ -439,6 +136,7 @@ function CommunityGuideLinks() {
 
 function MobileSplashHome({ onStart, exiting, activeSection, onSectionChange }) {
   const isEvents = activeSection === 'events';
+  const eventMarkers = useMemo(() => isEvents ? getEventMarkers() : [], [isEvents]);
   const content = SECTION_PREVIEWS[activeSection];
   const isGlobe = !content;
   const stats = isEvents ? getEventStats() : COMMUNITY_STATS;
@@ -454,7 +152,7 @@ function MobileSplashHome({ onStart, exiting, activeSection, onSectionChange }) 
 
       <main className="mobile-home__main">
         {isGlobe && <div className="mobile-home__globe-stage">
-          <MobileHomeGlobe isEvents={isEvents} />
+          <MobileHomeGlobe isEvents={isEvents} eventMarkers={eventMarkers} />
         </div>}
 
         <div className="mobile-home__copy">
@@ -523,6 +221,7 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
     !window.matchMedia('(max-width: 767px), (pointer: coarse), (prefers-reduced-motion: reduce)').matches
   ));
   const isEvents = previewSection === 'events';
+  const eventMarkers = useMemo(() => isEvents ? getEventMarkers() : [], [isEvents]);
   const content = SECTION_PREVIEWS[previewSection];
   const stats = isEvents ? getEventStats() : COMMUNITY_STATS;
   const total = stats.reduce((sum, stat) => sum + (stat.excludeFromTotal ? 0 : stat.count), 0);
@@ -572,9 +271,8 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
       className="splash-home absolute inset-0 z-50 flex overflow-hidden aws-shell-bg-dark"
       data-home-section={previewSection}
       style={{
-        transition: 'opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1), filter 0.65s cubic-bezier(0.4, 0, 0.2, 1)',
+        transition: 'opacity 180ms ease-out',
         opacity: exiting ? 0 : 1,
-        filter: exiting ? 'brightness(1.5)' : 'brightness(1)',
         pointerEvents: exiting ? 'none' : 'auto',
       }}
     >
@@ -594,7 +292,7 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
           width: '48%',
           minWidth: '300px',
           flexShrink: 0,
-          transition: 'opacity 0.35s ease, transform 0.45s cubic-bezier(0.4, 0, 0.2, 1)',
+          transition: 'opacity 150ms ease-out, transform 180ms ease-out',
           opacity: exiting ? 0 : 1,
           transform: exiting ? 'translateX(-50px)' : 'translateX(0)',
         }}
@@ -745,11 +443,11 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
         className="home-section-visual relative flex-1"
         style={{
           minWidth: 0,
-          transition: 'transform 0.65s cubic-bezier(0.4, 0, 0.2, 1)',
+          transition: 'transform 180ms ease-out',
           transform: exiting ? 'scale(1.06)' : 'scale(1)',
         }}
       >
-        {content ? <HomeSectionPreview key={previewSection} section={previewSection} stats={COMMUNITY_STATS} /> : showGlobe && !exiting ? <OrbitGlobe isEvents={isEvents} /> : (
+        {content ? <HomeSectionPreview key={previewSection} section={previewSection} stats={COMMUNITY_STATS} /> : showGlobe && !exiting ? <MobileHomeGlobe isEvents={isEvents} eventMarkers={eventMarkers} /> : (
           <div
             aria-hidden="true"
             style={{

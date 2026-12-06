@@ -1,4 +1,6 @@
-import { lazy, Suspense, useState, useCallback, useEffect, useMemo } from 'react';
+import { lazy, Suspense, useState, useCallback, useEffect, useMemo, useDeferredValue } from 'react';
+import { CATEGORY_COLORS, CATEGORY_LABELS, VALID_CATEGORIES, ICON_VIEW_CATEGORIES, EVENT_CATEGORIES, TIMED_EVENT_CATEGORIES, EVENT_TOOLBAR_CATEGORIES, NEW_ARRIVAL_CATEGORIES } from './utils/categoryMeta';
+import LoadingState from './components/LoadingState';
 import { SparkleIcon } from '@phosphor-icons/react';
 import Header from './components/Header';
 import TabNav from './components/TabNav';
@@ -35,36 +37,6 @@ const BuilderLoftsScene = lazy(() => import('./components/BuilderLoftsScene'));
 const WorkshopsPage = lazy(() => import('./components/WorkshopsPage'));
 const ScrapbookScene = lazy(() => import('./components/ScrapbookScene'));
 
-const CATEGORY_COLORS = {
-  heroes: '#FF9900',
-  'community-builders': '#1A9C3E',
-  'user-groups': '#00A1C9',
-  'cloud-clubs': '#BF0816',
-  'kiro-ambassadors': '#8B5CF6',
-  'kiro-events': '#7B61FF',
-  'builder-events': '#32C9D3',
-  'community-days': '#FF9900',
-  'builder-lofts': '#FFB454',
-  'aws-ambassadors': '#2D72D2',
-  'golden-jackets': '#D4AF37',
-  news: '#FF9900',
-};
-
-const CATEGORY_LABELS = {
-  heroes: 'Heroes',
-  'community-builders': 'Community Builders',
-  'user-groups': 'User Groups',
-  'cloud-clubs': 'Student Builder Groups',
-  'kiro-ambassadors': 'Kiro',
-  'kiro-events': 'Kiro Events',
-  'builder-events': 'Builder Center Events',
-  'community-days': 'Community Days',
-  'builder-lofts': 'Builder Lofts',
-  'aws-ambassadors': 'Ambassadors',
-  'golden-jackets': 'Golden Jackets',
-  news: 'News',
-};
-
 const DEFAULT_ROUTE_STATE = {
   activeCategory: 'heroes',
   selectedTag: null,
@@ -78,17 +50,11 @@ const DEFAULT_ROUTE_STATE = {
   searchQuery: '',
 };
 
-const VALID_CATEGORIES = new Set(Object.keys(CATEGORY_LABELS));
 const GLOBE_DESIGNS = ['orbit', 'classic', 'sleek', 'flat', 'geolibre', 'icons', 'list', 'calendar', 'experimental'];
 const VALID_GLOBE_DESIGNS = new Set([...GLOBE_DESIGNS, 'insights', 'workshops', 'scrapbook']);
 const MOBILE_GLOBE_DESIGNS = ['sleek', 'flat', 'icons', 'list', 'calendar'];
 const DESKTOP_GLOBE_DESIGNS = ['orbit', 'sleek', 'flat', 'icons', 'list', 'calendar'];
 const COMPACT_VIEWPORT_QUERY = '(max-width: 767px), (max-height: 480px) and (max-width: 900px)';
-const ICON_VIEW_CATEGORIES = new Set(['heroes', 'community-builders', 'user-groups', 'cloud-clubs', 'kiro-ambassadors', 'aws-ambassadors', 'golden-jackets']);
-const EVENT_CATEGORIES = new Set(['builder-events', 'kiro-events', 'community-days', 'builder-lofts', 'news']);
-const TIMED_EVENT_CATEGORIES = new Set(['builder-events', 'kiro-events', 'community-days']);
-const EVENT_TOOLBAR_CATEGORIES = new Set(['builder-events', 'kiro-events']);
-const NEW_ARRIVAL_CATEGORIES = new Set(['heroes', 'community-builders', 'user-groups', 'cloud-clubs']);
 
 function isCompactViewport() {
   return typeof window !== 'undefined' && window.matchMedia(COMPACT_VIEWPORT_QUERY).matches;
@@ -235,7 +201,9 @@ const loadCobeGlobeScene = () => import('./components/GlobeScene');
 const CobeGlobeScene = lazy(loadCobeGlobeScene);
 const ClassicGlobeScene = lazy(() => import('./components/ClassicGlobeScene'));
 const MapboxGlobeScene = lazy(() => import('./components/MapboxGlobeScene'));
-const MapboxFlatScene = lazy(() => import('./components/MapboxFlatScene'));
+function MapboxFlatScene(props) {
+  return <MapboxGlobeScene {...props} variant="flat" />;
+}
 const SvgFlatMapScene = lazy(() => import('./components/FlatMapScene'));
 const CommunityDaysScene = lazy(() => import('./components/CommunityDaysScene'));
 const ExperimentalGlobeScene = lazy(() => import('./components/ExperimentalGlobeScene'));
@@ -271,6 +239,7 @@ export default function App() {
   const [workshopFilters, setWorkshopFilters] = useState(routeState.workshopFilters || DEFAULT_WORKSHOP_FILTERS);
   const [calendarMonth, setCalendarMonth] = useState(routeState.calendarMonth);
   const [searchQuery, setSearchQuery] = useState(routeState.searchQuery);
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [eventNow, setEventNow] = useState(() => new Date());
   const isTimedEventView = TIMED_EVENT_CATEGORIES.has(activeCategory);
   const isEventToolbarView = EVENT_TOOLBAR_CATEGORIES.has(activeCategory);
@@ -439,7 +408,7 @@ export default function App() {
   );
 
   const locationFilteredMembers = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLocaleLowerCase();
+    const normalizedQuery = deferredSearchQuery.trim().toLocaleLowerCase();
     return members.filter((member) => {
       if (newOnly && !member.isNew) return false;
       if (selectedTag && member.tag !== selectedTag && !member.tags?.includes(selectedTag)) return false;
@@ -450,7 +419,7 @@ export default function App() {
       if (normalizedQuery && !getMemberSearchText(member).includes(normalizedQuery)) return false;
       return true;
     });
-  }, [members, newOnly, searchQuery, selectedTag, selectedRegions, selectedCountries, activeCategory, eventFilters]);
+  }, [members, newOnly, deferredSearchQuery, selectedTag, selectedRegions, selectedCountries, activeCategory, eventFilters]);
 
   const directoryMembers = useMemo(() => {
     const events = isTimedEventView ? locationFilteredMembers.filter(member => matchesEventStatus(member, eventStatus, eventNow)) : locationFilteredMembers;
@@ -639,7 +608,7 @@ export default function App() {
 
   const handleSplashStart = useCallback(() => {
     setSplashExiting(true);
-    setTimeout(() => setShowSplash(false), 700);
+    setTimeout(() => setShowSplash(false), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
   }, []);
 
   const handleMarkerClick = useCallback((member) => {
@@ -1676,7 +1645,7 @@ export default function App() {
     </div>
 
     {showSplash && (
-      <Suspense fallback={<div style={{ position: 'absolute', inset: 0, background: '#07111a' }} />}>
+      <Suspense fallback={<LoadingState message="Opening AWS Community World..." />}>
         <SplashScreen
           onStart={handleSplashStart}
           exiting={splashExiting}

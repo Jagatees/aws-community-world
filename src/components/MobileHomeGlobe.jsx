@@ -88,7 +88,7 @@ function projectMarker([latitude, longitude], phi, width, height, globeScale) {
   };
 }
 
-export default function MobileHomeGlobe({ isEvents = false }) {
+export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT_MARKERS }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const labelRefs = useRef([]);
@@ -195,7 +195,7 @@ export default function MobileHomeGlobe({ isEvents = false }) {
           glowColor: [0.2, 0.56, 0.9],
           scale: globeScale,
           offset: [0, Math.round(size.height * GLOBE_OFFSET_RATIO)],
-          markers: isEvents ? EVENT_MARKERS : COMMUNITY_MARKERS,
+          markers: isEvents ? eventMarkers : COMMUNITY_MARKERS,
           opacity: 1,
           onRender: (state) => {
             if (!reducedMotionQuery.matches) {
@@ -224,7 +224,7 @@ export default function MobileHomeGlobe({ isEvents = false }) {
       document.removeEventListener('visibilitychange', syncRendererVisibility);
       globe?.destroy();
     };
-  }, [isEvents]);
+  }, [isEvents, eventMarkers]);
 
   return (
     <div

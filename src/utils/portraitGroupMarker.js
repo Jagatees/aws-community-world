@@ -10,10 +10,9 @@ const CATEGORY_PLACEHOLDERS = {
 export const PORTRAIT_GROUP_CATEGORIES = new Set(['heroes', 'community-builders', 'cloud-clubs']);
 
 export function getPortraitGroupCount(cluster) {
-  if (cluster.members.length === 1 && cluster.members[0]?.clusterOnly) {
-    return cluster.members[0].builderCount || 1;
-  }
-  return cluster.members.length;
+  return cluster.members.length === 1 && cluster.members[0]?.clusterOnly
+    ? (cluster.members[0].builderCount || 1)
+    : cluster.members.length;
 }
 
 export function getPortraitGroupMembers(cluster) {
@@ -30,100 +29,48 @@ export function getPortraitGroupMembers(cluster) {
   return cluster.members;
 }
 
-export function getPortraitPlaceholder(category) {
-  return CATEGORY_PLACEHOLDERS[category] || CATEGORY_PLACEHOLDERS.heroes;
-}
+export const getPortraitPlaceholder = (category) => CATEGORY_PLACEHOLDERS[category] || CATEGORY_PLACEHOLDERS.heroes;
+export const getMapboxPortraitSeparation = (zoom) => Math.min(Math.max((zoom - 1.15) / 1.75, 0), 1);
 
-export function getMapboxPortraitSeparation(zoom) {
-  return Math.min(Math.max((zoom - 1.15) / 1.75, 0), 1);
-}
-
-function getAvatarLayout(count, index) {
-  if (count === 1) {
-    return { size: 36, x: 0, y: 0, spreadX: 0, spreadY: 0, zIndex: 2 };
-  }
-
-  if (count === 2) {
-    return index === 0
-      ? { size: 34, x: -10, y: 0, spreadX: -5, spreadY: 0, zIndex: 2 }
-      : { size: 34, x: 10, y: 0, spreadX: 5, spreadY: 0, zIndex: 1 };
-  }
-
-  const layouts = [
-    { size: 34, x: 0, y: 7, spreadX: 0, spreadY: 1, zIndex: 3 },
-    { size: 29, x: -16, y: -7, spreadX: -5, spreadY: -2, zIndex: 2 },
-    { size: 29, x: 16, y: -7, spreadX: 5, spreadY: -2, zIndex: 1 },
-  ];
-  return layouts[index];
-}
+const AVATAR_LAYOUTS = {
+  1: [{ size: 36, x: 0, y: 0, sx: 0, sy: 0, z: 2 }],
+  2: [{ size: 34, x: -10, y: 0, sx: -5, sy: 0, z: 2 }, { size: 34, x: 10, y: 0, sx: 5, sy: 0, z: 1 }],
+  3: [{ size: 34, x: 0, y: 7, sx: 0, sy: 1, z: 3 }, { size: 29, x: -16, y: -7, sx: -5, sy: -2, z: 2 }, { size: 29, x: 16, y: -7, sx: 5, sy: -2, z: 1 }],
+};
 
 export function createPortraitGroupAvatar(cluster, { category, color, darkMode, separation = 0 }) {
-  const previewMembers = getPortraitGroupMembers(cluster).slice(0, PREVIEW_COUNT);
-  const placeholderUrl = getPortraitPlaceholder(category);
+  const preview = getPortraitGroupMembers(cluster).slice(0, PREVIEW_COUNT);
+  const placeholder = getPortraitPlaceholder(category);
+  const border = darkMode ? '#0B1824' : '#FFFFFF';
+  const bg = category === 'heroes' ? '#232F3E' : (darkMode ? '#152534' : '#FFFFFF');
   const root = document.createElement('div');
   root.dataset.portraitClusterMarker = 'true';
+  root.style.cssText = 'position:relative;width:78px;height:58px';
   root.style.setProperty('--portrait-separation', String(separation));
-  root.style.position = 'relative';
-  root.style.width = '78px';
-  root.style.height = '58px';
 
-  previewMembers.forEach((member, index) => {
-    const layout = getAvatarLayout(previewMembers.length, index);
+  const layouts = AVATAR_LAYOUTS[preview.length] || AVATAR_LAYOUTS[3];
+  preview.forEach((member, i) => {
+    const l = layouts[i];
     const avatar = document.createElement('div');
-    avatar.style.position = 'absolute';
-    avatar.style.left = '50%';
-    avatar.style.top = '50%';
-    avatar.style.width = `${layout.size}px`;
-    avatar.style.height = `${layout.size}px`;
-    avatar.style.display = 'grid';
-    avatar.style.placeItems = 'center';
-    avatar.style.overflow = 'hidden';
-    avatar.style.borderRadius = '999px';
-    avatar.style.border = `2px solid ${darkMode ? '#0B1824' : '#FFFFFF'}`;
-    avatar.style.background = category === 'heroes' ? '#232F3E' : (darkMode ? '#152534' : '#FFFFFF');
-    avatar.style.boxShadow = index === 0
-      ? `0 0 0 1px ${color}, 0 5px 12px rgba(0, 0, 0, ${darkMode ? '.42' : '.24'})`
-      : `0 3px 9px rgba(0, 0, 0, ${darkMode ? '.38' : '.2'})`;
-    avatar.style.transform = `translate(-50%, -50%) translate(calc(${layout.x}px + var(--portrait-separation) * ${layout.spreadX}px), calc(${layout.y}px + var(--portrait-separation) * ${layout.spreadY}px))`;
-    avatar.style.transition = 'transform 90ms linear';
-    avatar.style.zIndex = String(layout.zIndex);
-    const imageUrl = getMemberImage(member);
-    const image = document.createElement('img');
-    image.src = imageUrl || placeholderUrl;
-    image.alt = '';
-    image.draggable = false;
-    image.decoding = 'async';
-    image.style.width = '100%';
-    image.style.height = '100%';
-    image.style.objectFit = imageUrl ? 'cover' : 'contain';
-    image.style.padding = imageUrl ? '0' : '5px';
-    avatar.appendChild(image);
+    const shadow = i === 0
+      ? `0 0 0 1px ${color},0 5px 12px rgba(0,0,0,${darkMode ? '.42' : '.24'})`
+      : `0 3px 9px rgba(0,0,0,${darkMode ? '.38' : '.2'})`;
+    avatar.style.cssText = `position:absolute;left:50%;top:50%;width:${l.size}px;height:${l.size}px;display:grid;place-items:center;overflow:hidden;border-radius:999px;border:2px solid ${border};background:${bg};box-shadow:${shadow};transform:translate(-50%,-50%) translate(calc(${l.x}px + var(--portrait-separation,0) * ${l.sx}px),calc(${l.y}px + var(--portrait-separation,0) * ${l.sy}px));transition:transform 90ms linear;z-index:${l.z}`;
+    const src = getMemberImage(member);
+    const img = document.createElement('img');
+    img.src = src || placeholder;
+    img.alt = '';
+    img.draggable = false;
+    img.decoding = 'async';
+    img.style.cssText = `width:100%;height:100%;object-fit:${src ? 'cover' : 'contain'};padding:${src ? '0' : '5px'}`;
+    avatar.appendChild(img);
     root.appendChild(avatar);
   });
 
-  const countBadge = document.createElement('div');
-  countBadge.textContent = String(getPortraitGroupCount(cluster));
-  countBadge.style.position = 'absolute';
-  countBadge.style.left = '50%';
-  countBadge.style.top = '50%';
-  countBadge.style.minWidth = '23px';
-  countBadge.style.height = '23px';
-  countBadge.style.padding = '0 5px';
-  countBadge.style.borderRadius = '999px';
-  countBadge.style.display = 'grid';
-  countBadge.style.placeItems = 'center';
-  countBadge.style.background = color;
-  countBadge.style.color = category === 'cloud-clubs' ? '#FFFFFF' : '#0F1923';
-  countBadge.style.border = `2px solid ${darkMode ? '#0B1824' : '#FFFFFF'}`;
-  countBadge.style.fontSize = '9px';
-  countBadge.style.fontWeight = '900';
-  countBadge.style.lineHeight = '1';
-  countBadge.style.boxShadow = `0 3px 8px rgba(0, 0, 0, ${darkMode ? '.38' : '.2'})`;
-  countBadge.style.transform = 'translate(calc(11px + var(--portrait-separation) * 4px), calc(8px + var(--portrait-separation) * 2px))';
-  countBadge.style.transition = 'transform 90ms linear';
-  countBadge.style.zIndex = '4';
-
-  root.appendChild(countBadge);
+  const badge = document.createElement('div');
+  badge.textContent = String(getPortraitGroupCount(cluster));
+  badge.style.cssText = `position:absolute;left:50%;top:50%;min-width:23px;height:23px;padding:0 5px;border-radius:999px;display:grid;place-items:center;background:${color};color:${category === 'cloud-clubs' ? '#FFFFFF' : '#0F1923'};border:2px solid ${border};font-size:9px;font-weight:900;line-height:1;box-shadow:0 3px 8px rgba(0,0,0,${darkMode ? '.38' : '.2'});transform:translate(calc(11px + var(--portrait-separation,0) * 4px),calc(8px + var(--portrait-separation,0) * 2px));transition:transform 90ms linear;z-index:4`;
+  root.appendChild(badge);
   return root;
 }
 
@@ -132,12 +79,6 @@ export function createPortraitFallback(category, darkMode) {
   logo.src = getPortraitPlaceholder(category);
   logo.alt = '';
   logo.draggable = false;
-  logo.style.width = '34px';
-  logo.style.height = '34px';
-  logo.style.padding = '5px';
-  logo.style.objectFit = 'contain';
-  logo.style.borderRadius = '999px';
-  logo.style.border = `2px solid ${darkMode ? '#0B1824' : '#FFFFFF'}`;
-  logo.style.background = category === 'heroes' ? '#232F3E' : (darkMode ? '#152534' : '#FFFFFF');
+  logo.style.cssText = `width:34px;height:34px;padding:5px;object-fit:contain;border-radius:999px;border:2px solid ${darkMode ? '#0B1824' : '#FFFFFF'};background:${category === 'heroes' ? '#232F3E' : (darkMode ? '#152534' : '#FFFFFF')}`;
   return logo;
 }
