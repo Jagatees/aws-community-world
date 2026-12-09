@@ -134,6 +134,17 @@ function CommunityGuideLinks() {
   );
 }
 
+function AwardBadge({ mobile = false }) {
+  return (
+    <p className={`home-award-badge${mobile ? ' home-award-badge--mobile' : ''}`}>
+      <span className="home-award-badge__icon" aria-hidden="true">🏆</span>
+      <span>
+        <strong>Winner</strong> · AWS APJC Community Leaders Awards 2026: "Invent &amp; Simplify"
+      </span>
+    </p>
+  );
+}
+
 function MobileSplashHome({ onStart, exiting, activeSection, onSectionChange }) {
   const isEvents = activeSection === 'events';
   const eventMarkers = useMemo(() => isEvents ? getEventMarkers() : [], [isEvents]);
@@ -156,6 +167,7 @@ function MobileSplashHome({ onStart, exiting, activeSection, onSectionChange }) 
         </div>}
 
         <div className="mobile-home__copy">
+          <AwardBadge mobile />
           <span className="mobile-home__eyebrow">AWS</span>
           <h1 id="mobile-home-title">
             <HomeSectionCycle mobile activeSection={activeSection} onChange={onSectionChange} />
@@ -297,6 +309,7 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
           transform: exiting ? 'translateX(-50px)' : 'translateX(0)',
         }}
       >
+        <AwardBadge />
         <div
           style={{
             color: '#FF9900',

@@ -38,6 +38,50 @@
   margin-bottom: auto;
 }
 
+.home-award-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 1.4rem;
+  padding: 0.4rem 0.85rem 0.4rem 0.45rem;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.16), rgba(255, 153, 0, 0.06));
+  color: #e9dcb4;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  text-shadow: none;
+}
+
+.home-award-badge strong {
+  color: #ffd76a;
+  font-weight: 750;
+}
+
+.home-award-badge__icon {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(212, 175, 55, 0.22);
+  font-size: 0.85rem;
+}
+
+.home-award-badge--mobile {
+  margin-bottom: 0.85rem;
+  font-size: 0.68rem;
+}
+
+.home-award-badge--mobile .home-award-badge__icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  font-size: 0.72rem;
+}
+
 .splash-source {
   margin-top: 1.5rem;
   color: #8295a6;
