@@ -49,7 +49,10 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
   const currentClusters = category === 'community-days'
     ? (communityDaysExpanded ? expandedCommunityDays : clusterLevels[0])
     : clusterLevels[clusterLevel];
-  const clusterScope = useMemo(() => ({}), [clusterLevels, expandedCommunityDays, darkMode]);
+  const clusterScope = useMemo(
+    () => ({ clusterLevels, expandedCommunityDays, darkMode }),
+    [clusterLevels, expandedCommunityDays, darkMode]
+  );
 
   useEffect(() => { onMarkerClickRef.current = onMarkerClick; }, [onMarkerClick]);
   useEffect(() => { if (cardOpen) pause(); else resume(); }, [cardOpen, pause, resume]);

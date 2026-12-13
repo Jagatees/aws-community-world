@@ -16,9 +16,9 @@ function WorkshopPreview() {
         <div className="home-workshop-lines"><i /><i /><i /><i /></div>
         <div className="home-workshop-run"><LightningIcon weight="fill" /><span>Learn by doing</span><i /></div>
       </div>
-      <div className="home-service-tile home-service-tile--lambda"><img src="/aws-service-icons/Arch_AWS-Lambda_48.svg" alt="" /><span>Lambda</span></div>
-      <div className="home-service-tile home-service-tile--bedrock"><img src="/aws-service-icons/Arch_Amazon-Bedrock_48.svg" alt="" /><span>Bedrock</span></div>
-      <div className="home-service-tile home-service-tile--storage"><img src="/aws-service-icons/Arch_Amazon-Simple-Storage-Service_48.svg" alt="" /><span>Amazon S3</span></div>
+      <div className="home-service-tile home-service-tile--lambda"><img decoding="async" loading="lazy" src="/aws-service-icons/Arch_AWS-Lambda_48.svg" alt="" /><span>Lambda</span></div>
+      <div className="home-service-tile home-service-tile--bedrock"><img decoding="async" loading="lazy" src="/aws-service-icons/Arch_Amazon-Bedrock_48.svg" alt="" /><span>Bedrock</span></div>
+      <div className="home-service-tile home-service-tile--storage"><img decoding="async" loading="lazy" src="/aws-service-icons/Arch_Amazon-Simple-Storage-Service_48.svg" alt="" /><span>Amazon S3</span></div>
       <span className="home-preview-spark home-preview-spark--one"><SparkleIcon weight="fill" /></span>
       <span className="home-preview-caption">A little curiosity. A lot to build.</span>
     </div>
@@ -34,13 +34,13 @@ function ScrapbookPreview() {
         <div className="home-scrapbook-page home-scrapbook-page--left">
           <span className="home-scrapbook-kicker">AWS COMMUNITY</span>
           <strong>Little moments.<br /><em>Big memories.</em></strong>
-          <div className="home-scrapbook-photo"><img src="/scrapbook/kiro-world.webp" alt="" /><span>better together</span></div>
+          <div className="home-scrapbook-photo"><img decoding="async" loading="lazy" src="/scrapbook/kiro-world.webp" alt="" /><span>better together</span></div>
           <span className="home-scrapbook-tape" />
         </div>
         <div className="home-scrapbook-page home-scrapbook-page--right">
           <span className="home-scrapbook-date">A page of possibilities</span>
           <div className="home-scrapbook-note"><CloudIcon weight="duotone" /><span>Made of people.<br />Full of ideas.</span></div>
-          <img className="home-scrapbook-sticker" src="/scrapbook/stickers/coding-duck.webp" alt="" />
+          <img decoding="async" loading="lazy" className="home-scrapbook-sticker" src="/scrapbook/stickers/coding-duck.webp" alt="" />
           <span className="home-scrapbook-doodle"><SparkleIcon weight="fill" /></span>
           <span className="home-scrapbook-page-number">01</span>
         </div>

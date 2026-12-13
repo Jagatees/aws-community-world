@@ -249,7 +249,7 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
               }}
             >
               {marker.image ? (
-                <img
+                <img decoding="async"
                   src={marker.image}
                   alt=""
                   loading="eager"

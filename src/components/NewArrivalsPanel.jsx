@@ -30,7 +30,7 @@ function ArrivalAvatar({ member, darkMode }) {
       }}
     >
       {showImage ? (
-        <img
+        <img decoding="async" loading="lazy"
           src={imageUrl}
           alt=""
           onError={() => setFailed(true)}

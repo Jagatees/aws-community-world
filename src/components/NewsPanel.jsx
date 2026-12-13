@@ -65,14 +65,14 @@ function NewsCard({ item, darkMode, selected, onSelect, cardRef }) {
     >
       {item.imageUrl ? (
         <div className="h-36 w-full overflow-hidden">
-          <img src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" />
+          <img decoding="async" loading="lazy" src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" />
         </div>
       ) : null}
 
       <div className="flex flex-col gap-3 p-4">
         <div className="flex items-center gap-3">
           {item.authorAvatarUrl ? (
-            <img
+            <img decoding="async" loading="lazy"
               src={item.authorAvatarUrl}
               alt={item.authorName}
               className="h-9 w-9 flex-shrink-0 rounded-full object-cover"

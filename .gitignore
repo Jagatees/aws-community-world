@@ -15,6 +15,8 @@ dist-ssr
 # Local screenshots and generated benchmark runs
 tmp/
 performance/results/
+brag-output/
+brag-output-*/
 
 # Editor directories and files
 .vscode/*

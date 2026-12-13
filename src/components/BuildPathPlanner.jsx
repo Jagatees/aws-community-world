@@ -97,7 +97,7 @@ function SelectField({ label, value, onChange, children }) {
 
 function ServiceBadge({ service }) {
   const icon = serviceIcons[service.id];
-  return <span className="path-service-icon">{icon?.src ? <img src={icon.src} alt="" /> : service.name.slice(0, 2).toUpperCase()}</span>;
+  return <span className="path-service-icon">{icon?.src ? <img decoding="async" loading="lazy" src={icon.src} alt="" /> : service.name.slice(0, 2).toUpperCase()}</span>;
 }
 
 export default function BuildPathPlanner({ darkMode, onBack, initialServiceId = '' }) {

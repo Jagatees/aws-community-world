@@ -107,6 +107,7 @@ export default function GlobeViewControls({ globeDesign, availableGlobeDesigns, 
                             touchAction: 'manipulation',
                           }}
                           aria-label={`Zoom ${dir}`}
+                          title={`Zoom ${dir}`}
                         >
                           {label}
                         </button>
@@ -131,6 +132,7 @@ export default function GlobeViewControls({ globeDesign, availableGlobeDesigns, 
                         whiteSpace: 'nowrap',
                       }}
                       aria-label="Near me"
+                      title="Find AWS community near your location"
                     >
                       {nearMeLoading ? 'Locating...' : 'Near Me'}
                     </button>

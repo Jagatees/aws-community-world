@@ -79,7 +79,21 @@ export default function TabNav({
   const navRef = useRef(null);
   const indicatorRef = useRef(null);
   const buttonRefs = useRef({});
+  const searchInputRef = useRef(null);
   const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    const focusSearchOnSlash = (event) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
+      if (!searchInputRef.current) return;
+      event.preventDefault();
+      searchInputRef.current.focus();
+    };
+    window.addEventListener('keydown', focusSearchOnSlash);
+    return () => window.removeEventListener('keydown', focusSearchOnSlash);
+  }, []);
 
   useEffect(() => {
     const nav = navRef.current;
@@ -187,19 +201,20 @@ export default function TabNav({
           return (
             <button
               key={key}
+              type="button"
               ref={(el) => { buttonRefs.current[key] = el; }}
               role="tab"
               aria-selected={isActive}
               onClick={() => onChange(key)}
               className="category-tab-button"
               style={{
-                padding: '12px 20px',
+                padding: '12px 15px',
                 background: 'transparent',
                 color: isActive ? activeText : inactiveText,
                 border: 'none',
                 borderBottom: '3px solid transparent',
                 cursor: 'pointer',
-                fontSize: '14px',
+                fontSize: '13.5px',
                 fontWeight: isActive ? '600' : '400',
                 transition: 'color 0.2s, background 0.2s',
                 whiteSpace: 'nowrap',
@@ -257,9 +272,13 @@ export default function TabNav({
           <MagnifyingGlassIcon size={16} weight="bold" aria-hidden="true" />
           <span className="sr-only">Search this directory</span>
           <input
+            ref={searchInputRef}
             type="search"
             value={searchQuery}
             onChange={(event) => onSearchChange?.(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') event.currentTarget.blur();
+            }}
             placeholder="Search people, groups or places"
             aria-label={`Search ${activeCategory.replaceAll('-', ' ')}`}
           />

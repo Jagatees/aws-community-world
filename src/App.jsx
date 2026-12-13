@@ -1496,6 +1496,7 @@ export default function App() {
                             touchAction: 'manipulation',
                           }}
                           aria-label="Zoom out"
+                          title="Zoom out"
                         >
                           -
                         </button>
@@ -1514,6 +1515,7 @@ export default function App() {
                             touchAction: 'manipulation',
                           }}
                           aria-label="Zoom in"
+                          title="Zoom in"
                         >
                           +
                         </button>
@@ -1537,6 +1539,7 @@ export default function App() {
                           whiteSpace: 'nowrap',
                         }}
                         aria-label="Near me"
+                        title="Find AWS community near your location"
                       >
                         {nearMeLoading ? 'Locating...' : 'Near Me'}
                       </button>

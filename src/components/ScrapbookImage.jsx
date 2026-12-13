@@ -135,7 +135,7 @@ export default function ScrapbookImage({ image, selected, onSelect, onChange, on
     onFocus={() => onSelect(image.id)}
     onKeyDown={handleKey}
   >
-    <img className="sb-community-image-photo" src={image.src} alt={image.caption || 'Community photo'} draggable="false" />
+    <img decoding="async" loading="lazy" className="sb-community-image-photo" src={image.src} alt={image.caption || 'Community photo'} draggable="false" />
     <figcaption>{editingCaption ? <input
       ref={captionRef}
       className="sb-image-caption-input"

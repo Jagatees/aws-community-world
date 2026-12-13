@@ -28,12 +28,19 @@ export default function TagFilter({ tags, selected, onChange, darkMode }) {
 
   return (
     <>
-      <button style={selected === null ? activeStyle : inactiveStyle} onClick={() => onChange(null)}>
+      <button
+        type="button"
+        aria-pressed={selected === null}
+        style={selected === null ? activeStyle : inactiveStyle}
+        onClick={() => onChange(null)}
+      >
         All
       </button>
       {tags.map((tag) => (
         <button
           key={tag}
+          type="button"
+          aria-pressed={selected === tag}
           style={selected === tag ? activeStyle : inactiveStyle}
           onClick={() => onChange(selected === tag ? null : tag)}
         >

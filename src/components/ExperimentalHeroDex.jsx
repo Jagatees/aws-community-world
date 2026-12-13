@@ -48,7 +48,7 @@ function LeaderAvatar({ leader }) {
   const showImage = imageUrl && !imageUrl.includes('default-avatar') && !failed;
 
   return showImage ? (
-    <img
+    <img decoding="async"
       className="hero-scan__leader-avatar"
       src={imageUrl}
       alt=""
@@ -132,7 +132,7 @@ function Portrait({ hero, category, config, eager = false }) {
     return (
       <span className="hero-dex__placeholder">
         {showCountryFlag ? (
-          <img
+          <img decoding="async"
             className="hero-dex__flag"
             src={countryFlagUrl}
             alt={`${getMemberCountry(hero)} flag`}
@@ -143,7 +143,7 @@ function Portrait({ hero, category, config, eager = false }) {
         ) : placeholderFailed || !config.fallbackLogo ? (
           <span className="hero-dex__initials">{initials(hero?.name)}</span>
         ) : (
-          <img
+          <img decoding="async"
             className="hero-dex__placeholder-logo"
             src={config.fallbackLogo}
             alt=""
@@ -162,7 +162,7 @@ function Portrait({ hero, category, config, eager = false }) {
       <span className="hero-dex__image-loader" aria-hidden="true">
         <span className="hero-dex__image-loader-mark">AWS</span>
       </span>
-      <img
+      <img decoding="async"
         className="hero-dex__portrait-image"
         src={imageUrl}
         alt={`${hero.name} leader`}

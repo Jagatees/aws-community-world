@@ -174,7 +174,7 @@ export default function CommunityDaySingaporeApp() {
           </div>
         </div>
         <div className="cd-hero-media">
-          <img src="/community-day-singapore-hero.webp" alt="Singapore downtown towers and sheltered walkways at blue hour" />
+          <img decoding="async" loading="lazy" src="/community-day-singapore-hero.webp" alt="Singapore downtown towers and sheltered walkways at blue hour" />
         </div>
       </section>
 
@@ -193,12 +193,12 @@ export default function CommunityDaySingaporeApp() {
           <>
             <div className="cd-controls">
               <div className="cd-segment cd-view-toggle" aria-label="Schedule view">
-                <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')} aria-label="List view"><List size={18} /></button>
-                <button className={view === 'calendar' ? 'active' : ''} onClick={() => setView('calendar')} aria-label="Calendar view"><CalendarBlank size={18} /></button>
+                <button type="button" className={view === 'list' ? 'active' : ''} onClick={() => setView('list')} aria-label="List view"><List size={18} /></button>
+                <button type="button" className={view === 'calendar' ? 'active' : ''} onClick={() => setView('calendar')} aria-label="Calendar view"><CalendarBlank size={18} /></button>
               </div>
               <div className="cd-segment cd-status-toggle" aria-label="Session filter">
                 {['upcoming', 'favourites', 'past'].map((item) => (
-                  <button key={item} className={status === item ? 'active' : ''} onClick={() => setStatus(item)}>
+                  <button type="button" key={item} className={status === item ? 'active' : ''} onClick={() => setStatus(item)}>
                     {item === 'favourites' && <Star size={13} weight={status === item ? 'fill' : 'regular'} />} {item}
                   </button>
                 ))}
@@ -207,7 +207,7 @@ export default function CommunityDaySingaporeApp() {
 
             <div className="cd-track-scroll" aria-label="Track filters">
               {TRACKS.map((item) => (
-                <button key={item.id} className={`cd-track cd-track-${item.id} ${track === item.id ? 'active' : ''}`} onClick={() => setTrack(item.id)}>
+                <button type="button" key={item.id} className={`cd-track cd-track-${item.id} ${track === item.id ? 'active' : ''}`} onClick={() => setTrack(item.id)}>
                   <span />{item.label}
                 </button>
               ))}
@@ -226,7 +226,7 @@ export default function CommunityDaySingaporeApp() {
                 <div className="cd-session-list">
                   {filteredSessions.map((session) => (
                     <article className="cd-session-row" key={session.id}>
-                      <button className="cd-session-open" onClick={() => setSelectedSession(session)}>
+                      <button type="button" className="cd-session-open" onClick={() => setSelectedSession(session)}>
                         <div className="cd-session-time"><strong>{formatTime(session.start)}</strong><small>{minutesBetween(session.start, session.end)}m</small></div>
                         <div className="cd-session-copy">
                           <span className={`cd-session-type track-${session.track}`}>{session.type}</span>
@@ -235,7 +235,7 @@ export default function CommunityDaySingaporeApp() {
                         </div>
                         <CaretRight size={16} className="cd-row-arrow" />
                       </button>
-                      <button className={`cd-star ${favourites.includes(session.id) ? 'active' : ''}`} onClick={() => toggleFavourite(session)} aria-label={`${favourites.includes(session.id) ? 'Remove' : 'Add'} ${session.title} ${favourites.includes(session.id) ? 'from' : 'to'} favourites`}>
+                      <button type="button" className={`cd-star ${favourites.includes(session.id) ? 'active' : ''}`} onClick={() => toggleFavourite(session)} aria-label={`${favourites.includes(session.id) ? 'Remove' : 'Add'} ${session.title} ${favourites.includes(session.id) ? 'from' : 'to'} favourites`}>
                         <Star size={20} weight={favourites.includes(session.id) ? 'fill' : 'regular'} />
                       </button>
                     </article>
@@ -244,7 +244,7 @@ export default function CommunityDaySingaporeApp() {
               ) : (
                 <div className="cd-calendar-grid">
                   {filteredSessions.map((session) => (
-                    <button key={session.id} className={`cd-calendar-card track-${session.track}`} onClick={() => setSelectedSession(session)}>
+                    <button type="button" key={session.id} className={`cd-calendar-card track-${session.track}`} onClick={() => setSelectedSession(session)}>
                       <span>{formatTime(session.start)} · {session.room}</span><strong>{session.title}</strong><small>{session.speaker}</small>
                       <Star size={16} weight={favourites.includes(session.id) ? 'fill' : 'regular'} />
                     </button>
@@ -286,18 +286,18 @@ export default function CommunityDaySingaporeApp() {
             <div className="cd-route-sheet">
               <h2>MRT route</h2>
               <div className="cd-route-tabs">
-                {Object.entries(ROUTES).map(([id, item]) => <button key={id} className={routeId === id ? 'active' : ''} onClick={() => { setRouteId(id); setRouteStep(0); }}><b>{item.code}</b><span>{item.station}<small>{routeId === id ? 'Selected' : 'Alternative'}</small></span></button>)}
+                {Object.entries(ROUTES).map(([id, item]) => <button type="button" key={id} className={routeId === id ? 'active' : ''} onClick={() => { setRouteId(id); setRouteStep(0); }}><b>{item.code}</b><span>{item.station}<small>{routeId === id ? 'Selected' : 'Alternative'}</small></span></button>)}
               </div>
               <p className="cd-route-note"><strong>Selected</strong> {route.note}</p>
-              <div className="cd-step-head"><span>Step {routeStep + 1} of {route.steps.length}</span><button onClick={() => setRouteStep(0)}>Restart</button></div>
+              <div className="cd-step-head"><span>Step {routeStep + 1} of {route.steps.length}</span><button type="button" onClick={() => setRouteStep(0)}>Restart</button></div>
               <article className="cd-step-card">
                 <div className="cd-step-visual"><NavigationArrow size={36} weight="fill" /><span>{route.steps[routeStep].label}</span></div>
                 <div><span>{route.steps[routeStep].label}</span><h3>{route.steps[routeStep].title}</h3><p>{route.steps[routeStep].detail}</p></div>
               </article>
               <div className="cd-step-progress">{route.steps.map((_, index) => <span key={index} className={index <= routeStep ? 'active' : ''} />)}</div>
               <div className="cd-step-actions">
-                <button disabled={routeStep === 0} onClick={() => setRouteStep((step) => Math.max(0, step - 1))}><CaretLeft size={18} /></button>
-                <button onClick={() => setRouteStep((step) => Math.min(route.steps.length - 1, step + 1))}>{routeStep === route.steps.length - 1 ? 'Arrived' : 'Next step'} <CaretRight size={18} /></button>
+                <button type="button" disabled={routeStep === 0} onClick={() => setRouteStep((step) => Math.max(0, step - 1))}><CaretLeft size={18} /></button>
+                <button type="button" onClick={() => setRouteStep((step) => Math.min(route.steps.length - 1, step + 1))}>{routeStep === route.steps.length - 1 ? 'Arrived' : 'Next step'} <CaretRight size={18} /></button>
               </div>
             </div>
           </section>
@@ -306,24 +306,24 @@ export default function CommunityDaySingaporeApp() {
       </main>
 
       <nav className="cd-bottom-nav" aria-label="Event companion navigation">
-        <button className={section === 'schedule' ? 'active' : ''} onClick={() => setSection('schedule')}><CalendarBlank size={18} />Schedule</button>
-        <button className={section === 'venue' ? 'active' : ''} onClick={() => setSection('venue')}><MapPin size={18} />Venue map</button>
-        <button className={section === 'directions' ? 'active' : ''} onClick={() => setSection('directions')}><NavigationArrow size={18} />Getting here</button>
+        <button type="button" className={section === 'schedule' ? 'active' : ''} onClick={() => setSection('schedule')}><CalendarBlank size={18} />Schedule</button>
+        <button type="button" className={section === 'venue' ? 'active' : ''} onClick={() => setSection('venue')}><MapPin size={18} />Venue map</button>
+        <button type="button" className={section === 'directions' ? 'active' : ''} onClick={() => setSection('directions')}><NavigationArrow size={18} />Getting here</button>
       </nav>
 
-      {notice && <div className={`cd-toast ${notice.tone}`} role="status">{notice.tone === 'success' ? <CheckCircle size={20} weight="fill" /> : <Bell size={20} />}<span>{notice.text}</span><button onClick={() => setNotice(null)} aria-label="Dismiss"><X size={16} /></button></div>}
+      {notice && <div className={`cd-toast ${notice.tone}`} role="status">{notice.tone === 'success' ? <CheckCircle size={20} weight="fill" /> : <Bell size={20} />}<span>{notice.text}</span><button type="button" onClick={() => setNotice(null)} aria-label="Dismiss"><X size={16} /></button></div>}
 
       {selectedSession && !eventEnded && (
         <div className="cd-modal" role="dialog" aria-modal="true" aria-label={selectedSession.title}>
-          <button className="cd-modal-backdrop" onClick={() => setSelectedSession(null)} aria-label="Close session details" />
+          <button type="button" className="cd-modal-backdrop" onClick={() => setSelectedSession(null)} aria-label="Close session details" />
           <div className="cd-modal-card">
-            <button className="cd-modal-close" onClick={() => setSelectedSession(null)} aria-label="Close"><X size={18} /></button>
+            <button type="button" className="cd-modal-close" onClick={() => setSelectedSession(null)} aria-label="Close"><X size={18} /></button>
             <span className={`cd-session-type track-${selectedSession.track}`}>{selectedSession.type}</span>
             <h2>{selectedSession.title}</h2>
             <p className="cd-modal-speaker">{selectedSession.speaker}</p>
             <div className="cd-modal-meta"><span><Clock size={17} />{formatTime(selectedSession.start)} to {formatTime(selectedSession.end)}</span><span><MapPin size={17} />{selectedSession.room}</span></div>
             <p className="cd-modal-copy">Full talk and speaker details will be added when the official programme is announced.</p>
-            <button className={`cd-modal-star ${favourites.includes(selectedSession.id) ? 'active' : ''}`} onClick={() => toggleFavourite(selectedSession)}><Star size={19} weight={favourites.includes(selectedSession.id) ? 'fill' : 'regular'} />{favourites.includes(selectedSession.id) ? 'Saved to favourites' : 'Favourite & remind me'}</button>
+            <button type="button" className={`cd-modal-star ${favourites.includes(selectedSession.id) ? 'active' : ''}`} onClick={() => toggleFavourite(selectedSession)}><Star size={19} weight={favourites.includes(selectedSession.id) ? 'fill' : 'regular'} />{favourites.includes(selectedSession.id) ? 'Saved to favourites' : 'Favourite & remind me'}</button>
           </div>
         </div>
       )}

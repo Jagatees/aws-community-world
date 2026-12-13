@@ -204,7 +204,7 @@ function EditablePaper({ side, number, spread, selectedSticker, selectedNote, se
       key={item.id} item={item} selected={!disabled && selectedSticker === item.id} onSelect={onStickerSelect}
       onMove={onStickerMove} onDelete={onStickerDelete} onReact={(type) => onReact('stickers', item.id, type)} pageRef={pageRef} />)}
     {pendingSticker && !disabled && <div ref={ghostRef} className="sb-placement-ghost" aria-hidden="true"><StickerArtwork id={pendingSticker} /></div>}
-    {pendingPhoto && !disabled && <div ref={ghostRef} className="sb-placement-ghost sb-photo-ghost" aria-hidden="true"><img src={pendingPhoto.src} alt="" /></div>}
+    {pendingPhoto && !disabled && <div ref={ghostRef} className="sb-placement-ghost sb-photo-ghost" aria-hidden="true"><img decoding="async" loading="lazy" src={pendingPhoto.src} alt="" /></div>}
   </div>;
 }
 
@@ -535,7 +535,7 @@ export default function ScrapbookScene() {
       {STARS.map((star, i) => <i key={i} style={{ left: star.left, top: star.top, width: star.size, height: star.size, animationDelay: star.delay }} />)}
       <div className="sb-planet sb-planet-orange" /><div className="sb-planet sb-planet-lavender" />
       <CloudIcon className="sb-space-cloud sb-space-cloud-one" weight="duotone" /><CloudIcon className="sb-space-cloud sb-space-cloud-two" weight="duotone" />
-      <img className="sb-space-kiro" src="/aws-service-icons/kiro.svg" alt="" />
+      <img decoding="async" loading="lazy" className="sb-space-kiro" src="/aws-service-icons/kiro.svg" alt="" />
     </div>
     <div className="sb-scene-top">
       <div className="sb-scene-intro"><span><BookOpenIcon weight="duotone" /> YOUR COMMUNITY SCRAPBOOK</span><h1>A little space. <em>Endless possibility.</em></h1><p className="sb-touch-hint">Tap a page to write. Choose a sticker, then tap to place it.</p></div>

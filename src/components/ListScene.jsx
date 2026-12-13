@@ -69,7 +69,7 @@ function DirectoryCard({ item, category, darkMode, onSelect }) {
     >
       <div className="relative flex-shrink-0">
         {imageUrl && !imageFailed ? (
-          <img
+          <img decoding="async"
             src={imageUrl}
             alt={title}
             className="h-12 w-12 flex-shrink-0 rounded-xl object-cover"

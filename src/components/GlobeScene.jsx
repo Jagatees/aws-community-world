@@ -941,7 +941,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
       />
       <div className="pointer-events-none absolute inset-0 z-30" aria-label="Visible globe locations">
         {Array.from({ length: LABEL_POOL_SIZE }, (_, index) => (
-          <button
+          <button type="button"
             key={index}
             ref={(element) => {
               labelElementsRef.current[index] = element;

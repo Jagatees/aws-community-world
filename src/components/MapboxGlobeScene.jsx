@@ -213,7 +213,10 @@ export default function MapboxGlobeScene({
     [members, sourceLocations, category, communityDaysExpanded]
   );
   const clusters = useScreenMapClusters(mapRef, mapInstance, displayedLocations, category, globeMode && !countrySpotlightActive);
-  const markerStyle = useMemo(() => ({}), [category, darkMode, heatmapEnabled, mapInstance, countrySpotlightActive, countrySpotlight?.country]);
+  const markerStyle = useMemo(
+    () => ({ category, darkMode, heatmapEnabled, mapInstance, countrySpotlightActive, spotlightCountry: countrySpotlight?.country }),
+    [category, darkMode, heatmapEnabled, mapInstance, countrySpotlightActive, countrySpotlight?.country]
+  );
 
   useEffect(() => {
     if (!mapInstance || category !== 'community-days') return undefined;

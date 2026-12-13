@@ -39,7 +39,7 @@ export default function ScrapbookCover({ back = false, onOpen, disabled = false 
                 </span>
                 <span className="sb-closed-title-star"><SparkleIcon weight="fill" /></span>
                 <span className="sb-closed-cover-sticker">
-                  <img src="/scrapbook/kiro-world.webp" alt="" draggable="false" />
+                  <img decoding="async" loading="lazy" src="/scrapbook/kiro-world.webp" alt="" draggable="false" />
                 </span>
                 <span className="sb-closed-hand-note">made of people.<br />full of possibility.</span>
                 <span className="sb-closed-volume-number">VOL. 01 · BETTER TOGETHER</span>

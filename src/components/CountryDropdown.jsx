@@ -277,7 +277,7 @@ export default function CountryDropdown({
         <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {triggerLabel}
         </span>
-        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ flexShrink: 0 }}>
+        <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ flexShrink: 0 }}>
           <polyline points="6 9 12 15 18 9" />
         </svg>
       </button>

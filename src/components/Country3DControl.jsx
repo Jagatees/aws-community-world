@@ -161,7 +161,7 @@ export default function Country3DControl({
             >
               <span className="country-3d-row__flag" aria-hidden="true">
                 <GlobeHemisphereWestIcon size={17} weight="duotone" />
-                {flagUrl ? <img src={flagUrl} alt="" draggable="false" /> : null}
+                {flagUrl ? <img decoding="async" loading="lazy" src={flagUrl} alt="" draggable="false" /> : null}
               </span>
               <span className="country-3d-row__name">
                 <strong>{country}</strong>
