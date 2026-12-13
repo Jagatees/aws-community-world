@@ -167,3 +167,44 @@
     transition: none;
   }
 }
+
+/* Flowing gradient text on the Community mode switcher in Header */
+.app-header .section-mode-switch > span {
+  background-image: linear-gradient(
+    90deg,
+    #ff9900 0%,
+    #ffc247 18%,
+    #7ee8ff 36%,
+    #4cc9ff 50%,
+    #7ee8ff 64%,
+    #ffc247 82%,
+    #ff9900 100%
+  );
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation:
+    section-label-float-in 300ms cubic-bezier(.22, 1, .36, 1) both,
+    section-mode-rainbow 5.5s linear infinite;
+}
+
+.aws-shell-bg-light .app-header .section-mode-switch > span {
+  background-image: linear-gradient(
+    90deg,
+    #d97706 0%,
+    #f59e0b 20%,
+    #0284c7 45%,
+    #0369a1 55%,
+    #0284c7 75%,
+    #d97706 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-header .section-mode-switch > span {
+    animation: none;
+  }
+}
