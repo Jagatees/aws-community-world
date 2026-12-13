@@ -1,0 +1,164 @@
+/* Signature pill & hover effects for Header external links */
+
+.header-fx-link {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 197, 255, 0.16);
+  background: rgba(148, 197, 255, 0.05);
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 200ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-fx-link:hover {
+  transform: translateY(-1px);
+}
+
+.header-fx-link svg {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease, filter 180ms ease;
+}
+
+.aws-shell-bg-light .header-fx-link {
+  border-color: rgba(15, 25, 35, 0.14);
+  background: rgba(15, 25, 35, 0.04);
+}
+
+/* 1. Pluro.live — Golden shimmer pill */
+.header-link--pluro {
+  color: #ffd580 !important;
+  border-color: rgba(255, 179, 51, 0.42);
+  background: linear-gradient(135deg, rgba(255, 153, 0, 0.18), rgba(255, 213, 128, 0.06));
+  box-shadow: 0 0 14px rgba(255, 153, 0, 0.14), inset 0 1px 0 rgba(255, 232, 168, 0.2);
+}
+
+.header-link--pluro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 234, 167, 0.26) 50%, transparent 80%);
+  transform: translateX(-120%);
+  animation: header-gold-sheen 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.header-link--pluro:hover {
+  color: #fff3cc !important;
+  border-color: rgba(255, 196, 77, 0.82);
+  background: linear-gradient(135deg, rgba(255, 153, 0, 0.28), rgba(255, 213, 128, 0.12));
+  box-shadow: 0 4px 20px rgba(255, 153, 0, 0.34), inset 0 1px 0 rgba(255, 240, 190, 0.35);
+}
+
+.header-link--pluro:hover svg {
+  transform: rotate(18deg) scale(1.12);
+  filter: drop-shadow(0 0 6px rgba(255, 196, 77, 0.8));
+}
+
+.aws-shell-bg-light .header-link--pluro {
+  color: #b45309 !important;
+  border-color: rgba(217, 119, 6, 0.42);
+  background: linear-gradient(135deg, rgba(255, 153, 0, 0.18), rgba(255, 213, 128, 0.1));
+}
+
+.aws-shell-bg-light .header-link--pluro:hover {
+  color: #92400e !important;
+  border-color: rgba(217, 119, 6, 0.75);
+}
+
+/* 2. Creator (LinkedIn) — Electric blue rim glow */
+.header-link--linkedin {
+  color: #9bc4ea !important;
+  border-color: rgba(10, 102, 194, 0.34);
+  background: rgba(10, 102, 194, 0.1);
+}
+
+.header-link--linkedin:hover {
+  color: #7cc4ff !important;
+  border-color: rgba(56, 161, 243, 0.78);
+  background: rgba(10, 102, 194, 0.22);
+  box-shadow: 0 4px 18px rgba(10, 102, 194, 0.36), inset 0 1px 0 rgba(124, 196, 255, 0.22);
+}
+
+.header-link--linkedin:hover svg {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 6px rgba(56, 161, 243, 0.7));
+}
+
+.aws-shell-bg-light .header-link--linkedin {
+  color: #0a66c2 !important;
+  border-color: rgba(10, 102, 194, 0.26);
+  background: rgba(10, 102, 194, 0.08);
+}
+
+/* 3. Tech news (Telegram) — Sky-cyan paper-plane glide */
+.header-link--telegram {
+  color: #8fd8f8 !important;
+  border-color: rgba(42, 171, 238, 0.32);
+  background: rgba(42, 171, 238, 0.09);
+}
+
+.header-link--telegram:hover {
+  color: #7ee8ff !important;
+  border-color: rgba(42, 171, 238, 0.8);
+  background: rgba(42, 171, 238, 0.2);
+  box-shadow: 0 4px 18px rgba(42, 171, 238, 0.32), inset 0 1px 0 rgba(126, 232, 255, 0.24);
+}
+
+.header-link--telegram:hover svg {
+  transform: translate(2px, -1.5px) scale(1.08);
+  filter: drop-shadow(0 0 6px rgba(42, 171, 238, 0.75));
+}
+
+.aws-shell-bg-light .header-link--telegram {
+  color: #0284c7 !important;
+  border-color: rgba(2, 132, 199, 0.26);
+  background: rgba(42, 171, 238, 0.08);
+}
+
+/* 4. GitHub — Aurora violet-silver + twinkling star */
+.header-link--github {
+  color: #c5d1e0 !important;
+  border-color: rgba(196, 181, 253, 0.24);
+  background: rgba(139, 92, 246, 0.08);
+}
+
+.header-link--github:hover {
+  color: #ffffff !important;
+  border-color: rgba(196, 181, 253, 0.72);
+  background: rgba(139, 92, 246, 0.2);
+  box-shadow: 0 4px 18px rgba(139, 92, 246, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.header-link--github:hover .header-star-icon {
+  color: #ffd54a;
+  transform: rotate(15deg) scale(1.18);
+  filter: drop-shadow(0 0 6px rgba(255, 213, 74, 0.85));
+}
+
+.aws-shell-bg-light .header-link--github {
+  color: #334155 !important;
+  border-color: rgba(109, 40, 217, 0.22);
+  background: rgba(139, 92, 246, 0.06);
+}
+
+@keyframes header-gold-sheen {
+  0%, 62% { transform: translateX(-125%); }
+  100% { transform: translateX(125%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-link--pluro::before {
+    animation: none;
+  }
+  .header-fx-link,
+  .header-fx-link svg {
+    transition: none;
+  }
+}
