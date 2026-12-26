@@ -1,18 +1,20 @@
 import { createElement, useCallback, useMemo } from 'react';
 import ListScene from './ListScene';
-import communityDays from '../data/community-days.json';
-import { getRegionForCountry } from '../utils/countryRegions';
-import { isUpcomingEvent, matchesEventStatus } from '../utils/upcomingEvents';
+import { hasMappedLocation } from '../utils/mapCoordinates';
+import { isUpcomingEvent } from '../utils/upcomingEvents';
+
+const formatter = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function formatDate(event) {
-  const formatter = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' });
-  const start = formatter.format(new Date(`${event.date}T12:00:00`));
-  if (!event.endDate) return start;
-  return `${start} – ${formatter.format(new Date(`${event.endDate}T12:00:00`))}`;
+  const start = Date.parse(`${event.date}T12:00:00`);
+  const end = Date.parse(`${event.endDate}T12:00:00`);
+  if (!Number.isFinite(start)) return 'Date to be announced';
+  return end > start ? `${formatter.format(start)} – ${formatter.format(end)}` : formatter.format(start);
 }
 
 function countdownTo(date, now) {
   const difference = new Date(`${date}T00:00:00`).getTime() - now.getTime();
+  if (!Number.isFinite(difference)) return '';
   if (difference <= 0) return 'Happening today';
   const totalSeconds = Math.floor(difference / 1000);
   const days = Math.floor(totalSeconds / 86_400);
@@ -26,6 +28,11 @@ export default function CommunityDaysScene({
   darkMode,
   lightweight = false,
   Scene: ActiveScene,
+  renderScene = (Scene, props) => createElement(Scene, props),
+  allEvents,
+  visibleEvents,
+  onSelect,
+  cardOpen,
   globeDesign,
   globeDesigns,
   globeDesignLabel,
@@ -43,14 +50,18 @@ export default function CommunityDaysScene({
 
   const events = useMemo(() => {
     const upcomingByCountry = new Map();
-    communityDays
-      .filter((event) => isUpcomingEvent(event, now))
+    allEvents
+      .filter((event) => typeof event.date === 'string' && isUpcomingEvent(event, now))
       .sort((a, b) => a.date.localeCompare(b.date))
       .forEach((event) => {
         if (!upcomingByCountry.has(event.country)) upcomingByCountry.set(event.country, event);
       });
 
-    return communityDays.map((event) => {
+    return visibleEvents.map((event) => {
+      if (!Number.isFinite(Date.parse(`${event.date}T12:00:00`))) {
+        const eventDate = formatDate(event);
+        return { ...event, category: 'community-days', eventDate, eventDateLabel: eventDate, countdownLabel: '', countdownAt: '' };
+      }
       const eventEnded = !isUpcomingEvent(event, now);
       const nextLocalEvent = upcomingByCountry.get(event.country);
       const countdownLabel = eventEnded
@@ -60,30 +71,31 @@ export default function CommunityDaysScene({
         : countdownTo(event.date, now);
       const countdownEvent = eventEnded ? nextLocalEvent : event;
 
+      const eventDate = formatDate(event);
       return {
         ...event,
         category: 'community-days',
         eventStatus: eventEnded ? 'past' : 'upcoming',
-        eventDateLabel: formatDate(event),
-        eventDate: formatDate(event),
+        eventDateLabel: eventDate,
+        eventDate,
         tag: eventEnded ? 'Ended' : 'Upcoming',
         countdownLabel,
         countdownAt: countdownEvent ? `${countdownEvent.date}T00:00:00` : '',
         countdownPrefix: eventEnded && nextLocalEvent ? `Next in ${event.country}: ` : '',
         avatarUrl: '',
       };
-    }).filter((event) => {
-      if (!matchesEventStatus(event, eventStatus, now)) return false;
-      if (selectedRegions.length && !selectedRegions.includes(getRegionForCountry(event.country))) return false;
-      if (selectedCountries.length && !selectedCountries.includes(event.country)) return false;
-      return true;
     });
-  }, [now, selectedCountries, selectedRegions, eventStatus]);
+  }, [now, allEvents, visibleEvents]);
+  const mappedEvents = useMemo(() => events.filter(hasMappedLocation), [events]);
 
   const openOfficialSite = useCallback((payload) => {
     const event = Array.isArray(payload) ? payload[0] : payload;
-    if (event?.profileUrl) window.open(event.profileUrl, '_blank', 'noopener,noreferrer');
-  }, []);
+    if (!event?.profileUrl || (Array.isArray(payload) && payload.length > 1)) {
+      onSelect(payload);
+      return;
+    }
+    window.open(event.profileUrl, '_blank', 'noopener,noreferrer');
+  }, [onSelect]);
 
   const panelBackground = darkMode ? 'rgba(8, 16, 24, 0.84)' : 'rgba(255, 255, 255, 0.9)';
   const panelBorder = darkMode ? 'rgba(92, 120, 145, 0.46)' : 'rgba(150, 179, 205, 0.72)';
@@ -105,15 +117,16 @@ export default function CommunityDaysScene({
           onItemClick={openOfficialSite}
         />
       ) : (
-        createElement(ActiveScene, {
+        renderScene(ActiveScene, {
           category: 'community-days',
-          members: events,
+          members: mappedEvents,
           onMarkerClick: openOfficialSite,
+          cardOpen,
           darkMode,
           lightweight,
           zoomCommand,
           flyToTarget,
-        })
+        }, `community-days-${globeDesign}`)
       )}
 
       {!isListView && <div
@@ -134,7 +147,7 @@ export default function CommunityDaysScene({
         </div>
         <div className="mt-1 text-[0.68rem] font-medium" style={{ color: muted }}>
           {eventStatus === 'all' ? 'All events' : eventStatus === 'today' ? 'Today’s events' : eventStatus === 'ended' ? 'Ended events' : 'Upcoming events'}
-          {selectedRegions.length || selectedCountries.length ? ' · filtered' : ' worldwide'}
+          {selectedRegions.length || selectedCountries.length || events.length !== allEvents.length && eventStatus === 'all' ? ' · filtered' : ' worldwide'}
         </div>
       </div>}
 

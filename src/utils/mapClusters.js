@@ -14,7 +14,8 @@ export function clusterMapLocations(locations, cellDegrees, category) {
   return groupGlobeLocations(locations, cellDegrees);
 }
 
-export function zoomToMapCluster(map, cluster) {
+export function zoomToMapCluster(map, cluster, event) {
+  if (event?.detail === 0) map.getCanvas().focus?.({ preventScroll: true });
   const coordinates = cluster.members.filter(member => Number.isFinite(member.lat)
     && Math.abs(member.lat) <= 90 && Number.isFinite(member.lng));
   if (coordinates.length === 0) return;
@@ -69,6 +70,6 @@ export function createAreaClusterElement(cluster, { color, darkMode, onClick }) 
   });
   button.onpointerdown = event => event.stopPropagation();
   button.onpointerup = event => event.stopPropagation();
-  button.onclick = event => { event.stopPropagation(); onClick(); };
+  button.onclick = event => { event.stopPropagation(); onClick(event); };
   return button;
 }

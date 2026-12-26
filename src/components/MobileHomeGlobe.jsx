@@ -14,7 +14,6 @@ const COMMUNITY_LOCATIONS = [
   { location: [6.5, 3.4], size: 0.04 },
   { location: [25.2, 55.3], size: 0.045 },
   { location: [12.9, 77.6], size: 0.07 },
-  { location: [1.35, 103.8], size: 0.06 },
   { location: [35.7, 139.7], size: 0.055 },
   { location: [-33.9, 151.2], size: 0.05 },
 ];
@@ -48,8 +47,8 @@ const EVENT_MARKERS = [
 
 const MAX_PIXEL_RATIO = 1.25;
 const MAP_SAMPLES = 9000;
-const HOME_ROTATION_SPEED = 0.0011;
-const EVENT_ROTATION_SPEED = 0.0022;
+const HOME_ROTATION_SPEED = 0.066;
+const EVENT_ROTATION_SPEED = 0.132;
 const MAX_GLOBE_SCALE = 1.02;
 const GLOBE_WIDTH_RATIO = 1.45;
 const GLOBE_OFFSET_RATIO = 0.4;
@@ -59,12 +58,12 @@ const LABEL_EDGE_MARGIN = 70;
 const LABEL_COLLISION_WIDTH = 140;
 const LABEL_COLLISION_HEIGHT = 46;
 
-function getResponsiveGlobeScale(width, height) {
-  const scaleForWidth = (width * GLOBE_WIDTH_RATIO) / (height * 0.8);
+function getResponsiveGlobeScale(width, height, centered) {
+  const scaleForWidth = (width * (centered ? 0.92 : GLOBE_WIDTH_RATIO)) / (height * 0.8);
   return Math.min(MAX_GLOBE_SCALE, scaleForWidth);
 }
 
-function projectMarker([latitude, longitude], phi, width, height, globeScale) {
+function projectMarker([latitude, longitude], phi, width, height, globeScale, offsetRatio) {
   const latitudeRadians = latitude * Math.PI / 180;
   const longitudeRadians = longitude * Math.PI / 180;
   const cosLatitude = Math.cos(latitudeRadians);
@@ -83,58 +82,67 @@ function projectMarker([latitude, longitude], phi, width, height, globeScale) {
 
   return {
     x: width / 2 + viewX * radius,
-    y: height / 2 - viewY * radius + globeScale * height * GLOBE_OFFSET_RATIO / 2,
+    y: height / 2 - viewY * radius + globeScale * height * offsetRatio / 2,
     depth: viewZ,
   };
 }
 
-export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT_MARKERS }) {
+export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT_MARKERS, centered = false }) {
   const containerRef = useRef(null);
-  const canvasRef = useRef(null);
+  const globeHostRef = useRef(null);
   const labelRefs = useRef([]);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!containerRef.current || !canvasRef.current) return undefined;
+    if (failed || !containerRef.current || !globeHostRef.current) return undefined;
 
     const container = containerRef.current;
-    const canvas = canvasRef.current;
+    const globeHost = globeHostRef.current;
     const size = { width: 1, height: 1 };
     const cssSize = { width: 1, height: 1 };
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const home = container.closest('.mobile-home__main');
+    const copy = home?.querySelector('.mobile-home__copy');
+    const enter = home?.querySelector('.mobile-home__enter');
     let phi = -0.35;
     let globeScale = MAX_GLOBE_SCALE;
+    let offsetRatio = 0;
+    let minLabelY = 0;
+    let maxLabelY = 0;
     let globe = null;
     let cancelled = false;
     let isIntersecting = true;
-    let rendererPaused = false;
+    let frame = null;
+    let previousTime = null;
 
     const updateSize = () => {
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
       cssSize.width = Math.max(1, container.clientWidth);
       cssSize.height = Math.max(1, container.clientHeight);
       size.width = Math.max(1, Math.round(cssSize.width * pixelRatio));
       size.height = Math.max(1, Math.round(cssSize.height * pixelRatio));
-      globeScale = getResponsiveGlobeScale(cssSize.width, cssSize.height);
+      const sideBySide = centered || window.matchMedia('(max-height: 480px) and (orientation: landscape)').matches;
+      globeScale = getResponsiveGlobeScale(cssSize.width, cssSize.height, sideBySide);
+      offsetRatio = sideBySide ? 0 : GLOBE_OFFSET_RATIO;
+      minLabelY = (sideBySide || !copy ? 0 : copy.offsetTop + copy.offsetHeight) + 52;
+      maxLabelY = (sideBySide || !enter ? cssSize.height : enter.offsetTop) - 8;
+      requestRender();
     };
     updateSize();
 
     const positionLabels = () => {
       if (isEvents) return;
 
-      const maxLabelY = cssSize.height < 700
-        ? cssSize.height * 0.62
-        : cssSize.height * 0.72;
       const projected = HOME_COMMUNITY_MARKERS.map((marker, index) => ({
         index,
-        ...projectMarker([marker.lat, marker.lng], phi, cssSize.width, cssSize.height, globeScale),
+        ...projectMarker([marker.lat, marker.lng], phi, cssSize.width, cssSize.height, globeScale, offsetRatio),
       }));
       const visibleMarkers = projected
         .filter(({ x, y, depth }) => (
           depth > 0.28 &&
           x > LABEL_EDGE_MARGIN &&
           x < cssSize.width - LABEL_EDGE_MARGIN &&
-          y > 110 &&
+          y > minLabelY &&
           y < maxLabelY
         ))
         .sort((first, second) => second.depth - first.depth)
@@ -159,12 +167,34 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
       });
     };
 
+    function requestRender() {
+      if (!cancelled && globe && frame === null && !document.hidden && isIntersecting) {
+        frame = requestAnimationFrame(render);
+      }
+    }
+
+    function render(time) {
+      frame = null;
+      if (!reducedMotionQuery.matches) {
+        const elapsed = Math.min(0.05, (time - (previousTime ?? time)) / 1000);
+        phi += (isEvents ? EVENT_ROTATION_SPEED : HOME_ROTATION_SPEED) * elapsed;
+        requestRender();
+      }
+      previousTime = time;
+      globe.update({
+        ...size, phi, scale: globeScale,
+        offset: [0, Math.round(size.height * offsetRatio)],
+      });
+      positionLabels();
+    }
+
     const syncRendererVisibility = () => {
-      const shouldPause = document.hidden || !isIntersecting;
-      if (!globe || rendererPaused === shouldPause) return;
-      rendererPaused = shouldPause;
-      globe.toggle();
+      cancelAnimationFrame(frame);
+      frame = null;
+      previousTime = null;
+      requestRender();
     };
+    const onContextLost = () => setFailed(true);
 
     const resizeObserver = new ResizeObserver(updateSize);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
@@ -173,14 +203,17 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
     }, { threshold: 0.01 });
 
     resizeObserver.observe(container);
+    if (copy) resizeObserver.observe(copy);
+    if (enter) resizeObserver.observe(enter);
     intersectionObserver.observe(container);
     document.addEventListener('visibilitychange', syncRendererVisibility);
+    reducedMotionQuery.addEventListener('change', syncRendererVisibility);
+    globeHost.addEventListener('webglcontextlost', onContextLost, true);
 
-    import('cobe')
-      .then(({ default: createGlobe }) => {
+    import('../utils/cobeGlobe')
+      .then(({ mountCobeGlobe }) => {
         if (cancelled) return;
-        globe = createGlobe(canvas, {
-          devicePixelRatio: pixelRatio,
+        globe = mountCobeGlobe(globeHost, {
           width: size.width,
           height: size.height,
           phi,
@@ -194,21 +227,10 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
           markerColor: [1, 0.45, 0],
           glowColor: [0.2, 0.56, 0.9],
           scale: globeScale,
-          offset: [0, Math.round(size.height * GLOBE_OFFSET_RATIO)],
+          offset: [0, Math.round(size.height * offsetRatio)],
           markers: isEvents ? eventMarkers : COMMUNITY_MARKERS,
+          markerElevation: 0,
           opacity: 1,
-          onRender: (state) => {
-            if (!reducedMotionQuery.matches) {
-              phi += isEvents ? EVENT_ROTATION_SPEED : HOME_ROTATION_SPEED;
-            }
-            state.width = size.width;
-            state.height = size.height;
-            state.phi = phi;
-            state.theta = GLOBE_THETA;
-            state.scale = globeScale;
-            state.offset = [0, Math.round(size.height * GLOBE_OFFSET_RATIO)];
-            positionLabels();
-          },
         });
         syncRendererVisibility();
       })
@@ -219,12 +241,15 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
 
     return () => {
       cancelled = true;
+      cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', syncRendererVisibility);
+      reducedMotionQuery.removeEventListener('change', syncRendererVisibility);
+      globeHost.removeEventListener('webglcontextlost', onContextLost, true);
       globe?.destroy();
     };
-  }, [isEvents, eventMarkers]);
+  }, [isEvents, eventMarkers, failed, centered]);
 
   return (
     <div
@@ -232,10 +257,10 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
       className={`mobile-home-globe${failed ? ' mobile-home-globe--fallback' : ''}`}
       role="img"
       aria-label={isEvents
-        ? 'A rotating globe showing AWS community events around the world'
-        : 'A rotating globe showing AWS community members around the world'}
+        ? 'A globe showing AWS community events around the world'
+        : 'A globe showing AWS community members around the world'}
     >
-      {!failed && <canvas ref={canvasRef} aria-hidden="true" />}
+      {!failed && <div ref={globeHostRef} className="absolute inset-0" aria-hidden="true" />}
       {!failed && !isEvents && (
         <div className="mobile-home__marker-layer" aria-hidden="true">
           {HOME_COMMUNITY_MARKERS.map((marker, index) => (
@@ -248,16 +273,15 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
                 '--marker-accent-rgb': marker.rgb,
               }}
             >
-              {marker.image ? (
+              {marker.image && (
                 <img decoding="async"
                   src={marker.image}
                   alt=""
                   loading="eager"
-                  onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                  onError={(event) => { event.currentTarget.hidden = true; }}
                 />
-              ) : (
-                <span className="mobile-home__marker-badge">{marker.badge}</span>
               )}
+              <span className="mobile-home__marker-badge">{marker.badge}</span>
               <span className="mobile-home__marker-copy">
                 <strong>{marker.name}</strong>
                 <small>{marker.role}</small>

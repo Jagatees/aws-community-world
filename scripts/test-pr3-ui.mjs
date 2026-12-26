@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { getMemberCountry } from '../src/utils/memberMarkers.js';
+const groups = JSON.parse(await readFile(new URL('../src/data/cloud-clubs.json', import.meta.url), 'utf8'));
+const groupCount = groups.filter(group => getMemberCountry(group) === 'Sri Lanka').length;
+assert.ok(groupCount > 0);
 const browser = await chromium.launch({ headless: true });
 const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:4183';
 try {
@@ -7,9 +12,10 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
+    await page.route('**/*', route => new URL(route.request().url()).origin === new URL(origin).origin ? route.continue() : route.abort());
     await page.goto(`${origin}/?tab=cloud-clubs&view=list&country=Sri%20Lanka`);
-    await page.getByText('11 entries', { exact: true }).waitFor();
-    assert.equal(await page.locator('article').count(), 11);
+    await page.getByText(`${groupCount} entries`, { exact: true }).waitFor();
+    assert.equal(await page.locator('article').count(), groupCount);
     await page.getByRole('button', { name: /AWS Student Builder Group at Institute of Technology, University of Moratuwa/ }).click();
     await page.getByRole('button', { name: 'Close', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Close', exact: true }).click();
@@ -37,7 +43,7 @@ try {
     await page.locator('canvas').first().waitFor();
     await page.waitForTimeout(1500);
     assert.deepEqual(errors, []);
-    console.log(`PASS ${width}px: 11 groups, ITUM leader, archive slider and navigation, Minimal globe; no runtime errors`);
+    console.log(`PASS ${width}px: ${groupCount} groups, ITUM leader, archive slider and navigation, Minimal globe; no runtime errors`);
     await page.close();
   }
 } finally { await browser.close(); }

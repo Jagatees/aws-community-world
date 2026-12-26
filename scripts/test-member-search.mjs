@@ -35,3 +35,12 @@ test('search focuses one mapped location without inventing a center for unrelate
   assert.equal(getSearchFocusTarget([{ lat: 0, lng: 0 }]), null);
   assert.equal(getSearchFocusTarget([{ lat: null, lng: null }]), null);
 });
+
+test('search for a country with multiple cities brings them into view', () => {
+  const tokyo = { location: 'Tokyo, Japan', lat: 35.68, lng: 139.69 };
+  const osaka = { country: 'Japan', lat: 34.69, lng: 135.5 };
+  const result = getSearchFocusTarget([tokyo, osaka]);
+  assert.ok(result.lat > osaka.lat && result.lat < tokyo.lat);
+  assert.ok(result.lng > osaka.lng && result.lng < tokyo.lng);
+  assert.equal(getSearchFocusTarget([tokyo, { location: 'Singapore', lat: 1.3, lng: 103.8 }]), null);
+});

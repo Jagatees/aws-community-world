@@ -1,30 +1,18 @@
-import { useEffect, useMemo, useRef } from 'react';
-import createGlobe from 'cobe';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { mountCobeGlobe } from '../utils/cobeGlobe';
+import { globeKeyboardControls, handleGlobeKey, useGlobeFocus, useGlobeWheel, useGlobeZoom } from '../hooks/useGlobeControls';
+import { CATEGORY_COLORS } from '../utils/categoryMeta';
 import { countryCodeToFlag, getCountryCode } from '../utils/countryFlags';
 import { getMemberCountry, getRepresentedMemberCount, hasNewMember } from '../utils/memberMarkers';
-import { buildGlobeClusterLevels, getGlobeClusterLevel } from '../utils/globeClusters';
-import { clusterMembersByCoordinates } from '../utils/mapCoordinates';
+import { buildMinimalClusterLevels, getGlobeClusterLevel } from '../utils/globeClusters';
+import { isValidCoordinate } from '../utils/mapCoordinates';
+import { markerSelection } from '../utils/markerSelection';
 import { hasGlobeClusterTransitions, reconcileGlobeClusters, sampleGlobeClusters } from '../utils/globeClusterTransitions';
 import './GlobeScene.css';
 
-const CATEGORY_COLORS = {
-  'heroes': '#FF9900',
-  'community-builders': '#1A9C3E',
-  'user-groups': '#00A1C9',
-  'cloud-clubs': '#BF0816',
-  'kiro-ambassadors': '#8B5CF6',
-  'kiro-events': '#7B61FF',
-  'builder-events': '#32C9D3',
-  'community-days': '#FF9900',
-  'builder-lofts': '#FFB454',
-  'aws-ambassadors': '#2D72D2',
-  'golden-jackets': '#D4AF37',
-  'news': '#FF9900',
-};
-
 const AUTO_ROTATE_RADIANS_PER_SECOND = 0.045;
 const DRAG_SENSITIVITY = 0.005;
-const MAX_TILT = Math.PI / 3;
+const MAX_TILT = Math.PI / 2;
 const IDLE_TIMEOUT_MS = 3000;
 const SINGLE_MARKER_SIZE = 0.028;
 const CLUSTER_MARKER_BASE_SIZE = 0.038;
@@ -84,7 +72,7 @@ function getResponsiveScale(scale, width, height) {
       ? Math.max(0.72, 1 - (aspectRatio - 1.45) * 0.16)
       : 1;
 
-  return scale * landscapeFactor;
+  return scale * Math.min(landscapeFactor, aspectRatio / 0.86);
 }
 
 function getRendererProfile(container) {
@@ -156,22 +144,19 @@ function projectMarker(cluster, rotation, width, height, scale) {
   const cameraPoint = getCameraSpacePosition(cluster.vector, rotation);
   if (cameraPoint.z <= 0) return null;
 
-  const radiusBase = Math.min(width, height) / 2;
   const aspect = width / height;
   const ndcX = (0.8 * cameraPoint.x * scale) / aspect;
   const ndcY = 0.8 * cameraPoint.y * scale;
 
   const x = ((ndcX + 1) / 2) * width;
   const y = ((1 - ndcY) / 2) * height;
-  const radius = Math.max(14, cluster.size * radiusBase * 1.9);
-  if (x < -radius || x > width + radius || y < -radius || y > height + radius) return null;
+  if (x < 0 || x > width || y < 0 || y > height) return null;
 
   // Reuse the projected record while the globe rotates instead of allocating
   // another object for every location on every animation frame.
   cluster.x = x;
   cluster.y = y;
   cluster.z = cameraPoint.z;
-  cluster.radius = radius;
   return cluster;
 }
 
@@ -243,21 +228,15 @@ function drawMarkers(canvas, markers, markerRgb, pixelRatio, spriteCache) {
   context.globalAlpha = 1;
 }
 
-function getClusterLabel(cluster, category) {
+function getClusterLabel(cluster, category, count) {
   const categoryLabel = CATEGORY_LABELS[category] ?? { icon: '●', singular: 'Member', plural: 'Members' };
-  const count = getRepresentedMemberCount(cluster.members);
-  const countries = cluster.members
-    .map((member) => getMemberCountry(member))
-    .filter(Boolean);
-  const countryCodes = [...new Set(countries.map((country) => getCountryCode(country)).filter(Boolean))];
-  const country = countryCodes.length === 1
-    ? countries.find((value) => getCountryCode(value) === countryCodes[0]) || ''
-    : '';
-
+  const first = getMemberCountry(cluster.members[0]);
+  const country = first && cluster.members.every(member => getMemberCountry(member) === first) ? first : '';
+  const code = country && getCountryCode(country);
   return {
     icon: categoryLabel.icon,
     country,
-    flag: countryCodes.length === 1 ? countryCodeToFlag(countryCodes[0]) : '',
+    flag: code ? countryCodeToFlag(code) : '',
     text: category === 'builder-lofts' && count === 1
       ? `${cluster.members[0].city} · ${cluster.members[0].status === 'open' ? 'Open' : 'Announced'}`
       : count > 1
@@ -277,7 +256,7 @@ function rectanglesOverlap(first, second) {
 
 export default function GlobeScene({ category, members, onMarkerClick, cardOpen, darkMode, flyToTarget, zoomCommand }) {
   const containerRef = useRef(null);
-  const canvasRef = useRef(null);
+  const globeHostRef = useRef(null);
   const markerCanvasRef = useRef(null);
   const sizeRef = useRef({ width: 1, height: 1 });
   const phiRef = useRef(0);
@@ -285,11 +264,11 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
   const scaleRef = useRef(BASE_SCALE);
   const animationRef = useRef(null);
   const projectedMarkersRef = useRef([]);
-  const clusterLevelsRef = useRef([[], [], []]);
+  const clusterLevelsRef = useRef([[], [], [], []]);
   const themeRef = useRef({ darkMode: true, markerRgb: [1, 0.6, 0] });
   const idleTimerRef = useRef(null);
   const autoRotateEnabledRef = useRef(true);
-  const markerFocusLockedRef = useRef(false);
+  const labelFocusedRef = useRef(false);
   const isHoveringMarkerRef = useRef(false);
   const pauseRotationRef = useRef(cardOpen);
   const pointerStateRef = useRef({
@@ -315,35 +294,26 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
   const markerColor = CATEGORY_COLORS[category] ?? '#FF9900';
   const markerRgb = useMemo(() => hexToRgb01(markerColor), [markerColor]);
 
-  const clusterLevels = useMemo(
-    () => {
-      const levels = buildGlobeClusterLevels(members);
-      const exactLocations = clusterMembersByCoordinates(members.filter(member =>
-        Number.isFinite(member.lat) && Number.isFinite(member.lng)
-        && member.lat >= -90 && member.lat <= 90 && member.lng >= -180 && member.lng <= 180));
-      return [...levels, exactLocations].map((level) => level.map((cluster, index) => ({
+  const clusterLevels = useMemo(() => buildMinimalClusterLevels(members).map(level =>
+    level.map((cluster, index) => {
+      const count = getRepresentedMemberCount(cluster.members);
+      return {
         ...cluster,
         key: `${cluster.members[0]?.id ?? cluster.members[0]?.name ?? 'marker'}-${cluster.lat}-${cluster.lng}-${index}`,
-        location: [cluster.lat, cluster.lng],
-        vector: latLngToVector(cluster.lat, cluster.lng),
-        count: getRepresentedMemberCount(cluster.members),
+        count,
         hasNewMember: hasNewMember(cluster),
-        size:
-          getRepresentedMemberCount(cluster.members) > 1
-            ? Math.min(
-              CLUSTER_MARKER_BASE_SIZE + Math.sqrt(getRepresentedMemberCount(cluster.members) - 1) * CLUSTER_MARKER_STEP,
-              CLUSTER_MARKER_MAX_SIZE
-            )
-            : SINGLE_MARKER_SIZE,
-        color: markerRgb,
-        label: getClusterLabel(cluster, category),
-      })));
-    },
-    [category, members, markerRgb]
-  );
+        size: count > 1
+          ? Math.min(CLUSTER_MARKER_BASE_SIZE + Math.sqrt(count - 1) * CLUSTER_MARKER_STEP, CLUSTER_MARKER_MAX_SIZE)
+          : SINGLE_MARKER_SIZE,
+        label: getClusterLabel(cluster, category, count),
+      };
+    })
+  ), [category, members]);
 
   useEffect(() => {
     clusterLevelsRef.current = clusterLevels;
+    projectedMarkersRef.current = [];
+    isHoveringMarkerRef.current = false;
     wakeRendererRef.current();
   }, [clusterLevels]);
 
@@ -353,53 +323,84 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
   }, [darkMode, markerRgb]);
 
   useEffect(() => {
-    pauseRotationRef.current = cardOpen;
-    if (!cardOpen) {
-      markerFocusLockedRef.current = false;
-    }
+    pauseRotationRef.current = cardOpen || isValidCoordinate(flyToTarget);
     wakeRendererRef.current();
-  }, [cardOpen]);
+  }, [cardOpen, flyToTarget]);
 
-  useEffect(() => {
-    if (!flyToTarget) return;
-    const target = getRotationForLocation(flyToTarget.lat, flyToTarget.lng);
+  const animateToLocation = useCallback((lat, lng, duration = 800) => {
+    if (!isValidCoordinate({ lat, lng })) return;
+    const target = getRotationForLocation(lat, lng);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      phiRef.current += normalizeAngle(target.phi - phiRef.current);
+      thetaRef.current = clamp(target.theta, -MAX_TILT, MAX_TILT);
+      animationRef.current = null;
+      wakeRendererRef.current();
+      return;
+    }
     animationRef.current = {
       startTime: null,
-      duration: 1000,
+      duration,
       startPhi: phiRef.current,
       startTheta: thetaRef.current,
       targetPhi: phiRef.current + normalizeAngle(target.phi - phiRef.current),
       targetTheta: clamp(target.theta, -MAX_TILT, MAX_TILT),
     };
     wakeRendererRef.current();
-  }, [flyToTarget]);
+  }, []);
 
-  useEffect(() => {
-    if (!zoomCommand?.direction) return;
+  function recenter(target) {
+    animationRef.current = null;
+    scaleRef.current = BASE_SCALE;
+    if (target) animateToLocation(target.lat, target.lng, 1000);
+    else {
+      phiRef.current = 0;
+      thetaRef.current = 0;
+      wakeRendererRef.current();
+    }
+  }
+  useGlobeFocus(category, flyToTarget, recenter);
 
-    if (zoomCommand.direction === 'in') {
+  const markActiveInteraction = useCallback(() => {
+    autoRotateEnabledRef.current = false;
+    clearTimeout(idleTimerRef.current);
+    idleTimerRef.current = setTimeout(() => {
+      autoRotateEnabledRef.current = true;
+      wakeRendererRef.current();
+    }, IDLE_TIMEOUT_MS);
+    wakeRendererRef.current();
+  }, []);
+
+  function zoom(direction) {
+    animationRef.current = null;
+    if (direction === 'in') {
       scaleRef.current = clamp(scaleRef.current * 1.14, MIN_SCALE, MAX_SCALE);
-    } else if (zoomCommand.direction === 'out') {
+    } else if (direction === 'out') {
       scaleRef.current = clamp(scaleRef.current / 1.14, MIN_SCALE, MAX_SCALE);
     }
 
-    autoRotateEnabledRef.current = false;
-    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-    wakeRendererRef.current();
-  }, [zoomCommand]);
+    markActiveInteraction();
+  }
+  useGlobeZoom(zoomCommand, zoom);
+
+  function pan(east, north) {
+    animationRef.current = null;
+    const step = 0.22 / scaleRef.current;
+    phiRef.current -= east * step;
+    thetaRef.current = clamp(thetaRef.current + north * step, -MAX_TILT, MAX_TILT);
+    markActiveInteraction();
+  }
 
   useEffect(() => {
-    if (!canvasRef.current || !containerRef.current) return;
+    if (!globeHostRef.current || !containerRef.current) return;
 
-    const rendererProfile = getRendererProfile(containerRef.current);
+    let rendererProfile = getRendererProfile(containerRef.current);
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     pixelRatioRef.current = rendererProfile.pixelRatio;
     prefersReducedMotionRef.current = reducedMotionQuery.matches;
-    if (reducedMotionQuery.matches) autoRotateEnabledRef.current = false;
 
     let globe;
     let isIntersecting = true;
-    let rendererPaused = false;
+    let frame = null;
     let previousFrame = null;
     let previousLevels = null;
     let previousClusters = null;
@@ -408,22 +409,21 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
     const shouldAutoRotate = () => autoRotateEnabledRef.current
       && !prefersReducedMotionRef.current
       && !pauseRotationRef.current
-      && !markerFocusLockedRef.current
+      && !labelFocusedRef.current
+      && !isHoveringMarkerRef.current
       && !pointerStateRef.current.active;
-    const setRendererPaused = (paused) => {
-      if (!globe || rendererPaused === paused) return;
-      rendererPaused = paused;
-      if (!paused) lastRenderTimeRef.current = null;
-      globe.toggle(!paused);
-    };
     const wakeRenderer = () => {
-      if (!document.hidden && isIntersecting) setRendererPaused(false);
+      if (globe && frame === null && !document.hidden && isIntersecting) {
+        frame = requestAnimationFrame(render);
+      }
     };
     wakeRendererRef.current = wakeRenderer;
 
     const updateSize = () => {
       if (!containerRef.current) return;
-      const pixelRatio = pixelRatioRef.current;
+      rendererProfile = getRendererProfile(containerRef.current);
+      const pixelRatio = rendererProfile.pixelRatio;
+      pixelRatioRef.current = pixelRatio;
       const width = Math.max(1, Math.round(containerRef.current.clientWidth * pixelRatio));
       const height = Math.max(1, Math.round(containerRef.current.clientHeight * pixelRatio));
       sizeRef.current = { width, height };
@@ -437,8 +437,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
 
     updateSize();
 
-    globe = createGlobe(canvasRef.current, {
-      devicePixelRatio: rendererProfile.pixelRatio,
+    globe = mountCobeGlobe(globeHostRef.current, {
       width: sizeRef.current.width,
       height: sizeRef.current.height,
       phi: phiRef.current,
@@ -455,188 +454,213 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
       offset: [0, 0],
       markers: [],
       opacity: 1,
-      onRender: (state) => {
-        const levels = clusterLevelsRef.current;
-        const currentClusters = levels[getMinimalClusterLevel(scaleRef.current)];
-        const theme = themeRef.current;
-        const renderTime = performance.now();
-        if (previousClusters !== currentClusters) {
-          clusterRecords = reconcileGlobeClusters(clusterRecords, currentClusters, renderTime,
-            previousLevels === levels && !prefersReducedMotionRef.current);
-          previousClusters = currentClusters;
-          previousLevels = levels;
-        }
-        sampleGlobeClusters(clusterRecords, renderTime);
-        const clusterAnimating = hasGlobeClusterTransitions(clusterRecords);
-        const elapsedSeconds = lastRenderTimeRef.current === null
-          ? 0
-          : Math.min((renderTime - lastRenderTimeRef.current) / 1000, 0.05);
-        lastRenderTimeRef.current = renderTime;
-
-        if (animationRef.current) {
-          if (animationRef.current.startTime === null) {
-            animationRef.current.startTime = renderTime;
-          }
-          const elapsed = renderTime - animationRef.current.startTime;
-          const progress = clamp(elapsed / animationRef.current.duration, 0, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          phiRef.current = animationRef.current.startPhi + (animationRef.current.targetPhi - animationRef.current.startPhi) * eased;
-          thetaRef.current = animationRef.current.startTheta + (animationRef.current.targetTheta - animationRef.current.startTheta) * eased;
-          if (progress === 1) animationRef.current = null;
-        } else if (shouldAutoRotate()) {
-          phiRef.current += AUTO_ROTATE_RADIANS_PER_SECOND * elapsedSeconds;
-        }
-
-        state.width = sizeRef.current.width;
-        state.height = sizeRef.current.height;
-        state.phi = phiRef.current;
-        state.theta = thetaRef.current;
-        state.dark = theme.darkMode ? 1 : 0;
-        state.diffuse = theme.darkMode ? 1.1 : 1.35;
-        state.mapBrightness = theme.darkMode ? 5 : 6;
-        state.mapBaseBrightness = theme.darkMode ? 0.05 : 0.18;
-        state.baseColor = theme.darkMode ? [0.06, 0.1, 0.16] : [0.33, 0.42, 0.5];
-        state.scale = getResponsiveScale(scaleRef.current, sizeRef.current.width, sizeRef.current.height);
-        state.markerColor = theme.markerRgb;
-        state.glowColor = theme.darkMode ? [0.29, 0.56, 0.85] : [0.67, 0.82, 0.94];
-
-        // A selected card, manual zoom or reduced-motion preference can leave
-        // the globe completely still. Stop the GPU loop until an interaction,
-        // resize, data change or rotation timer requests another frame.
-        if (!animationRef.current && !shouldAutoRotate() && !pointerStateRef.current.active && !clusterAnimating) {
-          setRendererPaused(true);
-        }
-        if (previousFrame?.phi === state.phi && previousFrame.theta === state.theta
-          && previousFrame.scale === state.scale && previousFrame.width === state.width
-          && previousFrame.height === state.height && previousFrame.clusters === currentClusters
-          && previousFrame.markerRgb === theme.markerRgb && !clusterAnimating && !previousFrame.clusterAnimating) return;
-        previousFrame = { phi: state.phi, theta: state.theta, scale: state.scale,
-          width: state.width, height: state.height, clusters: currentClusters, markerRgb: theme.markerRgb, clusterAnimating };
-
-        const rotation = { cosPhi: Math.cos(state.phi), sinPhi: Math.sin(state.phi),
-          cosTheta: Math.cos(state.theta), sinTheta: Math.sin(state.theta) };
-        const projected = [];
-        for (const record of clusterRecords) {
-          if (record.complete) continue;
-          if (record.vectorLat !== record.lat || record.vectorLng !== record.lng) {
-            record.vector = latLngToVector(record.lat, record.lng);
-            record.vectorLat = record.lat;
-            record.vectorLng = record.lng;
-          }
-          const marker = projectMarker(record, rotation, state.width, state.height, state.scale);
-          if (marker) projected.push(marker);
-        }
-        projected.sort((a, b) => b.z - a.z);
-        projectedMarkersRef.current = projected.filter(marker => !marker.exiting);
-
-        drawMarkers(
-          markerCanvasRef.current,
-          projected,
-          theme.markerRgb,
-          pixelRatioRef.current,
-          spriteCache
-        );
-
-        const pixelRatio = pixelRatioRef.current;
-        const viewportWidth = state.width / pixelRatio;
-        const viewportHeight = state.height / pixelRatio;
-        const maxVisibleLabels = rendererProfile.isMobile ? MAX_MOBILE_LABELS : MAX_DESKTOP_LABELS;
-        const occupiedRectangles = [];
-        let nextPoolIndex = 0;
-        const labelCandidates = projectedMarkersRef.current
-          .filter((marker) => marker.z >= LABEL_FOCUS_START)
-          .sort((first, second) => {
-            const clusterPriority = second.count - first.count;
-            return clusterPriority || second.z - first.z;
-          });
-
-        for (const marker of labelCandidates) {
-          if (nextPoolIndex >= maxVisibleLabels) break;
-
-          const x = marker.x / pixelRatio;
-          const y = marker.y / pixelRatio;
-          const dotRadius = clamp(7 * (marker.size / SINGLE_MARKER_SIZE), 7, 13);
-          const labelWidth = Math.min(226, viewportWidth * (viewportWidth <= 639 ? 0.42 : 0.46),
-            Math.max(92, 45 + marker.label.text.length * 6.4));
-          const labelHeight = 28;
-          const labelBottom = y - dotRadius - 9;
-          const rectangle = {
-            left: x - labelWidth / 2,
-            right: x + labelWidth / 2,
-            top: labelBottom - labelHeight,
-            bottom: labelBottom,
-          };
-
-          if (rectangle.left < 8 || rectangle.right > viewportWidth - 8
-            || rectangle.top < 8 || rectangle.bottom > viewportHeight - 8) continue;
-          if (occupiedRectangles.some((occupied) => rectanglesOverlap(rectangle, occupied))) continue;
-
-          occupiedRectangles.push(rectangle);
-          const element = labelElementsRef.current[nextPoolIndex];
-          if (!element) continue;
-
-          const labelSignature = `${marker.key}|${marker.label.text}|${marker.label.country}|${marker.label.flag}|${marker.hasNewMember}`;
-          if (element.dataset.labelSignature !== labelSignature) {
-            const accessibleLabel = `${marker.label.text}${marker.label.country ? ` · ${marker.label.country}` : ''}${marker.hasNewMember ? ' · New in this directory' : ''}`;
-            const iconElement = element.querySelector('.minimal-marker-label__icon');
-            const textElement = element.querySelector('.minimal-marker-label__text');
-            element.dataset.labelSignature = labelSignature;
-            element.dataset.newMember = String(marker.hasNewMember);
-            element.setAttribute('aria-label', accessibleLabel);
-            element.setAttribute('title', accessibleLabel);
-            iconElement?.classList.toggle('minimal-marker-label__icon--flag', Boolean(marker.label.flag));
-            if (iconElement) iconElement.textContent = marker.label.flag || marker.label.icon;
-            if (textElement) textElement.textContent = marker.label.text;
-          }
-          assignedLabelClustersRef.current[nextPoolIndex] = marker;
-
-          const focus = clamp(
-            (marker.z - LABEL_FOCUS_START) / (LABEL_FOCUS_FULL - LABEL_FOCUS_START),
-            0,
-            1
-          );
-          element.style.setProperty('--minimal-label-x', `${x}px`);
-          element.style.setProperty('--minimal-label-y', `${labelBottom}px`);
-          element.style.setProperty('--minimal-label-scale', String(0.92 + focus * 0.08));
-          const opacity = focus * marker.alpha;
-          element.style.opacity = String(opacity);
-          const isVisible = opacity > 0.04;
-          const isInteractive = opacity > 0.55;
-          if (element.dataset.visible !== String(isVisible)) {
-            element.dataset.visible = String(isVisible);
-            element.style.visibility = isVisible ? 'visible' : 'hidden';
-            element.setAttribute('aria-hidden', isVisible ? 'false' : 'true');
-          }
-          if (element.dataset.interactive !== String(isInteractive)) {
-            element.dataset.interactive = String(isInteractive);
-            element.style.pointerEvents = isInteractive ? 'auto' : 'none';
-            element.tabIndex = isInteractive ? 0 : -1;
-          }
-          nextPoolIndex += 1;
-        }
-
-        for (let index = nextPoolIndex; index < LABEL_POOL_SIZE; index += 1) {
-          const element = labelElementsRef.current[index];
-          if (!element || !assignedLabelClustersRef.current[index]) continue;
-          element.style.opacity = '0';
-          element.style.visibility = 'hidden';
-          element.style.pointerEvents = 'none';
-          element.setAttribute('aria-hidden', 'true');
-          element.tabIndex = -1;
-          element.dataset.visible = 'false';
-          element.dataset.interactive = 'false';
-          assignedLabelClustersRef.current[index] = null;
-        }
-      },
     });
 
+    function render() {
+      frame = null;
+      const state = {};
+      const levels = clusterLevelsRef.current;
+      const currentClusters = levels[getMinimalClusterLevel(scaleRef.current)];
+      const theme = themeRef.current;
+      const renderTime = performance.now();
+      if (previousClusters !== currentClusters) {
+        clusterRecords = reconcileGlobeClusters(clusterRecords, currentClusters, renderTime,
+          previousLevels === levels && !prefersReducedMotionRef.current);
+        previousClusters = currentClusters;
+        previousLevels = levels;
+      }
+      sampleGlobeClusters(clusterRecords, renderTime);
+      if (clusterRecords.some(record => record.complete)) {
+        clusterRecords = clusterRecords.filter(record => !record.complete);
+      }
+      const clusterAnimating = hasGlobeClusterTransitions(clusterRecords);
+      const elapsedSeconds = lastRenderTimeRef.current === null
+        ? 0
+        : Math.min((renderTime - lastRenderTimeRef.current) / 1000, 0.05);
+      lastRenderTimeRef.current = renderTime;
+
+      if (animationRef.current) {
+        if (animationRef.current.startTime === null) {
+          animationRef.current.startTime = renderTime;
+        }
+        const elapsed = renderTime - animationRef.current.startTime;
+        const progress = clamp(elapsed / animationRef.current.duration, 0, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        phiRef.current = animationRef.current.startPhi + (animationRef.current.targetPhi - animationRef.current.startPhi) * eased;
+        thetaRef.current = animationRef.current.startTheta + (animationRef.current.targetTheta - animationRef.current.startTheta) * eased;
+        if (progress === 1) animationRef.current = null;
+      } else if (shouldAutoRotate()) {
+        phiRef.current += AUTO_ROTATE_RADIANS_PER_SECOND * elapsedSeconds;
+      }
+
+      state.width = sizeRef.current.width;
+      state.height = sizeRef.current.height;
+      state.mapSamples = rendererProfile.mapSamples;
+      state.phi = phiRef.current;
+      state.theta = thetaRef.current;
+      state.dark = theme.darkMode ? 1 : 0;
+      state.diffuse = theme.darkMode ? 1.1 : 1.35;
+      state.mapBrightness = theme.darkMode ? 5 : 6;
+      state.mapBaseBrightness = theme.darkMode ? 0.05 : 0.18;
+      state.baseColor = theme.darkMode ? [0.06, 0.1, 0.16] : [0.33, 0.42, 0.5];
+      state.scale = getResponsiveScale(scaleRef.current, sizeRef.current.width, sizeRef.current.height);
+      state.markerColor = theme.markerRgb;
+      state.glowColor = theme.darkMode ? [0.29, 0.56, 0.85] : [0.67, 0.82, 0.94];
+
+      // Always draw the final pose before sleeping. Drags and resizes wake
+      // the same single frame loop, even under reduced motion.
+      if (animationRef.current || shouldAutoRotate() || clusterAnimating) wakeRenderer();
+      else lastRenderTimeRef.current = null;
+      if (previousFrame?.phi === state.phi && previousFrame.theta === state.theta
+        && previousFrame.scale === state.scale && previousFrame.width === state.width
+        && previousFrame.height === state.height && previousFrame.clusters === currentClusters
+        && previousFrame.dark === state.dark
+        && previousFrame.markerRgb === theme.markerRgb && !clusterAnimating && !previousFrame.clusterAnimating) return;
+      globe.update(state);
+      previousFrame = { phi: state.phi, theta: state.theta, scale: state.scale, dark: state.dark,
+        width: state.width, height: state.height, clusters: currentClusters, markerRgb: theme.markerRgb, clusterAnimating };
+
+      const rotation = { cosPhi: Math.cos(state.phi), sinPhi: Math.sin(state.phi),
+        cosTheta: Math.cos(state.theta), sinTheta: Math.sin(state.theta) };
+      const projected = [];
+      for (const record of clusterRecords) {
+        if (record.vectorLat !== record.lat || record.vectorLng !== record.lng) {
+          record.vector = latLngToVector(record.lat, record.lng);
+          record.vectorLat = record.lat;
+          record.vectorLng = record.lng;
+        }
+        const marker = projectMarker(record, rotation, state.width, state.height, state.scale);
+        if (marker) projected.push(marker);
+      }
+      projected.sort((a, b) => b.z - a.z);
+      projectedMarkersRef.current = projected.filter(marker => !marker.exiting);
+
+      drawMarkers(
+        markerCanvasRef.current,
+        projected,
+        theme.markerRgb,
+        pixelRatioRef.current,
+        spriteCache
+      );
+
+      const pixelRatio = pixelRatioRef.current;
+      const viewportWidth = state.width / pixelRatio;
+      const viewportHeight = state.height / pixelRatio;
+      const maxVisibleLabels = rendererProfile.isMobile ? MAX_MOBILE_LABELS : MAX_DESKTOP_LABELS;
+      const occupiedRectangles = [];
+      let nextPoolIndex = 0;
+      const labelCandidates = projectedMarkersRef.current
+        .filter((marker) => marker.z >= LABEL_FOCUS_START)
+        .sort((first, second) => {
+          const clusterPriority = second.count - first.count;
+          return clusterPriority || second.z - first.z;
+        });
+
+      for (const marker of labelCandidates) {
+        if (nextPoolIndex >= maxVisibleLabels) break;
+
+        const x = marker.x / pixelRatio;
+        const y = marker.y / pixelRatio;
+        const dotRadius = clamp(7 * (marker.size / SINGLE_MARKER_SIZE), 7, 13);
+        const labelWidth = Math.min(226, viewportWidth * (viewportWidth <= 639 ? 0.42 : 0.46),
+          Math.max(92, 45 + marker.label.text.length * 6.4));
+        const labelHeight = 30;
+        const labelBottom = y - dotRadius - 9;
+        const rectangle = {
+          left: x - labelWidth / 2,
+          right: x + labelWidth / 2,
+          top: labelBottom - labelHeight,
+          bottom: labelBottom,
+        };
+
+        if (rectangle.left < 8 || rectangle.right > viewportWidth - 8
+          || rectangle.top < 8 || rectangle.bottom > viewportHeight - 8) continue;
+        if (occupiedRectangles.some((occupied) => rectanglesOverlap(rectangle, occupied))) continue;
+
+        occupiedRectangles.push(rectangle);
+        const element = labelElementsRef.current[nextPoolIndex];
+        if (!element) continue;
+
+        const labelSignature = `${marker.key}|${marker.label.text}|${marker.label.country}|${marker.label.flag}|${marker.hasNewMember}`;
+        if (element.dataset.labelSignature !== labelSignature) {
+          const accessibleLabel = `${marker.label.text}${marker.label.country ? ` · ${marker.label.country}` : ''}${marker.hasNewMember ? ' · New in this directory' : ''}`;
+          const iconElement = element.querySelector('.minimal-marker-label__icon');
+          const textElement = element.querySelector('.minimal-marker-label__text');
+          element.dataset.labelSignature = labelSignature;
+          element.dataset.newMember = String(marker.hasNewMember);
+          element.setAttribute('aria-label', accessibleLabel);
+          element.setAttribute('title', accessibleLabel);
+          iconElement?.classList.toggle('minimal-marker-label__icon--flag', Boolean(marker.label.flag));
+          if (iconElement) iconElement.textContent = marker.label.flag || marker.label.icon;
+          if (textElement) textElement.textContent = marker.label.text;
+        }
+        assignedLabelClustersRef.current[nextPoolIndex] = marker;
+
+        const focus = clamp(
+          (marker.z - LABEL_FOCUS_START) / (LABEL_FOCUS_FULL - LABEL_FOCUS_START),
+          0,
+          1
+        );
+        element.style.maxWidth = `${labelWidth}px`;
+        element.style.setProperty('--minimal-label-x', `${x}px`);
+        element.style.setProperty('--minimal-label-y', `${labelBottom}px`);
+        element.style.setProperty('--minimal-label-scale', String(0.92 + focus * 0.08));
+        const opacity = focus * marker.alpha;
+        element.style.opacity = String(opacity);
+        const isVisible = opacity > 0.04;
+        const isInteractive = opacity > 0.55;
+        if (element.dataset.visible !== String(isVisible)) {
+          element.dataset.visible = String(isVisible);
+          element.style.visibility = isVisible ? 'visible' : 'hidden';
+        }
+        if (element.dataset.interactive !== String(isInteractive)) {
+          if (!isInteractive && element === document.activeElement) element.blur();
+          element.dataset.interactive = String(isInteractive);
+          element.setAttribute('aria-hidden', String(!isInteractive));
+          element.style.pointerEvents = isInteractive ? 'auto' : 'none';
+          element.tabIndex = isInteractive ? 0 : -1;
+        }
+        nextPoolIndex += 1;
+      }
+
+      for (let index = nextPoolIndex; index < LABEL_POOL_SIZE; index += 1) {
+        const element = labelElementsRef.current[index];
+        if (!element || !assignedLabelClustersRef.current[index]) continue;
+        if (element === document.activeElement) element.blur();
+        element.style.opacity = '0';
+        element.style.visibility = 'hidden';
+        element.style.pointerEvents = 'none';
+        element.setAttribute('aria-hidden', 'true');
+        element.tabIndex = -1;
+        element.dataset.visible = 'false';
+        element.dataset.interactive = 'false';
+        assignedLabelClustersRef.current[index] = null;
+      }
+    }
+
+    const cancelInteraction = () => {
+      const surface = containerRef.current;
+      for (const id of activePointersRef.current.keys()) {
+        if (surface?.hasPointerCapture(id)) surface.releasePointerCapture(id);
+      }
+      activePointersRef.current.clear();
+      pointerStateRef.current.active = false;
+      pointerStateRef.current.pointerId = null;
+      isHoveringMarkerRef.current = false;
+      if (containerRef.current) containerRef.current.style.cursor = 'grab';
+      wakeRenderer();
+    };
     const syncRendererVisibility = () => {
-      setRendererPaused(document.hidden || !isIntersecting);
+      if (document.hidden || !isIntersecting) {
+        cancelInteraction();
+        cancelAnimationFrame(frame);
+        frame = null;
+        lastRenderTimeRef.current = null;
+      } else wakeRenderer();
     };
     const handleReducedMotionChange = (event) => {
       prefersReducedMotionRef.current = event.matches;
       if (event.matches) {
-        autoRotateEnabledRef.current = false;
         if (animationRef.current) {
           phiRef.current = animationRef.current.targetPhi;
           thetaRef.current = animationRef.current.targetTheta;
@@ -645,7 +669,6 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
         if (previousClusters) clusterRecords = reconcileGlobeClusters(clusterRecords, previousClusters, performance.now(), false);
         previousFrame = null;
       }
-      else if (!pauseRotationRef.current && !markerFocusLockedRef.current) autoRotateEnabledRef.current = true;
       wakeRenderer();
     };
     const intersectionObserver = new IntersectionObserver(([entry]) => {
@@ -657,12 +680,16 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
     observer.observe(containerRef.current);
     intersectionObserver.observe(containerRef.current);
     document.addEventListener('visibilitychange', syncRendererVisibility);
+    window.addEventListener('blur', cancelInteraction);
     reducedMotionQuery.addEventListener('change', handleReducedMotionChange);
+    wakeRenderer();
 
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', syncRendererVisibility);
+      window.removeEventListener('blur', cancelInteraction);
       reducedMotionQuery.removeEventListener('change', handleReducedMotionChange);
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
       wakeRendererRef.current = () => {};
@@ -670,38 +697,6 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
       globe.destroy();
     };
   }, []);
-
-  function markActiveInteraction() {
-    autoRotateEnabledRef.current = false;
-    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-    idleTimerRef.current = setTimeout(() => {
-      if (!prefersReducedMotionRef.current && !markerFocusLockedRef.current && !pauseRotationRef.current) {
-        autoRotateEnabledRef.current = true;
-        wakeRendererRef.current();
-      }
-    }, IDLE_TIMEOUT_MS);
-    wakeRendererRef.current();
-  }
-
-  function animateToLocation(lat, lng, duration = 800) {
-    const target = getRotationForLocation(lat, lng);
-    if (prefersReducedMotionRef.current) {
-      phiRef.current += normalizeAngle(target.phi - phiRef.current);
-      thetaRef.current = clamp(target.theta, -MAX_TILT, MAX_TILT);
-      animationRef.current = null;
-      wakeRendererRef.current();
-      return;
-    }
-    animationRef.current = {
-      startTime: null,
-      duration,
-      startPhi: phiRef.current,
-      startTheta: thetaRef.current,
-      targetPhi: phiRef.current + normalizeAngle(target.phi - phiRef.current),
-      targetTheta: clamp(target.theta, -MAX_TILT, MAX_TILT),
-    };
-    wakeRendererRef.current();
-  }
 
   function getActivePointers() {
     return [...activePointersRef.current.values()];
@@ -745,29 +740,40 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
     };
   }
 
-  function findHitMarker(event) {
-    if (!canvasRef.current) return null;
-
-    const rect = canvasRef.current.getBoundingClientRect();
-    const pixelRatio = pixelRatioRef.current;
-    const x = (event.clientX - rect.left) * pixelRatio;
-    const y = (event.clientY - rect.top) * pixelRatio;
-
-    return projectedMarkersRef.current.find((marker) => {
+  function findHitMarker(event, hits) {
+    const label = event.target.closest('.minimal-marker-label');
+    if (label) return assignedLabelClustersRef.current[labelElementsRef.current.indexOf(label)];
+    const rect = containerRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    const x = (event.clientX - rect.left) * sizeRef.current.width / rect.width;
+    const y = (event.clientY - rect.top) * sizeRef.current.height / rect.height;
+    let closest = null;
+    let best = ((event.pointerType === 'touch' ? 22 : 14) * pixelRatioRef.current) ** 2;
+    for (const marker of projectedMarkersRef.current) {
+      if (marker.z < 0.02) continue;
       const dx = marker.x - x;
       const dy = marker.y - y;
-      return dx * dx + dy * dy <= marker.radius * marker.radius;
-    });
+      const distance = dx * dx + dy * dy;
+      if (hits && distance <= (10 * pixelRatioRef.current) ** 2) hits.push(marker);
+      if (distance < best) {
+        closest = marker;
+        best = distance;
+      }
+    }
+    return closest;
   }
 
   function handlePointerDown(event) {
+    if (event.button !== 0 || activePointersRef.current.size >= 2) return;
     event.preventDefault();
+    isHoveringMarkerRef.current = false;
     activePointersRef.current.set(event.pointerId, {
       clientX: event.clientX,
       clientY: event.clientY,
     });
 
     if (activePointersRef.current.size >= 2) {
+      pointerStateRef.current.moved = true;
       beginPinchZoom();
       animationRef.current = null;
       markActiveInteraction();
@@ -775,9 +781,12 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
       return;
     }
 
+    const hits = [];
     pointerStateRef.current = {
       active: true,
       moved: false,
+      hit: findHitMarker(event, hits),
+      hits,
       pointerId: event.pointerId,
       mode: 'drag',
       startX: event.clientX,
@@ -793,23 +802,22 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
   }
 
   function handlePointerMove(event) {
-    if (activePointersRef.current.has(event.pointerId)) {
-      activePointersRef.current.set(event.pointerId, {
-        clientX: event.clientX,
-        clientY: event.clientY,
-      });
+    if (!pointerStateRef.current.active) {
+      if (event.pointerType !== 'mouse') return;
+      const hovering = Boolean(findHitMarker(event));
+      event.currentTarget.style.cursor = hovering ? 'pointer' : 'grab';
+      if (isHoveringMarkerRef.current !== hovering) {
+        isHoveringMarkerRef.current = hovering;
+        wakeRendererRef.current();
+      }
+      return;
     }
-
-    const hitMarker = findHitMarker(event);
-    isHoveringMarkerRef.current = !!hitMarker;
-    event.currentTarget.style.cursor = pointerStateRef.current.active
-      ? 'grabbing'
-      : hitMarker
-        ? 'pointer'
-        : 'grab';
-
-    if (!pointerStateRef.current.active) return;
-
+    if (!activePointersRef.current.has(event.pointerId)) return;
+    activePointersRef.current.set(event.pointerId, {
+      clientX: event.clientX,
+      clientY: event.clientY,
+    });
+    event.currentTarget.style.cursor = 'grabbing';
     event.preventDefault();
 
     if (activePointersRef.current.size >= 2 || pointerStateRef.current.mode === 'pinch') {
@@ -837,23 +845,25 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
     if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) {
       pointerStateRef.current.moved = true;
     }
+    if (!pointerStateRef.current.moved) return;
 
     phiRef.current = pointerStateRef.current.startPhi + deltaX * DRAG_SENSITIVITY;
     thetaRef.current = clamp(pointerStateRef.current.startTheta + deltaY * DRAG_SENSITIVITY, -MAX_TILT, MAX_TILT);
     markActiveInteraction();
   }
 
-  function handleWheel(event) {
-    event.preventDefault();
-    scaleRef.current = clamp(scaleRef.current - event.deltaY * WHEEL_ZOOM_SENSITIVITY, MIN_SCALE, MAX_SCALE);
+  useGlobeWheel(containerRef, deltaY => {
+    animationRef.current = null;
+    scaleRef.current = clamp(scaleRef.current - deltaY * WHEEL_ZOOM_SENSITIVITY, MIN_SCALE, MAX_SCALE);
     markActiveInteraction();
-  }
+  });
 
   function finishPointerInteraction(event, { allowClick }) {
     if (!activePointersRef.current.has(event.pointerId) && pointerStateRef.current.pointerId !== event.pointerId) return;
 
     const wasPinch = pointerStateRef.current.mode === 'pinch' || activePointersRef.current.size > 1;
     activePointersRef.current.delete(event.pointerId);
+    markActiveInteraction();
 
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
@@ -866,16 +876,12 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
 
     if (pointerStateRef.current.pointerId !== event.pointerId) return;
 
-    const wasDrag = pointerStateRef.current.moved;
+    const { moved, startX, startY, hit, hits } = pointerStateRef.current;
     pointerStateRef.current.active = false;
     pointerStateRef.current.pointerId = null;
 
-    if (!allowClick || wasDrag) return;
-
-    const hitMarker = findHitMarker(event);
-    if (!hitMarker) return;
-
-    selectGlobeCluster(hitMarker);
+    if (!allowClick || moved || Math.hypot(event.clientX - startX, event.clientY - startY) > 5) return;
+    selectGlobeCluster(hit, hits);
   }
 
   function handlePointerUp(event) {
@@ -887,6 +893,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
     finishPointerInteraction(event, { allowClick: false });
     isHoveringMarkerRef.current = false;
     event.currentTarget.style.cursor = 'grab';
+    wakeRendererRef.current();
   }
 
   function handlePointerLeave(event) {
@@ -894,46 +901,42 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
     activePointersRef.current.delete(event.pointerId);
     isHoveringMarkerRef.current = false;
     event.currentTarget.style.cursor = 'grab';
+    wakeRendererRef.current();
   }
 
-  function selectGlobeCluster(cluster) {
-    if (!cluster) return;
+  function selectGlobeCluster(cluster, hits) {
+    if (!cluster || !projectedMarkersRef.current.includes(cluster)) return;
     const source = cluster.cluster ?? cluster;
-    markerFocusLockedRef.current = true;
-    autoRotateEnabledRef.current = false;
-    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    markActiveInteraction();
     if (source.isApproximate) {
+      if (!hits) containerRef.current?.focus({ preventScroll: true });
       const level = getMinimalClusterLevel(scaleRef.current);
       scaleRef.current = [1.42, 2.23, 2.82][level] ?? MAX_SCALE;
       animateToLocation(source.lat, source.lng);
       return;
     }
     animateToLocation(source.lat, source.lng);
-    const payload = source.members.length === 1 ? source.members[0] : source.members;
-    onMarkerClick(payload);
-  }
-
-  function handleLabelClick(cluster) {
-    selectGlobeCluster(cluster);
+    onMarkerClick(markerSelection(source, hits));
   }
 
   return (
     <div
       ref={containerRef}
+      {...globeKeyboardControls('Minimal globe')}
+      onKeyDown={event => handleGlobeKey(event, { pan, zoom, reset: () => recenter(flyToTarget) })}
       className={`relative w-full h-full flex items-center justify-center overflow-hidden ${darkMode ? 'aws-globe-bg-dark' : 'aws-globe-bg-light'}`}
+      style={{ touchAction: 'none', overscrollBehavior: 'none', cursor: 'grab' }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
+      onLostPointerCapture={handlePointerCancel}
+      onPointerLeave={handlePointerLeave}
+      onFocus={event => { labelFocusedRef.current = event.target !== event.currentTarget || event.target.matches(':focus-visible'); }}
+      onBlur={() => { labelFocusedRef.current = false; wakeRendererRef.current(); }}
     >
       <div className="aws-globe-pattern" />
-      <canvas
-        ref={canvasRef}
-        className="relative z-10 w-full h-full"
-        style={{ touchAction: 'none', overscrollBehavior: 'none', cursor: 'grab' }}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerCancel}
-        onPointerLeave={handlePointerLeave}
-        onWheel={handleWheel}
-      />
+      <div ref={globeHostRef} className="relative z-10 w-full h-full" />
       <canvas
         ref={markerCanvasRef}
         aria-hidden="true"
@@ -941,7 +944,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
       />
       <div className="pointer-events-none absolute inset-0 z-30" aria-label="Visible globe locations">
         {Array.from({ length: LABEL_POOL_SIZE }, (_, index) => (
-          <button type="button"
+          <button
             key={index}
             ref={(element) => {
               labelElementsRef.current[index] = element;
@@ -951,10 +954,9 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
             style={{ '--minimal-marker-color': markerColor }}
             aria-hidden="true"
             tabIndex={-1}
-            onPointerDown={(event) => event.stopPropagation()}
             onClick={(event) => {
-              event.stopPropagation();
-              handleLabelClick(assignedLabelClustersRef.current[index]);
+              // Pointer activation is handled by the shared drag/pinch surface.
+              if (event.detail === 0) selectGlobeCluster(assignedLabelClustersRef.current[index]);
             }}
           >
             <span className="minimal-marker-label__icon" aria-hidden="true" />

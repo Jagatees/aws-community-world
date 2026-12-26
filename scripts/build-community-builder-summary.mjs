@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { builderLocationKey, hasMappedLocation } from '../src/utils/mapCoordinates.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const INPUT_PATH = path.join(__dirname, '..', 'src', 'data', 'community-builders.json');
@@ -10,12 +11,6 @@ const META_PATH = path.join(__dirname, '..', 'src', 'data', 'community-builders-
 function getCountry(location) {
   const parts = String(location ?? '').split(',').map((part) => part.trim()).filter(Boolean);
   return parts.at(-1) || 'Unknown';
-}
-
-function clusterKey(builder) {
-  const lat = Number(builder.lat) || 0;
-  const lng = Number(builder.lng) || 0;
-  return `${builder.location || 'Unknown'}|${lat.toFixed(4)}|${lng.toFixed(4)}`;
 }
 
 const raw = JSON.parse(await readFile(INPUT_PATH, 'utf8'));
@@ -31,11 +26,9 @@ for (const builder of raw) {
     countryCounts.set(country, (countryCounts.get(country) ?? 0) + 1);
   }
 
-  if (!Number.isFinite(builder.lat) || !Number.isFinite(builder.lng) || (builder.lat === 0 && builder.lng === 0)) {
-    continue;
-  }
+  if (!hasMappedLocation(builder)) continue;
 
-  const key = clusterKey(builder);
+  const key = builderLocationKey(builder);
   const existing = clustersByKey.get(key) ?? {
     id: `community-builders-cluster-${clustersByKey.size + 1}`,
     name: '',

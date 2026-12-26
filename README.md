@@ -195,6 +195,8 @@ Do not commit `.env.local`; it is ignored by Git.
 | `npm run build` | Create a production build in `dist/` |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run ESLint across the project |
+| `npm run test:globe` | Check map coordinates, clusters, summaries, search and directory recovery |
+| `npm run test:globe:browser` | Test the running globe in Playwright, including touch, keyboard, interrupted downloads and WebGL recovery |
 | `npm run scrape` | Run the community scraping entry script |
 | `npm run update:community-data` | Refresh community directories, enrich profiles, geocode new locations, and rebuild Community Builder summaries |
 | `npm run update:builder-profiles` | Refresh optional public social links from Builder profiles |
@@ -227,6 +229,8 @@ node scripts/test-earth-clusters.mjs
 Set `COMMUNITY_TEST_URL` to use a different local server. Additional dataset-specific checks are described below and in [`scripts`](scripts).
 
 ## Data pipeline
+
+Community directory pins can be approximate city or country centers. The coordinate cache includes city matches from [GeoNames](https://www.geonames.org/), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Entries with a `geonameId` use the corresponding city center or an existing local geocode checked against that city. The cache also includes country centers calculated from [World Atlas](https://github.com/topojson/world-atlas). See [map verification](docs/sbg-map-performance.md) for the offline refresh and browser checks.
 
 Builder Center Events use the anonymous public listing behind [Builder Center Events](https://builder.aws.com/connect/events). The importer follows pagination (including empty pages with continuation tokens), deduplicates event IDs, validates records before replacing the snapshot, and rejects an empty or unexpectedly reduced feed. Public listings requiring host approval are labeled **Approval required**; invite-only records are excluded. Only publicly visible event data is retained, with no attendee-only addresses, meeting links, or internal user IDs. Published public coordinates take priority; other physical events use city-level OpenStreetMap/Nominatim geocoding cached in `scripts/.builder-events-geo-cache.json`. Online or unresolved locations never receive invented map pins. Events remain source-specific and may also appear in the Kiro tab or the retained Community Days directory.
 

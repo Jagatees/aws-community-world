@@ -1,16 +1,23 @@
-import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useMemo, useState } from 'react';
 import Globe from 'globe.gl';
 import { useAutoRotate } from '../hooks/useAutoRotate';
 import { getPortraitGroupCount, PORTRAIT_GROUP_CATEGORIES } from '../utils/portraitGroupMarker';
-import { clusterMembersByCoordinates } from '../utils/mapCoordinates';
+import { globeKeyboardControls, handleGlobeKey, useGlobeFocus, useGlobeZoom } from '../hooks/useGlobeControls';
+import { clusterMembersByCoordinates, isValidCoordinate } from '../utils/mapCoordinates';
+import { markerInViewport } from '../utils/screenMapClusters';
+import { markerClickSelection } from '../utils/markerSelection';
+import { createEarthCamera, disposeEarthGlobe, loadEarthTexture } from '../utils/earthGlobe';
 import { buildEarthClusterLevels, getEarthClusterLevel, getEarthClusterZoomAltitude } from '../utils/globeClusters';
 import { hasGlobeClusterTransitions, reconcileGlobeClusters, sampleGlobeClusters } from '../utils/globeClusterTransitions';
 import { CATEGORY_COLORS } from '../utils/categoryMeta';
 import { createClusterMarkerElement, formatLiveCountdown } from '../utils/clusterMarkerDom';
 
-const MARKER_ALTITUDE = 0.06;
+const MARKER_ALTITUDE = 0.012;
+const OVERVIEW = { lat: 20, lng: 0, altitude: 2.5 };
 const MARKER_VIEWPORT_PADDING = 96;
-const MIN_CAMERA_DISTANCE_FACTOR = 1.01;
+// Keep the camera above the marker shell and the overview large enough to use.
+const MIN_CAMERA_DISTANCE_FACTOR = 1.12;
+const MAX_CAMERA_DISTANCE_FACTOR = 5.5;
 const CLASSIC_ZOOM_SPEED = 0.65;
 const CLASSIC_DAMPING_FACTOR = 0.14;
 const SEPARATION_START_ALT = 2.05;
@@ -19,16 +26,16 @@ const SEPARATION_END_ALT = 1.2;
 const getSeparation = (alt) => Math.min(Math.max((SEPARATION_START_ALT - alt) / (SEPARATION_START_ALT - SEPARATION_END_ALT), 0), 1);
 const motionDuration = (ms) => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms);
 
-export default function ClassicGlobeScene({ category, members, onMarkerClick, cardOpen, darkMode, flyToTarget, zoomCommand }) {
+export default function ClassicGlobeScene({ category, members, onMarkerClick, cardOpen, darkMode, flyToTarget, zoomCommand, onRendererError }) {
   const containerRef = useRef(null);
   const globeRef = useRef(null);
+  const cameraRef = useRef(null);
   const onMarkerClickRef = useRef(onMarkerClick);
   const displayedClustersRef = useRef([]);
   const syncVisibleMarkersRef = useRef(() => {});
   const clusterScopeRef = useRef(null);
-  const [communityDaysExpanded, setCommunityDaysExpanded] = useState(false);
   const [clusterLevel, setClusterLevel] = useState(0);
-  const { startLoop, stopLoop, onPointerEvent, pause, resume } = useAutoRotate(globeRef);
+  const { startLoop, stopLoop, onPointerEvent, onInteractionStart, onInteractionEnd, pause, resume } = useAutoRotate(globeRef);
 
   const clusterLevels = useMemo(() => {
     const levels = category === 'community-days' ? [clusterMembersByCoordinates(members)] : buildEarthClusterLevels(members);
@@ -42,39 +49,38 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
     })));
   }, [members, category]);
 
-  const expandedCommunityDays = useMemo(
-    () => (category === 'community-days' ? members.map((m) => ({ lat: m.lat, lng: m.lng, members: [m] })) : []),
-    [members, category]
-  );
-  const currentClusters = category === 'community-days'
-    ? (communityDaysExpanded ? expandedCommunityDays : clusterLevels[0])
-    : clusterLevels[clusterLevel];
+  const currentClusters = clusterLevels[clusterLevel] ?? clusterLevels[0];
   const clusterScope = useMemo(
-    () => ({ clusterLevels, expandedCommunityDays, darkMode }),
-    [clusterLevels, expandedCommunityDays, darkMode]
+    () => ({ clusterLevels, darkMode }),
+    [clusterLevels, darkMode]
   );
 
   useEffect(() => { onMarkerClickRef.current = onMarkerClick; }, [onMarkerClick]);
-  useEffect(() => { if (cardOpen) pause(); else resume(); }, [cardOpen, pause, resume]);
-
+  const keepStill = cardOpen || isValidCoordinate(flyToTarget);
   useEffect(() => {
+    if (keepStill || containerRef.current?.contains(document.activeElement)) pause();
+    else resume();
+  }, [keepStill, pause, resume]);
+
+  useLayoutEffect(() => {
     if (!containerRef.current) return undefined;
     const container = containerRef.current;
     container.style.touchAction = 'none';
     container.style.overscrollBehavior = 'none';
     container.style.setProperty('--portrait-separation', '0');
 
-    const globe = Globe()(container);
+    const globe = new Globe(container, { animateIn: motionDuration(1) > 0 });
     globe
+      .width(Math.max(1, container.clientWidth))
+      .height(Math.max(1, container.clientHeight))
       .backgroundColor('rgba(0,0,0,0)')
       .showAtmosphere(true)
       .atmosphereColor('#4a90d9')
       .atmosphereAltitude(0.15)
-      .globeImageUrl('/textures/earth-blue-marble.jpg')
-      .bumpImageUrl('/textures/earth-topology.png')
       .showGraticules(false)
       .enablePointerInteraction(false)
-      .pointOfView({ lat: 20, lng: 0, altitude: 2.5 });
+      .pointOfView(OVERVIEW);
+    const releaseTexture = loadEarthTexture(globe, onRendererError);
 
     const pixelRatio = Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 767px)').matches ? 1.25 : 1.5);
     globe.renderer().setPixelRatio(pixelRatio);
@@ -83,6 +89,7 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
     const controls = globe.controls();
     if (controls) {
       controls.minDistance = globe.getGlobeRadius() * MIN_CAMERA_DISTANCE_FACTOR;
+      controls.maxDistance = globe.getGlobeRadius() * MAX_CAMERA_DISTANCE_FACTOR;
       controls.zoomSpeed = CLASSIC_ZOOM_SPEED;
       controls.enableDamping = true;
       controls.dampingFactor = CLASSIC_DAMPING_FACTOR;
@@ -90,13 +97,10 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
     }
 
     globeRef.current = globe;
+    cameraRef.current = createEarthCamera(globe);
+    controls?.addEventListener('start', onInteractionStart);
+    controls?.addEventListener('end', onInteractionEnd);
     startLoop();
-    const syncVisibility = () => {
-      if (document.hidden) { globe.pauseAnimation(); stopLoop(); }
-      else { globe.resumeAnimation(); startLoop(); }
-    };
-    document.addEventListener('visibilitychange', syncVisibility);
-    syncVisibility();
 
     const overlayFrame = requestAnimationFrame(() => {
       const canvas = container.querySelector('canvas');
@@ -106,7 +110,7 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
 
     const resizeObserver = new ResizeObserver(() => {
       if (globeRef.current && containerRef.current) {
-        globeRef.current.width(containerRef.current.clientWidth).height(containerRef.current.clientHeight);
+        globeRef.current.width(Math.max(1, container.clientWidth)).height(Math.max(1, container.clientHeight));
         syncVisibleMarkersRef.current();
       }
     });
@@ -115,28 +119,28 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
     return () => {
       cancelAnimationFrame(overlayFrame);
       resizeObserver.disconnect();
-      document.removeEventListener('visibilitychange', syncVisibility);
       stopLoop();
-      const renderer = globe.renderer?.();
-      globe._destructor?.();
-      renderer?.dispose?.();
-      renderer?.forceContextLoss?.();
-      container.innerHTML = '';
+      controls?.removeEventListener('start', onInteractionStart);
+      controls?.removeEventListener('end', onInteractionEnd);
+      cameraRef.current.destroy();
+      cameraRef.current = null;
+      releaseTexture();
+      disposeEarthGlobe(globe);
+      container.replaceChildren();
       globeRef.current = null;
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [onInteractionStart, onInteractionEnd, onRendererError, startLoop, stopLoop]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const globe = globeRef.current;
     const controls = globe?.controls();
     if (!controls) return undefined;
-    let previousLevel = 0;
+    let previousLevel;
     let previousSeparation;
     const onControlChange = () => {
       const altitude = globe.pointOfView().altitude;
       const nextLevel = getEarthClusterLevel(altitude, previousLevel);
       if (nextLevel !== previousLevel) { previousLevel = nextLevel; setClusterLevel(nextLevel); }
-      if (category === 'community-days') setCommunityDaysExpanded(altitude <= 1.55);
       if (PORTRAIT_GROUP_CATEGORIES.has(category)) {
         const sep = getSeparation(altitude).toFixed(3);
         if (sep !== previousSeparation) {
@@ -150,23 +154,35 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
     return () => { cancelAnimationFrame(frame); controls.removeEventListener('change', onControlChange); };
   }, [category]);
 
-  useEffect(() => {
-    if (!globeRef.current || !flyToTarget) return;
-    globeRef.current.pointOfView({ lat: flyToTarget.lat, lng: flyToTarget.lng, altitude: 1.5 }, motionDuration(900));
+  useGlobeFocus(category, flyToTarget, target => {
+    cameraRef.current?.flyTo(target ? { ...target, altitude: 1.5 } : OVERVIEW, target ? 900 : 500);
     onPointerEvent();
-  }, [flyToTarget, onPointerEvent]);
+  });
 
-  useEffect(() => {
-    if (!globeRef.current || !zoomCommand?.direction) return;
+  function zoom(direction) {
+    if (!globeRef.current) return;
     const controls = globeRef.current.controls();
     if (!controls) return;
-    if (zoomCommand.direction === 'in') controls.dollyOut?.(1.25);
-    else if (zoomCommand.direction === 'out') controls.dollyIn?.(1.25);
+    cameraRef.current?.cancel();
+    if (direction === 'in') controls.dollyOut?.(1.25);
+    else if (direction === 'out') controls.dollyIn?.(1.25);
     controls.update?.();
     onPointerEvent();
-  }, [zoomCommand, onPointerEvent]);
+  }
+  useGlobeZoom(zoomCommand, zoom);
 
-  useEffect(() => {
+  function pan(east, north) {
+    const { lat, lng, altitude } = globeRef.current.pointOfView();
+    const step = Math.min(15, 8 * altitude);
+    cameraRef.current.flyTo({
+      lat: Math.max(-89.9, Math.min(89.9, lat + north * step)),
+      lng: lng + east * step,
+      altitude,
+    }, 0);
+    onPointerEvent();
+  }
+
+  useLayoutEffect(() => {
     if (!globeRef.current || !containerRef.current) return undefined;
     const globe = globeRef.current;
     const container = containerRef.current;
@@ -181,6 +197,7 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
 
     const setMarkerAccessibility = (point, el, blocked) => {
       el.inert = blocked;
+      el.tabIndex = markerPositions.get(point)?.onScreen ? 0 : -1;
       el.style.pointerEvents = blocked ? 'none' : 'auto';
       if (blocked) el.setAttribute('aria-hidden', 'true');
       else el.removeAttribute('aria-hidden');
@@ -228,29 +245,25 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
           portraitCluster: PORTRAIT_GROUP_CATEGORIES.has(category),
           compactOverview: point.cluster.compactOverview,
           onWheel: forwardWheel,
-          onClick: () => {
+          onClick: event => {
             if (point.exiting) return;
             const cluster = point.cluster;
             if (cluster.isApproximate) {
-              globe.pointOfView({ lat: cluster.lat, lng: cluster.lng, altitude: getEarthClusterZoomAltitude(cluster.detailLevel) }, motionDuration(600));
+              if (!event.detail) container.focus({ preventScroll: true });
+              cameraRef.current?.flyTo({ lat: cluster.lat, lng: cluster.lng, altitude: getEarthClusterZoomAltitude(cluster.detailLevel) }, 600);
               onPointerEvent();
               return;
             }
             if (PORTRAIT_GROUP_CATEGORIES.has(category) && getPortraitGroupCount(cluster) > 1) {
               const altitude = globeRef.current.pointOfView().altitude;
-              if (altitude > 1.45) globeRef.current.pointOfView({ lat: cluster.lat, lng: cluster.lng, altitude: 1.28 }, motionDuration(700));
-              else onMarkerClickRef.current(cluster.members);
+              if (altitude > 1.45) cameraRef.current?.flyTo({ lat: cluster.lat, lng: cluster.lng, altitude: 1.28 }, 700);
+              else onMarkerClickRef.current(markerClickSelection(cluster, event));
               onPointerEvent();
               return;
             }
-            if (category === 'community-days' && cluster.members.length > 1) {
-              globeRef.current.pointOfView({ lat: cluster.lat, lng: cluster.lng, altitude: 1.3 }, motionDuration(800));
-              onPointerEvent();
-              return;
-            }
-            globe.pointOfView({ lat: cluster.lat, lng: cluster.lng, altitude: Math.min(globe.pointOfView().altitude, 1.8) }, motionDuration(800));
+            cameraRef.current?.flyTo({ lat: cluster.lat, lng: cluster.lng, altitude: Math.min(globe.pointOfView().altitude, 1.8) }, 800);
             onPointerEvent();
-            onMarkerClickRef.current(cluster.members.length === 1 ? cluster.members[0] : cluster.members);
+            onMarkerClickRef.current(markerClickSelection(cluster, event));
           },
         });
         el.style.opacity = String(point.alpha);
@@ -298,9 +311,12 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
         if (camDist * camDist - dot <= camera.near * camDist) continue;
         if (dot / (markerRadius * camDist) < horizon - 0.000001) continue;
         const screen = globe.getScreenCoords(point.lat, point.lng, MARKER_ALTITUDE);
-        if (!Number.isFinite(screen.x) || !Number.isFinite(screen.y)
-          || screen.x < -MARKER_VIEWPORT_PADDING || screen.x > width + MARKER_VIEWPORT_PADDING
-          || screen.y < -MARKER_VIEWPORT_PADDING || screen.y > height + MARKER_VIEWPORT_PADDING) continue;
+        if (!markerInViewport(screen.x, screen.y, width, height, MARKER_VIEWPORT_PADDING)) continue;
+        const onScreen = markerInViewport(screen.x, screen.y, width, height);
+        if (cached.onScreen !== onScreen) {
+          cached.onScreen = onScreen;
+          if (el) el.tabIndex = onScreen ? 0 : -1;
+        }
         nextVisible.push(point);
       }
 
@@ -345,9 +361,9 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
       document.removeEventListener('visibilitychange', scheduleVisibleMarkers);
       syncVisibleMarkersRef.current = () => {};
     };
-  }, [clusterLevels, expandedCommunityDays, category, darkMode, onPointerEvent]);
+  }, [clusterLevels, category, darkMode, onPointerEvent]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const animate = clusterScopeRef.current === clusterScope && motionDuration(1) > 0;
     displayedClustersRef.current = reconcileGlobeClusters(displayedClustersRef.current, currentClusters, performance.now(), animate);
     clusterScopeRef.current = clusterScope;
@@ -364,18 +380,21 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
     updateCountdowns();
     const interval = window.setInterval(updateCountdowns, 1000);
     return () => window.clearInterval(interval);
-  }, [category, communityDaysExpanded]);
-
-  const handlePointer = useCallback(() => onPointerEvent(), [onPointerEvent]);
+  }, [category]);
 
   return (
     <div
       ref={containerRef}
+      {...globeKeyboardControls('Earth globe')}
+      onKeyDown={event => handleGlobeKey(event, {
+        pan, zoom, reset: () => cameraRef.current.flyTo(isValidCoordinate(flyToTarget)
+          ? { lat: flyToTarget.lat, lng: flyToTarget.lng, altitude: 1.5 } : OVERVIEW, 0),
+      })}
       className={`relative w-full h-full overflow-hidden ${darkMode ? 'aws-globe-bg-dark' : 'aws-globe-bg-light'}`}
-      onPointerDown={handlePointer}
-      onPointerMove={handlePointer}
-    >
-      <div className="aws-globe-pattern" />
-    </div>
+      onPointerDown={onPointerEvent}
+      onPointerMove={onPointerEvent}
+      onFocus={event => { if (event.target !== event.currentTarget || event.target.matches(':focus-visible')) pause(); }}
+      onBlur={() => { if (!keepStill) resume(); }}
+    />
   );
 }

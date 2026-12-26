@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, useCallback, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Globe from 'globe.gl';
 import * as THREE from 'three';
 import { geoCentroid } from 'd3-geo';
@@ -6,6 +6,10 @@ import { feature as topoFeature } from 'topojson-client';
 import countriesTopo from 'world-atlas/countries-110m.json';
 import trackedCommunityDays from '../data/community-days.json';
 import officialSupplement from '../data/community-days-2026-supplement.json';
+import { createEarthCamera, disposeEarthGlobe } from '../utils/earthGlobe';
+import { hasMappedLocation } from '../utils/mapCoordinates';
+
+const FlatMapScene = lazy(() => import('./FlatMapScene'));
 
 const EARTH_COUNTRIES = topoFeature(countriesTopo, countriesTopo.objects.countries).features;
 const COUNTRY_COLORS = ['#76d9ec', '#8ccff3', '#9fbbf5', '#b1a7f2', '#c29bee'];
@@ -64,9 +68,10 @@ function formatEventDate(event) {
   return event.endDate ? `${format(event.date)}–${format(event.endDate)}` : format(event.date);
 }
 
-export default function ExperimentalGlobalInfra() {
+export default function ExperimentalGlobalInfra({ webGL = true }) {
   const globeLayerRef = useRef(null);
   const globeRef = useRef(null);
+  const cameraRef = useRef(null);
   const [activeGeographyId, setActiveGeographyId] = useState(GEOGRAPHIES[0].id);
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [eventsOpen, setEventsOpen] = useState(true);
@@ -77,6 +82,7 @@ export default function ExperimentalGlobalInfra() {
     [activeGeographyId],
   );
   const selectedEvent = activeGeography.events.find((event) => event.id === selectedEventId) || null;
+  const readSelection = useEffectEvent(() => ({ region: activeGeography, event: selectedEvent }));
   const upcomingCount = activeGeography.events.filter((event) => event.status === 'upcoming').length;
   const pastCount = activeGeography.events.length - upcomingCount;
   const totalUpcoming = ALL_COMMUNITY_DAYS.filter((event) => event.status === 'upcoming').length;
@@ -86,23 +92,24 @@ export default function ExperimentalGlobalInfra() {
     setActiveGeographyId(geography.id);
     setSelectedEventId(null);
     setEventsOpen(true);
-    globeRef.current
-      ?.pointsData(geography.events)
-      .ringsData([])
-      .pointOfView(geography.center, 900);
+    globeRef.current?.pointsData(geography.events.filter(hasMappedLocation)).ringsData([]);
+    cameraRef.current?.flyTo(geography.center, 900);
   }, []);
 
   const showEvent = useCallback((event) => {
     setSelectedEventId(event.id);
-    globeRef.current
-      ?.ringsData([event])
-      .pointOfView({ lat: event.lat, lng: event.lng, altitude: 1.45 }, 750);
+    if (!hasMappedLocation(event)) return;
+    globeRef.current?.ringsData(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? [] : [event]);
+    cameraRef.current?.flyTo({ lat: event.lat, lng: event.lng, altitude: 1.45 }, 750);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!globeLayerRef.current) return undefined;
     const layer = globeLayerRef.current;
-    const globe = Globe()(layer)
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const { region, event } = readSelection();
+    const focus = hasMappedLocation(event) ? event : null;
+    const globe = new Globe(layer, { animateIn: !motion.matches })
       .backgroundColor('rgba(0,0,0,0)')
       .globeMaterial(new THREE.MeshPhongMaterial({ color: '#e8ebff', shininess: 8 }))
       .showAtmosphere(true)
@@ -114,21 +121,24 @@ export default function ExperimentalGlobalInfra() {
       .polygonSideColor(() => 'rgba(145, 154, 218, 0.44)')
       .polygonStrokeColor(() => 'rgba(255, 255, 255, 0.72)')
       .polygonAltitude(0.008)
-      .pointsData(GEOGRAPHIES[0].events)
+      .pointsData(region.events.filter(hasMappedLocation))
+      .pointsTransitionDuration(motion.matches ? 0 : 500)
+      .polygonsTransitionDuration(motion.matches ? 0 : 500)
       .pointLat('lat')
       .pointLng('lng')
       .pointColor((event) => event.status === 'upcoming' ? '#ff9900' : '#66717e')
       .pointAltitude((event) => event.status === 'upcoming' ? 0.028 : 0.014)
       .pointRadius((event) => event.status === 'upcoming' ? 0.27 : 0.19)
       .pointsMerge(false)
-      .ringsData([])
+      .onPointClick(showEvent)
+      .ringsData(focus && !motion.matches ? [focus] : [])
       .ringLat('lat')
       .ringLng('lng')
       .ringColor(() => (progress) => `rgba(255, 153, 0, ${Math.max(0, 1 - progress)})`)
       .ringMaxRadius(2.6)
       .ringPropagationSpeed(1.9)
       .ringRepeatPeriod(800)
-      .pointOfView(GEOGRAPHIES[0].center);
+      .pointOfView(focus ? { lat: focus.lat, lng: focus.lng, altitude: 1.45 } : region.center);
 
     const controls = globe.controls();
     if (controls) {
@@ -139,8 +149,16 @@ export default function ExperimentalGlobalInfra() {
       controls.minDistance = globe.getGlobeRadius() * 1.25;
       controls.maxDistance = globe.getGlobeRadius() * 3.1;
     }
-    globe.renderer()?.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.6);
+    globe.renderer().setPixelRatio(pixelRatio);
+    globe.postProcessingComposer().setPixelRatio(pixelRatio);
     globeRef.current = globe;
+    cameraRef.current = createEarthCamera(globe);
+    const updateMotion = () => {
+      globe.pointsTransitionDuration(motion.matches ? 0 : 500);
+      if (motion.matches) globe.ringsData([]);
+    };
+    motion.addEventListener('change', updateMotion);
 
     const resize = () => globe.width(Math.max(1, layer.clientWidth)).height(Math.max(1, layer.clientHeight));
     resize();
@@ -149,14 +167,14 @@ export default function ExperimentalGlobalInfra() {
 
     return () => {
       observer.disconnect();
-      const renderer = globe.renderer?.();
-      globe._destructor?.();
-      renderer?.dispose?.();
-      renderer?.forceContextLoss?.();
+      motion.removeEventListener('change', updateMotion);
+      cameraRef.current.destroy();
+      cameraRef.current = null;
+      disposeEarthGlobe(globe);
       globeRef.current = null;
       layer.replaceChildren();
     };
-  }, []);
+  }, [showEvent, webGL]);
 
   return (
     <section className="global-infra" aria-label="Interactive AWS Community Day 2026 explorer">
@@ -171,9 +189,19 @@ export default function ExperimentalGlobalInfra() {
             key={geography.id}
             type="button"
             role="tab"
+            tabIndex={geography.id === activeGeography.id ? 0 : -1}
             aria-selected={geography.id === activeGeography.id}
             className={geography.id === activeGeography.id ? 'is-active' : ''}
             onClick={() => showGeography(geography)}
+            onKeyDown={event => {
+              const tabs = event.currentTarget.parentElement.children;
+              const index = GEOGRAPHIES.indexOf(geography);
+              const next = { Home: 0, End: tabs.length - 1, ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length }[event.key];
+              if (!Number.isInteger(next)) return;
+              event.preventDefault();
+              tabs[next].focus();
+              showGeography(GEOGRAPHIES[next]);
+            }}
           >
             {geography.label}
           </button>
@@ -198,6 +226,7 @@ export default function ExperimentalGlobalInfra() {
                     key={event.id}
                     type="button"
                     className={event.id === selectedEventId ? 'is-selected' : ''}
+                    aria-pressed={event.id === selectedEventId}
                     onClick={() => showEvent(event)}
                   >
                     <span className={event.status === 'past' ? 'is-past' : ''} aria-hidden="true" />
@@ -225,7 +254,13 @@ export default function ExperimentalGlobalInfra() {
         </aside>
 
         <div className="global-infra__visual">
-          <div ref={globeLayerRef} className="global-infra__globe" aria-hidden="true" />
+          {webGL ? <div ref={globeLayerRef} className="global-infra__globe" aria-hidden="true" /> : (
+            <FlatMapScene category="community-days" lightweight hideControls
+              members={activeGeography.events.filter(hasMappedLocation)}
+              flyToTarget={hasMappedLocation(selectedEvent) ? selectedEvent : activeGeography.center}
+              onMarkerClick={payload => showEvent(Array.isArray(payload) ? payload[0] : payload)}
+            />
+          )}
           <div className="global-infra__globe-label" aria-live="polite">
             <span>{selectedEvent ? `${selectedEvent.status.toUpperCase()} · ${formatEventDate(selectedEvent)}` : '2026 EVENTS'}</span>
             <strong>{selectedEvent?.name || activeGeography.label}</strong>

@@ -91,8 +91,8 @@ export const HOME_COMMUNITY_MARKERS = [
     name: 'Aaron Walker',
     role: 'Community Builder',
     category: 'community-builders',
-    lat: 51.1638175,
-    lng: 10.4478313,
+    lat: 52.5173885,
+    lng: 13.3951309,
     image: 'https://avatars.builderprofile.aws.dev/2uRAVUtzXEYHIFfFMmDlqzhHdCM.webp',
   }),
   communityMarker({
@@ -126,11 +126,11 @@ export const HOME_COMMUNITY_MARKERS = [
     image: 'https://avatars.builderprofile.aws.dev/2wIc2yhPMJDBLCdkfOQGoTzAqIu.webp',
   }),
   communityMarker({
-    name: 'AWS UG Singapore',
+    name: 'AWS UG Kenya',
     role: 'User Group',
     category: 'user-groups',
-    lat: 1.357107,
-    lng: 103.8194992,
+    lat: -1.3026148,
+    lng: 36.828842,
   }),
   communityMarker({
     name: 'Adamson University',

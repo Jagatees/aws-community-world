@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
+import './NewsPanel.css';
 
 function formatPublishedAt(value) {
   if (!value) return '';
@@ -23,15 +24,6 @@ function NewsCard({ item, darkMode, selected, onSelect, cardRef }) {
   return (
     <article
       ref={cardRef}
-      role="button"
-      tabIndex={0}
-      onClick={() => onSelect?.(item)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelect?.(item);
-        }
-      }}
       onMouseEnter={(e) => {
         e.currentTarget.style.transform = 'translateY(-3px)';
         e.currentTarget.style.boxShadow = selected
@@ -48,7 +40,7 @@ function NewsCard({ item, darkMode, selected, onSelect, cardRef }) {
           : 'none';
         e.currentTarget.style.borderColor = cardBorder;
       }}
-      className="overflow-hidden rounded-2xl"
+      className="news-story relative overflow-hidden rounded-2xl"
       style={{
         background: cardBg,
         border: `1.5px solid ${cardBorder}`,
@@ -64,12 +56,12 @@ function NewsCard({ item, darkMode, selected, onSelect, cardRef }) {
       }}
     >
       {item.imageUrl ? (
-        <div className="h-36 w-full overflow-hidden">
+        <div className="news-story-image h-36 w-full overflow-hidden">
           <img decoding="async" loading="lazy" src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" />
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3 p-4">
+      <div className="news-story-body min-w-0 flex flex-col gap-3 p-4">
         <div className="flex items-center gap-3">
           {item.authorAvatarUrl ? (
             <img decoding="async" loading="lazy"
@@ -97,7 +89,10 @@ function NewsCard({ item, darkMode, selected, onSelect, cardRef }) {
         </div>
 
         <h3 className="text-base font-bold leading-tight" style={{ color: headingColor }}>
-          {item.title}
+          <button type="button" className="text-left after:absolute after:inset-0"
+            aria-pressed={selected} onClick={() => onSelect?.(item)}>
+            {item.title}
+          </button>
         </h3>
 
         <p className="text-sm leading-6" style={{ color: mutedColor }}>
@@ -106,7 +101,7 @@ function NewsCard({ item, darkMode, selected, onSelect, cardRef }) {
 
         <div className="flex items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
-            {item.tags.slice(0, 2).map((tag) => (
+            {(Array.isArray(item.tags) ? item.tags : []).slice(0, 2).map((tag) => (
               <span
                 key={tag}
                 className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
@@ -133,9 +128,9 @@ function NewsCard({ item, darkMode, selected, onSelect, cardRef }) {
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full px-3 py-1 text-xs font-semibold"
+            className="relative z-10 inline-flex min-h-11 items-center rounded-full px-3 py-1 text-xs font-semibold"
             style={{ background: '#FF9900', color: '#0F1923' }}
-            onClick={(e) => e.stopPropagation()}
+            aria-label={`Open ${item.title}`}
           >
             Open
           </a>
@@ -160,9 +155,16 @@ function EmptyFeed({ darkMode }) {
   );
 }
 
-export default function NewsPanel({ darkMode, news, loading, selectedItems = [], onSelectItem, onLocate, onClose }) {
+export default function NewsPanel({ darkMode, news, loading, selectedItems = [], onSelectItem, onLocate, onClose, visible = true }) {
   const [activeTab, setActiveTab] = useState('latest');
   const selectedCardRef = useRef(null);
+  const closeButton = useRef(null);
+  const wasVisible = useRef(visible);
+
+  useEffect(() => {
+    if (visible && !wasVisible.current) closeButton.current?.focus({ preventScroll: true });
+    wasVisible.current = visible;
+  }, [visible]);
 
   const titleColor = darkMode ? '#FFFFFF' : '#0F1923';
   const bodyColor = darkMode ? '#A7BDCF' : '#537190';
@@ -193,12 +195,13 @@ export default function NewsPanel({ darkMode, news, loading, selectedItems = [],
 
   // Scroll selected card into view after it renders (including after tab switch)
   useEffect(() => {
-    if (!selectedId) return;
+    if (!visible || !selectedId) return;
     const timer = setTimeout(() => {
-      selectedCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      selectedCardRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'nearest' });
     }, 60);
     return () => clearTimeout(timer);
-  }, [selectedId, activeTab]);
+  }, [visible, selectedId, activeTab]);
 
   function tabStyle(tab) {
     const active = activeTab === tab;
@@ -221,7 +224,8 @@ export default function NewsPanel({ darkMode, news, loading, selectedItems = [],
 
   return (
     <aside
-      className="relative flex h-full min-h-0 flex-col overflow-hidden"
+      aria-label="Builder Center news"
+      className="news-feed relative flex h-full min-h-0 flex-col overflow-hidden"
       style={{
         background: panelBg,
         borderLeft: `1px solid ${panelBorder}`,
@@ -231,7 +235,7 @@ export default function NewsPanel({ darkMode, news, loading, selectedItems = [],
       }}
     >
       {/* Header */}
-      <div className="border-b p-5 md:p-6" style={{ borderColor: panelBorder }}>
+      <div className="news-feed-heading border-b p-5 md:p-6" style={{ borderColor: panelBorder }}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: '#FF9900' }}>
@@ -243,9 +247,10 @@ export default function NewsPanel({ darkMode, news, loading, selectedItems = [],
           </div>
           {onClose && (
             <button
+              ref={closeButton}
               type="button"
               onClick={onClose}
-              className="mt-1 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full transition-colors"
+              className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full transition-colors"
               style={{
                 color: bodyColor,
                 background: darkMode ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
@@ -267,11 +272,12 @@ export default function NewsPanel({ darkMode, news, loading, selectedItems = [],
         </p>
 
         {/* Tabs */}
-        <div className="mt-4 flex gap-2">
+        <div className="news-feed-tabs mt-4 flex gap-2">
           {[['latest', latestItems.length], ['trending', trendingItems.length]].map(([tab, count]) => (
             <button
               key={tab}
               type="button"
+              aria-pressed={activeTab === tab}
               onClick={() => setActiveTab(tab)}
               className="flex-1 rounded-full px-4 py-2 text-sm capitalize transition-colors"
               style={{ ...tabStyle(tab), cursor: 'pointer' }}
@@ -294,7 +300,7 @@ export default function NewsPanel({ darkMode, news, loading, selectedItems = [],
       </div>
 
       {/* Feed */}
-      <div className="min-h-0 flex-1 overflow-y-auto p-5 md:p-6">
+      <div className="news-feed-stories min-h-0 flex-1 overflow-y-auto p-5 md:p-6">
         {loading && !news ? (
           <div
             className="rounded-2xl px-4 py-8 text-sm font-semibold"

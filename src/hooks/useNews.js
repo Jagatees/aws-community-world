@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { LOAD_TIMEOUT_MS } from '../utils/loadErrors';
 
 const NEWS_URL = new URL('../data/news.json', import.meta.url);
 const HOURLY_REFRESH_MS = 60 * 60 * 1000;
@@ -14,6 +15,7 @@ let newsRequest = null;
 async function fetchNewsPayload() {
   const response = await fetch(`${NEWS_URL.href}${NEWS_URL.href.includes('?') ? '&' : '?'}t=${Date.now()}`, {
     cache: 'no-store',
+    signal: AbortSignal.timeout?.(LOAD_TIMEOUT_MS),
   });
 
   if (!response.ok) {

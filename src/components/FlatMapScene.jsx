@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { geoGraticule10, geoNaturalEarth1, geoPath } from 'd3-geo';
+import { geoGraticule10, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import countriesTopo from 'world-atlas/countries-110m.json';
 import { getMemberBadgeLabel, getMemberCountryFlagUrl, getMemberImage, hasNewMember } from '../utils/memberMarkers';
 import { clusterMembersByCoordinates } from '../utils/mapCoordinates';
-import { clusterScreenLocations } from '../utils/screenMapClusters';
+import { clusterScreenLocations, markerInViewport } from '../utils/screenMapClusters';
+import { markerClickSelection, registerLocation } from '../utils/markerSelection';
 import { getRepresentedMemberCount } from '../utils/memberCounts';
+import { globeKeyboardControls, handleGlobeKey, useGlobeWheel, useGlobeZoom } from '../hooks/useGlobeControls';
+import { buildProjection, changeView, focusMarker, initialView, MAP_HEIGHT, MAP_WIDTH, MAX_ZOOM } from '../utils/flatMapCamera';
 import { useSvgClusterAnimation } from '../hooks/useSvgClusterAnimation';
+import './FlatMapScene.css';
 
 const CATEGORY_COLORS = {
   'heroes': '#FF9900',
@@ -22,80 +26,27 @@ const CATEGORY_COLORS = {
   'news': '#FF9900',
 };
 
-const MAP_WIDTH = 1000;
-const MAP_HEIGHT = 540;
-const MAP_PADDING = 28;
-const FOCUS_SCALE = 2.2;
 const MAX_CLUSTER_AVATARS = 3;
-const MIN_ZOOM = 1;
-const MAX_ZOOM = 12;
 const ZOOM_STEP = 1.35;
 const WHEEL_ZOOM_SENSITIVITY = 0.0015;
 const COUNTRY_FEATURES = feature(countriesTopo, countriesTopo.objects.countries).features;
 const GRATICULE = geoGraticule10();
 
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max);
+export default function FlatMapScene(props) {
+  const { category, flyToTarget } = props;
+  const key = [category, flyToTarget?.lat, flyToTarget?.lng, flyToTarget?.nonce].join(':');
+  return <FlatMap key={key} {...props} />;
 }
 
-function getPanBounds(zoomLevel) {
-  const overflowX = Math.max(0, (zoomLevel - 1) * MAP_WIDTH * 0.4);
-  const overflowY = Math.max(0, (zoomLevel - 1) * MAP_HEIGHT * 0.4);
-
-  return {
-    minX: -overflowX,
-    maxX: overflowX,
-    minY: -(overflowY + 70),
-    maxY: overflowY + 110,
-  };
-}
-
-function buildProjection(activeTarget) {
-  const projection = geoNaturalEarth1();
-  projection.fitExtent(
-    [
-      [MAP_PADDING, MAP_PADDING],
-      [MAP_WIDTH - MAP_PADDING, MAP_HEIGHT - MAP_PADDING],
-    ],
-    { type: 'Sphere' }
-  );
-
-  if (activeTarget) {
-    projection
-      .center([activeTarget.lng, activeTarget.lat])
-      .scale(projection.scale() * FOCUS_SCALE)
-      .translate([MAP_WIDTH / 2, MAP_HEIGHT / 2 + 10]);
-  }
-
-  return projection;
-}
-
-export default function FlatMapScene({ category, members, onMarkerClick, darkMode, flyToTarget, zoomCommand, hideControls = false, lightweight = false }) {
-  const [focusedTarget, setFocusedTarget] = useState(null);
-  const [manualZoom, setManualZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+function FlatMap({ category, members, onMarkerClick, darkMode, flyToTarget, zoomCommand, hideControls = false, lightweight = false }) {
+  const [pan, setView] = useState(() => initialView(flyToTarget));
+  const manualZoom = pan.zoom;
   const [isDragging, setIsDragging] = useState(false);
-  const [resetViewLockedKey, setResetViewLockedKey] = useState(null);
   const [svgScale, setSvgScale] = useState(1);
+  const surfaceRef = useRef(null);
   const svgRef = useRef(null);
-  const dragStateRef = useRef({
-    active: false,
-    moved: false,
-    pointerId: null,
-    startX: 0,
-    startY: 0,
-    originX: 0,
-    originY: 0,
-  });
+  const pointers = useRef(new Map());
   const suppressClickRef = useRef(false);
-
-  const flyToTargetKey = flyToTarget ? `${flyToTarget.lat}:${flyToTarget.lng}` : 'none';
-  const resetViewLocked = resetViewLockedKey === flyToTargetKey;
-
-  const activeTarget = resetViewLocked
-    ? null
-    : focusedTarget?.sourceKey === flyToTargetKey ? focusedTarget : flyToTarget;
-  const effectiveZoom = activeTarget ? manualZoom * FOCUS_SCALE : manualZoom;
   const sourceLocations = useMemo(() => clusterMembersByCoordinates(members), [members]);
 
   useEffect(() => {
@@ -113,8 +64,7 @@ export default function FlatMapScene({ category, members, onMarkerClick, darkMod
   }, []);
 
   const { countries, graticulePath, markers } = useMemo(() => {
-    const projection = buildProjection(activeTarget ? { lat: activeTarget.lat, lng: activeTarget.lng } : null);
-    projection.scale(projection.scale() * manualZoom);
+    const projection = buildProjection(manualZoom);
 
     const path = geoPath(projection);
     const radius = manualZoom >= MAX_ZOOM ? 0 : 48 / svgScale;
@@ -132,7 +82,7 @@ export default function FlatMapScene({ category, members, onMarkerClick, darkMod
         ...cluster,
         key: cluster.members.map(member => member.id ?? `${member.name}:${member.lat}:${member.lng}`).join('|'),
         count: getRepresentedMemberCount(cluster.members),
-        size: cluster.members.length > 1 ? Math.min(34, 14 + Math.sqrt(cluster.members.length) * 4) : 10,
+        size: lightweight ? 14 / svgScale : cluster.members.length > 1 ? Math.min(34, 14 + Math.sqrt(cluster.members.length) * 4) : 10,
         visibleImages,
         hasNewMember: hasNewMember(cluster.members),
       };
@@ -145,11 +95,14 @@ export default function FlatMapScene({ category, members, onMarkerClick, darkMod
       graticulePath: path(GRATICULE),
       markers: clusteredMarkers,
     };
-  }, [activeTarget, sourceLocations, manualZoom, lightweight, svgScale]);
+  }, [sourceLocations, manualZoom, lightweight, svgScale]);
 
   const markerLayerRef = useSvgClusterAnimation(markers, `${category}:${darkMode}:${lightweight}`);
 
   const markerColor = CATEGORY_COLORS[category] ?? '#FF9900';
+  const subject = ['cloud-clubs', 'user-groups'].includes(category) ? 'groups'
+    : ['community-days', 'kiro-events', 'builder-events'].includes(category) ? 'events' : 'members';
+  const ink = ['cloud-clubs', 'community-builders', 'aws-ambassadors', 'kiro-events'].includes(category) ? '#FFFFFF' : '#081018';
   const panelBg = darkMode ? 'rgba(10, 18, 27, 0.78)' : 'rgba(255, 255, 255, 0.86)';
   const panelBorder = darkMode ? 'rgba(62, 95, 123, 0.42)' : 'rgba(150, 179, 205, 0.7)';
   const oceanFill = darkMode ? '#091521' : '#edf7ff';
@@ -159,140 +112,99 @@ export default function FlatMapScene({ category, members, onMarkerClick, darkMod
   const controlBg = darkMode ? 'rgba(7, 16, 25, 0.72)' : 'rgba(255, 255, 255, 0.82)';
 
   function zoomIn() {
-    setManualZoom((zoom) => clamp(zoom * ZOOM_STEP, MIN_ZOOM, MAX_ZOOM));
+    setView(view => changeView(view, view.zoom * ZOOM_STEP));
   }
 
   function zoomOut() {
-    setManualZoom((zoom) => clamp(zoom / ZOOM_STEP, MIN_ZOOM, MAX_ZOOM));
+    setView(view => changeView(view, view.zoom / ZOOM_STEP));
   }
 
   function resetView() {
-    setManualZoom(1);
-    setFocusedTarget(null);
-    setPan({ x: 0, y: 0 });
-    setResetViewLockedKey(flyToTargetKey);
+    setView(initialView());
   }
 
-  function handleWheel(event) {
-    event.preventDefault();
-    setManualZoom((zoom) => clamp(zoom - event.deltaY * WHEEL_ZOOM_SENSITIVITY, MIN_ZOOM, MAX_ZOOM));
+  useGlobeWheel(surfaceRef, deltaY => {
+    setView(view => changeView(view, view.zoom - deltaY * WHEEL_ZOOM_SENSITIVITY));
+  });
+  function zoom(direction) {
+    if (direction === 'in') zoomIn();
+    else if (direction === 'out') zoomOut();
   }
-
-  useEffect(() => {
-    if (!zoomCommand?.direction) return;
-    const frame = window.requestAnimationFrame(() => {
-      if (zoomCommand.direction === 'in') {
-        setManualZoom((zoom) => clamp(zoom * ZOOM_STEP, MIN_ZOOM, MAX_ZOOM));
-      } else if (zoomCommand.direction === 'out') {
-        setManualZoom((zoom) => clamp(zoom / ZOOM_STEP, MIN_ZOOM, MAX_ZOOM));
-      }
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, [zoomCommand]);
+  useGlobeZoom(zoomCommand, zoom);
 
   function handlePointerDown(event) {
-    const target = event.target;
-    if (
-      typeof target?.closest === 'function' &&
-      (target.closest('[data-marker-interactive="true"]') || target.closest('[data-map-control="true"]'))
-    ) {
-      return;
+    if (event.button !== 0 || event.target.closest('[data-map-control]') || pointers.current.size >= 2) return;
+    const marker = event.target.closest('[data-marker-interactive]');
+    if (!pointers.current.size) suppressClickRef.current = false;
+    else suppressClickRef.current = true;
+    pointers.current.set(event.pointerId, {
+      x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY,
+    });
+    if (!marker || pointers.current.size === 2) {
+      for (const id of pointers.current.keys()) event.currentTarget.setPointerCapture(id);
     }
+  }
 
-    setIsDragging(true);
-    dragStateRef.current = {
-      active: true,
-      moved: false,
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      originX: pan.x,
-      originY: pan.y,
+  function gesture(rect) {
+    const [a, b = a] = pointers.current.values();
+    return {
+      x: ((a.x + b.x) / 2 - rect.left - rect.width / 2) / svgScale,
+      y: ((a.y + b.y) / 2 - rect.top - rect.height / 2) / svgScale,
+      distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function handlePointerMove(event) {
-    if (!dragStateRef.current.active || dragStateRef.current.pointerId !== event.pointerId) return;
-
-    // Pan is expressed in SVG units, while pointer events use CSS pixels.
-    const svg = event.currentTarget.querySelector('svg');
-    const rect = svg.getBoundingClientRect();
-    const scale = Math.min(rect.width / MAP_WIDTH, rect.height / MAP_HEIGHT) || 1;
-    const dx = (event.clientX - dragStateRef.current.startX) / scale;
-    const dy = (event.clientY - dragStateRef.current.startY) / scale;
-    if (Math.abs(dx * scale) > 3 || Math.abs(dy * scale) > 3) {
-      dragStateRef.current.moved = true;
-      suppressClickRef.current = true;
-    }
-
-    const bounds = getPanBounds(effectiveZoom);
-    setPan({
-      x: clamp(dragStateRef.current.originX + dx, bounds.minX, bounds.maxX),
-      y: clamp(dragStateRef.current.originY + dy, bounds.minY, bounds.maxY),
-    });
+    const pointer = pointers.current.get(event.pointerId);
+    if (!pointer) return;
+    if (!suppressClickRef.current && Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) <= 3) return;
+    suppressClickRef.current = true;
+    setIsDragging(true);
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId);
+    const rect = svgRef.current.getBoundingClientRect();
+    const from = gesture(rect);
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    const to = gesture(rect);
+    setView(view => changeView(view, view.zoom * to.distance / from.distance, from, to));
   }
 
   function finishPan(event) {
-    if (dragStateRef.current.pointerId !== event.pointerId) return;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    if (dragStateRef.current.moved) {
-      setTimeout(() => {
-        suppressClickRef.current = false;
-      }, 0);
-    }
-    dragStateRef.current.active = false;
-    dragStateRef.current.pointerId = null;
-    setIsDragging(false);
+    if (event.type === 'lostpointercapture' && event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    pointers.current.delete(event.pointerId);
+    if (!pointers.current.size) setIsDragging(false);
   }
 
-  function selectMarker(marker) {
-    if (suppressClickRef.current) {
-      suppressClickRef.current = false;
-      return;
-    }
-    setResetViewLockedKey(null);
-    setPan({ x: 0, y: 0 });
+  function selectMarker(marker, event) {
+    setView(view => focusMarker(view, marker));
     if (marker.isApproximate) {
-      const projection = buildProjection(activeTarget);
-      projection.scale(projection.scale() * manualZoom);
-      const points = marker.members.map(member => projection([member.lng, member.lat]));
-      const xs = points.map(point => point[0]);
-      const ys = points.map(point => point[1]);
-      const minX = Math.min(...xs);
-      const maxX = Math.max(...xs);
-      const minY = Math.min(...ys);
-      const maxY = Math.max(...ys);
-      const [lng, lat] = projection.invert([(minX + maxX) / 2, (minY + maxY) / 2]);
-      const fit = Math.min(MAP_WIDTH * 0.72 / Math.max(1, maxX - minX), MAP_HEIGHT * 0.72 / Math.max(1, maxY - minY));
-      setFocusedTarget({ lat, lng, sourceKey: flyToTargetKey });
-      // Focusing adds its own scale; account for it when fitting the area.
-      setManualZoom(zoom => clamp(Math.max(zoom * 1.35, zoom * fit / (activeTarget ? 1 : FOCUS_SCALE)), MIN_ZOOM, MAX_ZOOM));
+      if (!event.detail) surfaceRef.current?.focus({ preventScroll: true });
       return;
     }
-    setFocusedTarget({ lat: marker.lat, lng: marker.lng, sourceKey: flyToTargetKey });
-    if (marker.members.length > 1 && effectiveZoom < 4.5) {
-      setManualZoom(zoom => clamp(zoom * 1.7, MIN_ZOOM, MAX_ZOOM));
-      return;
-    }
-    onMarkerClick(marker.members.length === 1 ? marker.members[0] : marker.members);
+    if (marker.count > 1 && manualZoom < 4.5) return;
+    onMarkerClick(markerClickSelection(marker, event));
   }
 
   return (
     <div className={`relative h-full w-full overflow-hidden ${darkMode ? 'aws-globe-bg-dark' : 'aws-globe-bg-light'}`}>
       <div className="aws-globe-pattern" />
 
-      <div className="relative z-10 flex h-full items-center justify-center px-4 py-6">
+      <div className="flat-map-layout relative z-10 flex items-center justify-center"
+        data-controls={lightweight && !hideControls ? 'below' : 'overlay'}
+        style={{ '--map-ratio': MAP_WIDTH / MAP_HEIGHT }}>
         <div
-          className="relative w-full max-w-7xl overflow-hidden rounded-[28px]"
-          onWheel={handleWheel}
+          className="flat-map-frame relative w-full overflow-hidden rounded-[28px]"
+          ref={surfaceRef}
+          {...globeKeyboardControls('Map controls')}
+          onKeyDown={event => handleGlobeKey(event, {
+            pan: (east, north) => setView(view => changeView(view, view.zoom, { x: 0, y: 0 }, { x: -east * 80, y: north * 80 })),
+            zoom, reset: () => setView(initialView(flyToTarget)),
+          })}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={finishPan}
           onPointerCancel={finishPan}
+          onLostPointerCapture={finishPan}
           style={{
             touchAction: 'none',
             overscrollBehavior: 'none',
@@ -352,7 +264,10 @@ export default function FlatMapScene({ category, members, onMarkerClick, darkMod
               </g>
 
               <g ref={markerLayerRef}>
-              {markers.filter((marker) => marker.x + pan.x >= -80 && marker.x + pan.x <= MAP_WIDTH + 80 && marker.y + pan.y >= -80 && marker.y + pan.y <= MAP_HEIGHT + 80).map((marker) => {
+              {markers.map((marker) => {
+                const x = marker.x + pan.x;
+                const y = marker.y + pan.y;
+                if (!markerInViewport(x, y, MAP_WIDTH, MAP_HEIGHT, 80)) return null;
                 const visibleImages = marker.visibleImages;
                 const markerId = `${marker.lat}-${marker.lng}-${marker.members.length}`.replace(/[^a-zA-Z0-9_-]/g, '-');
                 const singleAvatarSize = marker.size * 2.05;
@@ -371,10 +286,10 @@ export default function FlatMapScene({ category, members, onMarkerClick, darkMod
 
                 return (
                   <g key={marker.key} data-svg-cluster-key={marker.key} data-cluster-count={marker.count} transform={`translate(${marker.x} ${marker.y})`}>
-                    {marker.isApproximate ? (
+                    {marker.isApproximate || (lightweight && marker.count > 1) || marker.members[0].clusterOnly ? (
                       <>
                         <circle r={22 / svgScale} fill={markerColor} stroke={darkMode ? '#FFFFFF' : '#0F1923'} strokeWidth={2 / svgScale} pointerEvents="none" />
-                        <text y={1 / svgScale} textAnchor="middle" dominantBaseline="middle" fill="#FFFFFF" fontSize={13 / svgScale} fontWeight="800" pointerEvents="none">{marker.count}</text>
+                        <text y={1 / svgScale} textAnchor="middle" dominantBaseline="middle" fill={ink} fontSize={13 / svgScale} fontWeight="800" pointerEvents="none">{marker.count}</text>
                       </>
                     ) : userGroupFlagUrl ? (
                       <>
@@ -540,8 +455,8 @@ export default function FlatMapScene({ category, members, onMarkerClick, darkMod
                           y="1"
                           textAnchor="middle"
                           dominantBaseline="middle"
-                          fill="#0F1923"
-                          fontSize="9"
+                          fill={ink}
+                          fontSize={lightweight ? 10 / svgScale : 9}
                           fontWeight="800"
                           letterSpacing="0.04em"
                           pointerEvents="none"
@@ -576,7 +491,9 @@ export default function FlatMapScene({ category, members, onMarkerClick, darkMod
                       </>
                     )}
                     {markerHasNewMember && (
-                      <g data-new-member-badge="true" transform={`translate(${Math.max(marker.size, singleAvatarSize / 2, clusterAvatarSize / 2) + 10} -14)`}>
+                      <g data-new-member-badge="true" pointerEvents="none" transform={lightweight
+                        ? `scale(${1 / svgScale}) translate(11 -16)`
+                        : `translate(${Math.max(marker.size, singleAvatarSize / 2, clusterAvatarSize / 2) + 10} -14)`}>
                         <rect
                           x="-15"
                           y="-8"
@@ -605,20 +522,21 @@ export default function FlatMapScene({ category, members, onMarkerClick, darkMod
                     <circle
                       r={marker.isApproximate ? 22 / svgScale : Math.max(22 / svgScale, marker.size + 12, singleAvatarSize * 0.8, clusterAvatarSize + 12)}
                       fill="transparent"
+                      ref={element => registerLocation(element, marker)}
                       data-marker-interactive="true"
                       data-map-cluster={marker.isApproximate ? 'area' : undefined}
                       role="button"
-                      tabIndex={0}
+                      tabIndex={markerInViewport(x, y, MAP_WIDTH, MAP_HEIGHT) ? 0 : -1}
                       aria-label={marker.isApproximate
-                        ? `${marker.count} ${['cloud-clubs', 'user-groups'].includes(category) ? 'groups' : ['community-days', 'kiro-events', 'builder-events'].includes(category) ? 'events' : 'members'} in this area. Zoom in to explore.`
-                        : marker.members.length === 1 ? marker.members[0].name : `${marker.count} members at this location`}
+                        ? `${marker.count} ${subject} in this area. Zoom in to explore.`
+                        : marker.count === 1 ? marker.members[0].name : `${marker.count} ${subject} at this location`}
                       pointerEvents="all"
                       style={{ cursor: 'pointer' }}
-                      onClick={() => selectMarker(marker)}
+                      onClick={event => { if (!event.detail || !suppressClickRef.current) selectMarker(marker, event); }}
                       onKeyDown={event => {
                         if (event.key === 'Enter' || event.key === ' ') {
                           event.preventDefault();
-                          selectMarker(marker);
+                          selectMarker(marker, event);
                         }
                       }}
                     />
@@ -644,7 +562,7 @@ export default function FlatMapScene({ category, members, onMarkerClick, darkMod
                 Flat Map
               </div>}
 
-              <div className={lightweight ? 'relative flex items-center justify-center gap-2 px-2 py-3' : 'absolute right-5 top-5 flex items-center gap-2'} style={{ zIndex: 20 }}>
+              <div className={lightweight ? 'flat-map-buttons relative flex items-center justify-center gap-2 px-2 py-3' : 'absolute right-5 top-5 flex items-center gap-2'} style={{ zIndex: 20 }}>
                 <div
                   data-map-control="true"
                   className="rounded-full px-3 py-1 text-[11px] font-semibold"

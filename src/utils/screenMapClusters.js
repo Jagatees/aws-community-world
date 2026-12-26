@@ -1,9 +1,16 @@
+// Keep a ring of extra markers mounted while panning. Only markers whose
+// anchors are on the map should be reachable by Tab.
+export function markerInViewport(x, y, width, height, paddingX = 0, paddingY = paddingX) {
+  return x >= -paddingX && x <= width + paddingX && y >= -paddingY && y <= height + paddingY;
+}
+
 // Group in rendered pixels, including neighbours across hash-cell boundaries.
 // A cluster stays anchored to a source coordinate so zooming never changes data.
 export function clusterScreenLocations(locations, project, radius = 48) {
   const clusters = [];
   const cells = new Map();
   const canGroup = Number.isFinite(radius) && radius > 0;
+  const summaryLayer = locations.every(location => location.members.every(member => member.clusterOnly));
 
   for (const location of locations) {
     const point = project([location.lng, location.lat]);
@@ -12,7 +19,7 @@ export function clusterScreenLocations(locations, project, radius = 48) {
     const projected = { ...location, x, y, members: [...location.members], isApproximate: false };
     if (!canGroup || !Number.isFinite(x) || !Number.isFinite(y)
       || location.forceSeparateMarker
-      || location.members.some(member => member.clusterOnly || member.builderCount)) {
+      || (!summaryLayer && location.members.some(member => member.clusterOnly || member.builderCount))) {
       clusters.push(projected);
       continue;
     }

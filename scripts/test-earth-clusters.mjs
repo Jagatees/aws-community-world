@@ -184,7 +184,7 @@ try {
       const rendered = [...document.querySelectorAll('[data-globe-marker]')]
         .filter(element => !element.inert && element.getAttribute('aria-hidden') !== 'true');
       samples.push({
-        represented:rendered.reduce((count, element) => count + Number(element.getAttribute('aria-label')?.match(/^(\d+) groups/)?.[1] ?? 0), 0),
+        represented:rendered.reduce((count, element) => count + Number(element.dataset.memberCount), 0),
         moving,
         exitsSafe:exits.every(element => element.inert && element.getAttribute('aria-hidden') === 'true' && element.style.pointerEvents === 'none'),
       });

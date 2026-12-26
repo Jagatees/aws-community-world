@@ -1,0 +1,68 @@
+.news-feed {
+  container: news / size;
+}
+
+.news-story {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.news-story:has(button:focus-visible) {
+  outline: 2px solid #ff9900;
+  outline-offset: 2px;
+}
+
+/* Leave room for the feed between the app header and mobile navigation. */
+@container news (max-height: 465px) {
+  .news-feed-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+  }
+
+  .news-feed-heading > p,
+  .news-feed-heading > div:first-child > div,
+  .news-story-image {
+    display: none;
+  }
+
+  .news-feed-tabs {
+    flex: 1;
+    order: -1;
+    margin: 0;
+  }
+
+  .news-feed-tabs button {
+    min-height: 44px;
+    padding: 6px;
+  }
+
+  .news-feed-stories {
+    padding: 10px;
+  }
+
+  .news-story-body {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .news-story-body > p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #news-panel,
+  [aria-controls="news-panel"],
+  .news-story {
+    transition: none !important;
+  }
+
+  .news-story {
+    transform: none !important;
+  }
+}

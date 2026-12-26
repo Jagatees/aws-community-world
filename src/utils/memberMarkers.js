@@ -1,6 +1,6 @@
-import { getCountryCode } from './countryFlags';
+import { getCountryCode } from './countryFlags.js';
 
-export { getRepresentedMemberCount } from './memberCounts';
+export { getRepresentedMemberCount } from './memberCounts.js';
 
 function tokenizeName(name) {
   return String(name ?? '')
@@ -47,6 +47,21 @@ export function getMemberCountry(member) {
 
 export function getMemberCountryFlagUrl(member) {
   return getCountryFlagUrl(getMemberCountry(member));
+}
+
+// Keep the marker's footprint and hit area when a remote image fails.
+export function addMarkerImageFallback(image, member, flag = false) {
+  image.addEventListener('error', () => {
+    const badge = document.createElement('span');
+    badge.setAttribute('aria-hidden', 'true');
+    badge.style.cssText = image.style.cssText;
+    Object.assign(badge.style, {
+      display: 'inline-grid', placeItems: 'center', padding: '0', background: '#152534',
+      color: '#FFFFFF', fontSize: '10px', fontWeight: '800', lineHeight: '1',
+    });
+    badge.textContent = (flag && getCountryCode(getMemberCountry(member))) || getMemberBadgeLabel(member);
+    image.replaceWith(badge);
+  }, { once: true });
 }
 
 export function isUsableMemberImage(url) {

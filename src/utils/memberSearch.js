@@ -1,3 +1,6 @@
+import { getLocationCenter, hasMappedLocation } from './mapCoordinates.js';
+import { getMemberCountry } from './memberMarkers.js';
+
 // Keep the globe, directory and cluster searches consistent. Leaders are
 // structured records: joining ledBy itself produces "[object Object]".
 export function getMemberSearchText(member) {
@@ -30,13 +33,16 @@ export function getMemberSearchText(member) {
   ].flat().filter((value) => typeof value === 'string').join(' ').toLocaleLowerCase();
 }
 
-// A result at one mapped location should be visible even if it is on the
-// far side of the globe. Leave geographically scattered searches at overview.
+// A country search may match dozens of cities on the far side of the globe.
+// Keep unrelated multi-country results at overview.
 export function getSearchFocusTarget(members) {
   const first = members[0];
-  if (!first || !Number.isFinite(first.lat) || !Number.isFinite(first.lng)
-    || (first.lat === 0 && first.lng === 0)) return null;
-  return members.every((member) => member.lat === first.lat && member.lng === first.lng)
-    ? { lat: first.lat, lng: first.lng }
+  if (!hasMappedLocation(first)) return null;
+  if (members.every(member => member.lat === first.lat && member.lng === first.lng)) {
+    return { lat: first.lat, lng: first.lng };
+  }
+  const country = getMemberCountry(first);
+  return country && country !== 'Unknown' && members.every(member => getMemberCountry(member) === country)
+    ? getLocationCenter(members)
     : null;
 }

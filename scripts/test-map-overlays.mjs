@@ -1,6 +1,7 @@
 // Run with the Vite dev server running: node scripts/test-map-overlays.mjs
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { LOAD_TIMEOUT_MS } from '../src/utils/loadErrors.js';
 
 const baseUrl = process.env.MAP_TEST_URL || 'http://127.0.0.1:5173';
 const fakeMapModule = `
@@ -16,7 +17,7 @@ export class Map {
   }
   on(name, callback) { (this.handlers[name] ||= new Set()).add(callback); }
   off(name, callback) { this.handlers[name]?.delete(callback); }
-  emit(name) { this.handlers[name]?.forEach((callback) => callback()); }
+  emit(name, event) { this.handlers[name]?.forEach((callback) => callback(event)); }
   getCenter() { return this.center; }
   getZoom() { return this.zoom; }
   getPitch() { return 0; }
@@ -165,7 +166,8 @@ async function checkClustering(page, componentName) {
 const browser = await chromium.launch({ headless: true });
 const results = [];
 try {
-  for (const [componentName, variant] of [['MapboxGlobeScene', 'mapbox'], ['MapboxGlobeScene', 'geolibre'], ['MapboxFlatScene', 'mapbox']]) {
+  for (const variant of ['mapbox', 'geolibre', 'flat']) {
+    const componentName = 'MapboxGlobeScene';
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', (error) => { if (!errors.includes(error.message)) errors.push(error.message); });
@@ -189,6 +191,8 @@ try {
         window.$RefreshSig$ = () => (type) => type;
         window.__vite_plugin_react_preamble_installed__ = true;
         window.testMaps = [];
+        window.failures = 0;
+        const reportFailure = () => { window.failures++; };
         window.clicked = [];
         window.members = Array.from({ length: 360 }, (_, index) => ({
           id: 'person-' + index, name: 'Person ' + index, lat: 0, lng: index - 180,
@@ -204,6 +208,7 @@ try {
         window.unmountScene = () => root.render(null);
         window.renderScene = (darkMode = false, alternate = false) => root.render(React.createElement(Scene, {
           category: 'heroes', members: window.members, darkMode, variant: '${variant}',
+          onRendererError: reportFailure,
           onMarkerClick: (payload) => window.clicked.push({ alternate, ids: (Array.isArray(payload) ? payload : [payload]).map((member) => member.id) })
         }));
         window.renderScene();
@@ -257,6 +262,18 @@ try {
       return window.firstMarker === document.querySelector('#root button');
     });
     assert.equal(revisited, true, `${componentName}: revisited markers should reuse their cached DOM`);
+    const edge = await page.evaluate(() => {
+      const map = window.testMaps.at(-1);
+      const marker = window.firstMarker;
+      // The anchor is just beyond the right edge, within the preload margin.
+      map.center.lng = -535 * 360 / (512 * 2 ** map.zoom);
+      map.emit('render');
+      const offscreen = marker.isConnected && marker.tabIndex === -1;
+      map.center.lng = 0;
+      map.emit('render');
+      return { offscreen, restored: marker.tabIndex === 0 };
+    });
+    assert.deepEqual(edge, { offscreen: true, restored: true });
     await page.evaluate(() => window.renderScene(true, true));
     await page.waitForTimeout(400);
     const themed = await page.evaluate(() => {
@@ -269,18 +286,44 @@ try {
     assert.deepEqual(errors, [], `${componentName}: no browser runtime errors`);
     assert.ok(themed.projections > 0 && themed.markerPresent, `${componentName}: overlay subscriptions must survive theme changes: ${JSON.stringify(themed)}`);
     const clustering = await checkClustering(page, componentName);
+    await page.evaluate(() => window.testMaps.at(-1).emit('error', { sourceId: 'tiles' }));
+    assert.equal(await page.evaluate(() => window.failures), 0, 'recoverable tile errors should keep the map mounted');
     await page.evaluate(() => window.unmountScene());
     await page.waitForTimeout(400);
     const cleaned = await page.evaluate(() => ({
       buttons: document.querySelectorAll('#root button').length,
-      handlers: ['zoom', 'moveend', 'resize', 'render'].reduce((sum, name) => sum + (window.testMaps.at(-1).handlers[name]?.size ?? 0), 0),
+      handlers: ['zoom', 'moveend', 'resize', 'render', 'error'].reduce((sum, name) => sum + (window.testMaps.at(-1).handlers[name]?.size ?? 0), 0),
       styleHandlers: window.testMaps.at(-1).handlers['style.load']?.size ?? 0,
       removed: window.testMaps.at(-1).removed,
     }));
-    // The fake map retains the constructor's style callback after remove(); all
-    // hook/overlay callbacks must be gone, leaving only that callback on globes.
-    assert.deepEqual(cleaned, { buttons: 0, handlers: 0, styleHandlers: componentName === 'MapboxGlobeScene' ? 1 : 0, removed: true }, `${componentName}: unmount must remove markers, owned subscriptions and map`);
+    assert.deepEqual(cleaned, { buttons: 0, handlers: 0, styleHandlers: 0, removed: true }, `${variant}: unmount must remove markers, owned subscriptions and map`);
     assert.deepEqual(errors, [], `${componentName}: no errors during split/merge or unmount`);
+    await page.clock.install();
+    const newMap = async () => {
+      const count = await page.evaluate(() => {
+        const before = window.testMaps.length;
+        window.renderScene();
+        return before;
+      });
+      await page.waitForFunction(before => window.testMaps.length > before, count);
+    };
+    await newMap();
+    await page.evaluate(() => window.testMaps.at(-1).emit('error', { sourceId: 'icons' }));
+    assert.equal(await page.evaluate(() => window.failures), 0);
+    await page.evaluate(() => window.testMaps.at(-1).emit('error', {}));
+    assert.equal(await page.evaluate(() => window.failures), 1, 'style rejection should request fallback');
+    await page.evaluate(() => window.unmountScene());
+    await page.waitForFunction(() => window.testMaps.at(-1).removed);
+    await newMap();
+    await page.clock.fastForward(LOAD_TIMEOUT_MS + 50);
+    assert.equal(await page.evaluate(() => window.failures), 2, 'a stalled style should request fallback once');
+    await page.evaluate(() => window.unmountScene());
+    await page.waitForFunction(() => window.testMaps.at(-1).removed);
+    await newMap();
+    await page.evaluate(() => window.testMaps.at(-1).emit('style.load'));
+    await page.clock.fastForward(LOAD_TIMEOUT_MS + 50);
+    assert.equal(await page.evaluate(() => window.failures), 2, 'style.load must cancel the startup timer');
+    assert.deepEqual(errors, []);
     results.push({ component: componentName, variant, totalLocations: 360, initialVisibleMarkers: initial.visible, idleProjectionsFor120Frames: initial.redundantProjections, movedVisibleMarkers: moved.visible, ...clustering });
     await page.close();
   }

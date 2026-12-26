@@ -9,18 +9,19 @@ export const EARTH_CLUSTER_STEPS = [...GLOBE_CLUSTER_STEPS, 3.75, 1.875, 0];
 const EARTH_DETAIL_ALTITUDES = [2.2, 1.5, 1, 0.55, 0.25];
 const EARTH_ZOOM_TARGETS = [1.8, 1.2, 0.75, 0.4, 0.18, 0.18];
 const ZOOM_HYSTERESIS = 0.05;
-const INDIVIDUAL_LOCATION_LIMIT = 128;
+const INDIVIDUAL_LOCATION_LIMIT = 12;
 
 export function groupGlobeLocations(locations, cellDegrees) {
   if (!Number.isFinite(cellDegrees) || cellDegrees <= 0) return locations;
   const groups = [];
   const cells = new Map();
   const latitudeCells = Math.ceil(180 / cellDegrees);
+  const summaryLayer = locations.every(location => location.members.every(member => member.clusterOnly));
 
   for (const location of locations) {
-    // Summary markers drill into one country in App. Keep that contract, as well
-    // as explicit source requests for a separate marker.
-    if (location.forceSeparateMarker || location.members.some((member) => member.clusterOnly || member.builderCount)) {
+    // An all-summary overview can zoom through areas before opening a
+    // location. Never mix a drill-down summary with regular profiles.
+    if (location.forceSeparateMarker || (!summaryLayer && location.members.some((member) => member.clusterOnly || member.builderCount))) {
       groups.push(location);
       continue;
     }
@@ -43,18 +44,19 @@ export function groupGlobeLocations(locations, cellDegrees) {
 }
 
 function buildClusterLevels(members, steps) {
-  const locations = clusterMembersByCoordinates(members.filter((member) =>
-    Number.isFinite(member.lat) && Number.isFinite(member.lng)
-    && member.lat >= -90 && member.lat <= 90 && member.lng >= -180 && member.lng <= 180
-  ));
-  // Dense portrait groups can be crowded even when many people share a city.
-  const validMemberCount = locations.reduce((count, location) => count + location.members.length, 0);
-  if (validMemberCount <= INDIVIDUAL_LOCATION_LIMIT) return steps.map(() => locations);
+  const locations = clusterMembersByCoordinates(members);
+  // A country search can return dozens of overlapping city pins, even
+  // when only a small fraction of the directory matches.
+  if (locations.length <= INDIVIDUAL_LOCATION_LIMIT) return steps.map(() => locations);
   return steps.map((step) => groupGlobeLocations(locations, step));
 }
 
 export function buildGlobeClusterLevels(members) {
   return buildClusterLevels(members, GLOBE_CLUSTER_STEPS);
+}
+
+export function buildMinimalClusterLevels(members) {
+  return buildClusterLevels(members, [...GLOBE_CLUSTER_STEPS, 0]);
 }
 
 export function buildEarthClusterLevels(members) {

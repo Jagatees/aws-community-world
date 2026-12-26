@@ -841,7 +841,8 @@
   },
   "manila, philippines": {
     "lat": 14.5904492,
-    "lng": 120.9803621
+    "lng": 120.9803621,
+    "geonameId": 1701668
   },
   "cebu, philippines": {
     "lat": 10.47,
@@ -973,11 +974,13 @@
   },
   "bangalore, india": {
     "lat": 12.9767936,
-    "lng": 77.590082
+    "lng": 77.590082,
+    "geonameId": 1277333
   },
   "chennai, india": {
     "lat": 13.0836939,
-    "lng": 80.270186
+    "lng": 80.270186,
+    "geonameId": 1264527
   },
   "coimbatore, india": {
     "lat": 11.0018115,
@@ -985,7 +988,8 @@
   },
   "mumbai, india": {
     "lat": 19.054999,
-    "lng": 72.8692035
+    "lng": 72.8692035,
+    "geonameId": 1275339
   },
   "dehradun, india": {
     "lat": 30.3255646,
@@ -1025,7 +1029,8 @@
   },
   "pune, india": {
     "lat": 18.5213738,
-    "lng": 73.8545071
+    "lng": 73.8545071,
+    "geonameId": 1259229
   },
   "punjab, india": {
     "lat": 30.9293211,
@@ -1053,7 +1058,8 @@
   },
   "bhopal, india": {
     "lat": 23.2584857,
-    "lng": 77.401989
+    "lng": 77.401989,
+    "geonameId": 1275841
   },
   "udaipur, india": {
     "lat": 24.578721,
@@ -1977,7 +1983,8 @@
   },
   "abuja, nigeria": {
     "lat": 9.0643305,
-    "lng": 7.4892974
+    "lng": 7.4892974,
+    "geonameId": 2352778
   },
   "port harcourt, nigeria": {
     "lat": 4.7676576,
@@ -2164,8 +2171,9 @@
     "lng": -47.9223903
   },
   "brasilia, brazil": {
-    "lat": -10.3333333,
-    "lng": -53.2
+    "lat": -15.77972,
+    "lng": -47.92972,
+    "geonameId": 3469058
   },
   "aguas paulistas, brazil": {
     "lat": -18.4201374,
@@ -2217,7 +2225,8 @@
   },
   "belem, brazil": {
     "lat": -1.45056,
-    "lng": -48.4682453
+    "lng": -48.4682453,
+    "geonameId": 3405870
   },
   "tubarao, brazil": {
     "lat": -28.471488,
@@ -2552,8 +2561,8 @@
     "lng": -79.8387175
   },
   "puerto rico, puerto rico": {
-    "lat": -26.8167893,
-    "lng": -55.0266912
+    "lat": 18.22434,
+    "lng": -66.46744
   },
   "montevideo, uruguay": {
     "lat": -34.9058916,
@@ -2568,8 +2577,9 @@
     "lng": -104
   },
   "birmingham, alabama, usa, united states": {
-    "lat": 0,
-    "lng": 0
+    "lat": 33.52066,
+    "lng": -86.80249,
+    "geonameId": 4049979
   },
   "boise, idaho, united states": {
     "lat": 43.6166163,
@@ -2584,8 +2594,9 @@
     "lng": -118.242766
   },
   "sacramento, california, usa, united states": {
-    "lat": 0,
-    "lng": 0
+    "lat": 38.58157,
+    "lng": -121.4944,
+    "geonameId": 5389489
   },
   "san diego, california, usa, united states": {
     "lat": 33.1278896,
@@ -2596,32 +2607,37 @@
     "lng": -117.3113959
   },
   "san mateo, california, usa, united states": {
-    "lat": 0,
-    "lng": 0
+    "lat": 37.56299,
+    "lng": -122.32553,
+    "geonameId": 5392423
   },
   "santa clara, california, usa, united states": {
     "lat": 0,
     "lng": 0
   },
   "santa cruz, california, usa, united states": {
-    "lat": 0,
-    "lng": 0
+    "lat": 36.97412,
+    "lng": -122.0308,
+    "geonameId": 5393052
   },
   "denver, colorado, usa, united states": {
-    "lat": 0,
-    "lng": 0
+    "lat": 39.73915,
+    "lng": -104.9847,
+    "geonameId": 5419384
   },
   "hartford, conneticut, usa, united states": {
     "lat": 0,
     "lng": 0
   },
   "fort lauderdale, florida, usa, united states": {
-    "lat": 0,
-    "lng": 0
+    "lat": 26.12231,
+    "lng": -80.14338,
+    "geonameId": 4155966
   },
   "jacksonville, florida, usa, united states": {
-    "lat": 0,
-    "lng": 0
+    "lat": 30.33218,
+    "lng": -81.65565,
+    "geonameId": 4160021
   },
   "miami, florida, united states": {
     "lat": 25.7741566,
@@ -2676,8 +2692,9 @@
     "lng": -94.5781416
   },
   "jackson, mississppi, united states": {
-    "lat": 0,
-    "lng": 0
+    "lat": 32.29876,
+    "lng": -90.18481,
+    "geonameId": 4431410
   },
   "charlotte, north carolina, united states": {
     "lat": 35.2272086,
@@ -2712,8 +2729,9 @@
     "lng": -74.0060152
   },
   "new york city, new york, usa, united states": {
-    "lat": 0,
-    "lng": 0
+    "lat": 40.71427,
+    "lng": -74.00597,
+    "geonameId": 5128581
   },
   "cleveland, ohio, united states": {
     "lat": 41.4996574,
@@ -2889,7 +2907,8 @@
   },
   "bengaluru, india": {
     "lat": 12.9767936,
-    "lng": 77.590082
+    "lng": 77.590082,
+    "geonameId": 1277333
   },
   "ankara, turkiye": {
     "lat": 39.9207759,
@@ -2969,7 +2988,8 @@
   },
   "noida, india": {
     "lat": 28.5706333,
-    "lng": 77.3272147
+    "lng": 77.3272147,
+    "geonameId": 7279746
   },
   "visakhapatnam, india": {
     "lat": 17.6935526,
@@ -3205,7 +3225,8 @@
   },
   "ilorin, nigeria": {
     "lat": 8.4963657,
-    "lng": 4.5480484
+    "lng": 4.5480484,
+    "geonameId": 2337639
   },
   "kelaniya, sri lanka": {
     "lat": 6.9754032,
@@ -3253,7 +3274,8 @@
   },
   "raipur, india": {
     "lat": 21.2380912,
-    "lng": 81.6336993
+    "lng": 81.6336993,
+    "geonameId": 1258980
   },
   "bellevue, united states": {
     "lat": 47.6144219,
@@ -3273,7 +3295,8 @@
   },
   "navi mumbai, india": {
     "lat": 19.0308262,
-    "lng": 73.0198537
+    "lng": 73.0198537,
+    "geonameId": 6619347
   },
   "chestnut hill, united states": {
     "lat": 42.3234735,
@@ -3401,7 +3424,8 @@
   },
   "atlanta, united states": {
     "lat": 33.7544657,
-    "lng": -84.3898151
+    "lng": -84.3898151,
+    "geonameId": 4180439
   },
   "jabalpur, india": {
     "lat": 23.1701522,
@@ -4344,8 +4368,12 @@
     "lng": 19.2022423
   },
   "georgia": {
-    "lat": 32.3293809,
-    "lng": -83.1137366
+    "lat": 42.17334,
+    "lng": 43.52391,
+    "supersedes": {
+      "lat": 32.3293809,
+      "lng": -83.1137366
+    }
   },
   "belarus": {
     "lat": 53.4250605,
@@ -4532,8 +4560,12 @@
     "lng": 122.9955469
   },
   "palestine": {
-    "lat": 31.7621153,
-    "lng": -95.6307891
+    "lat": 31.91486,
+    "lng": 35.19692,
+    "supersedes": {
+      "lat": 31.7621153,
+      "lng": -95.6307891
+    }
   },
   "au": {
     "lat": -24.7761086,
@@ -4784,12 +4816,14 @@
     "lng": 0
   },
   "sylhet, bangladesh": {
-    "lat": 0,
-    "lng": 0
+    "lat": 24.89904,
+    "lng": 91.87198,
+    "geonameId": 1185099
   },
   "narowal, pakistan": {
-    "lat": 0,
-    "lng": 0
+    "lat": 32.10197,
+    "lng": 74.87303,
+    "geonameId": 1169278
   },
   "malolos city, philippines": {
     "lat": 0,
@@ -4797,15 +4831,17 @@
   },
   "gwalior, india": {
     "lat": 26.2037247,
-    "lng": 78.1573628
+    "lng": 78.1573628,
+    "geonameId": 1270583
   },
   "mandi gobindgarh, india": {
     "lat": 0,
     "lng": 0
   },
   "wah cantt, pakistan": {
-    "lat": 0,
-    "lng": 0
+    "lat": 33.77094,
+    "lng": 72.75116,
+    "geonameId": 11785389
   },
   "cagayan de oro city, philippines": {
     "lat": 0,
@@ -4816,16 +4852,18 @@
     "lng": 0
   },
   "kottayam, india": {
-    "lat": 0,
-    "lng": 0
+    "lat": 9.58692,
+    "lng": 76.52132,
+    "geonameId": 1265911
   },
   "barranco, lima, peru": {
     "lat": 0,
     "lng": 0
   },
   "thiruvananthapuram, india": {
-    "lat": 0,
-    "lng": 0
+    "lat": 8.4855,
+    "lng": 76.94924,
+    "geonameId": 1254163
   },
   "tiruchirappalli (trichy), india": {
     "lat": 0,
@@ -4833,7 +4871,8 @@
   },
   "kakinada, india": {
     "lat": 16.9437385,
-    "lng": 82.2350607
+    "lng": 82.2350607,
+    "geonameId": 1268561
   },
   "cuidad de mexico, mexico": {
     "lat": 0,
@@ -4880,8 +4919,9 @@
     "lng": 0
   },
   "hassan, india": {
-    "lat": 0,
-    "lng": 0
+    "lat": 13.00715,
+    "lng": 76.0962,
+    "geonameId": 1270239
   },
   "theni, india": {
     "lat": 0,
@@ -4896,8 +4936,9 @@
     "lng": 0
   },
   "ouro preto, brazil": {
-    "lat": 0,
-    "lng": 0
+    "lat": -20.39484,
+    "lng": -43.50517,
+    "geonameId": 3455671
   },
   "nashville, united states of america": {
     "lat": 0,
@@ -4908,8 +4949,9 @@
     "lng": 0
   },
   "anantnag, india": {
-    "lat": 0,
-    "lng": 0
+    "lat": 33.73068,
+    "lng": 75.15418,
+    "geonameId": 1278667
   },
   "devnhalli, india": {
     "lat": 0,
@@ -4925,7 +4967,8 @@
   },
   "new delhi, india": {
     "lat": 28.6138954,
-    "lng": 77.2090057
+    "lng": 77.2090057,
+    "geonameId": 1261481
   },
   "brasília, brazil": {
     "lat": 0,
@@ -4988,12 +5031,14 @@
     "lng": 0
   },
   "saskatoon, canada": {
-    "lat": 0,
-    "lng": 0
+    "lat": 52.13238,
+    "lng": -106.66892,
+    "geonameId": 6141256
   },
   "araraquara, brazil": {
-    "lat": 0,
-    "lng": 0
+    "lat": -21.79444,
+    "lng": -48.17556,
+    "geonameId": 3471766
   },
   "atlanta, united states of america": {
     "lat": 0,
@@ -5008,8 +5053,9 @@
     "lng": 0
   },
   "kayseri, turkiye": {
-    "lat": 0,
-    "lng": 0
+    "lat": 38.73222,
+    "lng": 35.48528,
+    "geonameId": 308464
   },
   "gautam budh nagar, india": {
     "lat": 0,
@@ -5024,12 +5070,14 @@
     "lng": 0
   },
   "bardoli, india": {
-    "lat": 0,
-    "lng": 0
+    "lat": 21.12297,
+    "lng": 73.11151,
+    "geonameId": 1277022
   },
   "modinagar, india": {
-    "lat": 0,
-    "lng": 0
+    "lat": 28.83059,
+    "lng": 77.57295,
+    "geonameId": 8440756
   },
   "navi mumbai, maharashtra, india": {
     "lat": 0,
@@ -5049,7 +5097,8 @@
   },
   "faridabad, india": {
     "lat": 28.4031478,
-    "lng": 77.3105561
+    "lng": 77.3105561,
+    "geonameId": 1271951
   },
   "bakhtiyarpur, india": {
     "lat": 0,
@@ -5065,11 +5114,13 @@
   },
   "kohat, pakistan": {
     "lat": 33.5967144,
-    "lng": 71.4399944
+    "lng": 71.4399944,
+    "geonameId": 1173491
   },
   "faisalabad, pakistan": {
     "lat": 31.4220558,
-    "lng": 73.0923253
+    "lng": 73.0923253,
+    "geonameId": 1179400
   },
   "federal capital territory, nigeria": {
     "lat": 0,
@@ -5077,7 +5128,8 @@
   },
   "ongole, india": {
     "lat": 15.5058714,
-    "lng": 80.0499454
+    "lng": 80.0499454,
+    "geonameId": 1261045
   },
   "ota, ogun state, nigeria": {
     "lat": 0,
@@ -5104,8 +5156,9 @@
     "lng": 0
   },
   "feni, bangladesh": {
-    "lat": 0,
-    "lng": 0
+    "lat": 23.0144,
+    "lng": 91.3966,
+    "geonameId": 1185224
   },
   "san francisco, united states of america": {
     "lat": 0,
@@ -5156,32 +5209,38 @@
     "lng": 0
   },
   "london, canada": {
-    "lat": 0,
-    "lng": 0
+    "lat": 42.98339,
+    "lng": -81.23304,
+    "geonameId": 6058560
   },
   "posse, brazil": {
-    "lat": 0,
-    "lng": 0
+    "lat": -14.09306,
+    "lng": -46.36944,
+    "geonameId": 3452599
   },
   "tunja, colombia": {
     "lat": 5.5324313,
-    "lng": -73.3616014
+    "lng": -73.3616014,
+    "geonameId": 3666608
   },
   "mandaluyong, philippines": {
-    "lat": 0,
-    "lng": 0
+    "lat": 14.57837,
+    "lng": 121.03522,
+    "geonameId": 13118244
   },
   "patos, brazil": {
-    "lat": 0,
-    "lng": 0
+    "lat": -7.02444,
+    "lng": -37.28,
+    "geonameId": 3392887
   },
   "san diego, ca, united states of america": {
     "lat": 0,
     "lng": 0
   },
   "vijayawada, india": {
-    "lat": 0,
-    "lng": 0
+    "lat": 16.50745,
+    "lng": 80.6466,
+    "geonameId": 1253184
   },
   "kadapa, india": {
     "lat": 0,
@@ -5192,16 +5251,18 @@
     "lng": 0
   },
   "bidar, india": {
-    "lat": 0,
-    "lng": 0
+    "lat": 17.90802,
+    "lng": 77.51524,
+    "geonameId": 1275738
   },
   "taxilla, pakistan": {
     "lat": 0,
     "lng": 0
   },
   "tulua, colombia": {
-    "lat": 0,
-    "lng": 0
+    "lat": 4.08484,
+    "lng": -76.19548,
+    "geonameId": 3666645
   },
   "belém, brazil": {
     "lat": 0,
@@ -5216,12 +5277,14 @@
     "lng": 80.7823476
   },
   "embu, kenya": {
-    "lat": 0,
-    "lng": 0
+    "lat": -0.53987,
+    "lng": 37.45743,
+    "geonameId": 198476
   },
   "limeira, brazil": {
     "lat": -22.5615068,
-    "lng": -47.401766
+    "lng": -47.401766,
+    "geonameId": 3458575
   },
   "pune, maharashtra, india": {
     "lat": 0,
@@ -5233,23 +5296,27 @@
   },
   "guwahati, india": {
     "lat": 26.1805978,
-    "lng": 91.753943
+    "lng": 91.753943,
+    "geonameId": 1271476
   },
   "tolcayuca, mexico": {
-    "lat": 0,
-    "lng": 0
+    "lat": 19.95759,
+    "lng": -98.92226,
+    "geonameId": 3515321
   },
   "lubbock, united states of america": {
     "lat": 0,
     "lng": 0
   },
   "caruaru, brazil": {
-    "lat": 0,
-    "lng": 0
+    "lat": -8.28333,
+    "lng": -35.97611,
+    "geonameId": 3402655
   },
   "muvattupuzha, india": {
-    "lat": 0,
-    "lng": 0
+    "lat": 9.97985,
+    "lng": 76.57381,
+    "geonameId": 7279735
   },
   "pachuca, hidalgo, mexico": {
     "lat": 0,
@@ -5273,7 +5340,8 @@
   },
   "davangere, india": {
     "lat": 14.4661266,
-    "lng": 75.9206361
+    "lng": 75.9206361,
+    "geonameId": 1273368
   },
   "salt lake city, united states of america": {
     "lat": 0,
@@ -5292,8 +5360,9 @@
     "lng": 79.0972819
   },
   "ajmer, india": {
-    "lat": 0,
-    "lng": 0
+    "lat": 26.4521,
+    "lng": 74.63867,
+    "geonameId": 1279159
   },
   "jamshoro, pakistan": {
     "lat": 25.4297172,
@@ -5308,8 +5377,9 @@
     "lng": 0
   },
   "sivas, turkiye": {
-    "lat": 0,
-    "lng": 0
+    "lat": 39.74833,
+    "lng": 37.01611,
+    "geonameId": 300619
   },
   "kampala city, uganda": {
     "lat": 0,
@@ -5357,7 +5427,8 @@
   },
   "fortaleza, brazil": {
     "lat": -3.7932167,
-    "lng": -38.5280359
+    "lng": -38.5280359,
+    "geonameId": 3399415
   },
   "niš, serbia": {
     "lat": 43.3211301,
@@ -5469,7 +5540,8 @@
   },
   "goiania, brazil": {
     "lat": -16.680882,
-    "lng": -49.2532691
+    "lng": -49.2532691,
+    "geonameId": 3462377
   },
   "bheemunipatnam, india": {
     "lat": 17.8913852,
@@ -5489,7 +5561,8 @@
   },
   "kozhikode, india": {
     "lat": 11.2450558,
-    "lng": 75.7754716
+    "lng": 75.7754716,
+    "geonameId": 1265873
   },
   "tarija, bolivia": {
     "lat": -21.583333,
@@ -5513,7 +5586,8 @@
   },
   "malolos, philippines": {
     "lat": 14.843759,
-    "lng": 120.8113694
+    "lng": 120.8113694,
+    "geonameId": 1702540
   },
   "marrakech, morocco": {
     "lat": 31.6258257,
@@ -5557,7 +5631,8 @@
   },
   "new york, united states": {
     "lat": 40.7127281,
-    "lng": -74.0060152
+    "lng": -74.0060152,
+    "geonameId": 5128581
   },
   "jakarta selatan, indonesia": {
     "lat": -6.2838694,
@@ -5573,7 +5648,8 @@
   },
   "chicago, united states": {
     "lat": 41.8755616,
-    "lng": -87.6244212
+    "lng": -87.6244212,
+    "geonameId": 4887398
   },
   "resende, brazil": {
     "lat": -22.4418699,
@@ -5629,7 +5705,8 @@
   },
   "santos, brazil": {
     "lat": -23.9609448,
-    "lng": -46.3166316
+    "lng": -46.3166316,
+    "geonameId": 3449433
   },
   "santo andre, brazil": {
     "lat": -23.6533509,
@@ -5637,7 +5714,8 @@
   },
   "rio branco, brazil": {
     "lat": -9.9765362,
-    "lng": -67.8220778
+    "lng": -67.8220778,
+    "geonameId": 3662574
   },
   "alfenas, brazil": {
     "lat": -21.4297405,
@@ -5645,7 +5723,8 @@
   },
   "quixada, brazil": {
     "lat": -4.9160786,
-    "lng": -39.0293634
+    "lng": -39.0293634,
+    "geonameId": 3390907
   },
   "joao pessoa, brazil": {
     "lat": -7.1215981,
@@ -5657,11 +5736,13 @@
   },
   "chapeco, brazil": {
     "lat": -27.0922364,
-    "lng": -52.6166878
+    "lng": -52.6166878,
+    "geonameId": 3466296
   },
   "nashville, united states": {
     "lat": 36.1622767,
-    "lng": -86.7742984
+    "lng": -86.7742984,
+    "geonameId": 4644585
   },
   "niteroi, brazil": {
     "lat": -22.8884,
@@ -5845,7 +5926,8 @@
   },
   "matehuala, mexico": {
     "lat": 23.5229037,
-    "lng": -100.604046
+    "lng": -100.604046,
+    "geonameId": 3996387
   },
   "sao caetano do sul, brazil": {
     "lat": -23.6195923,
@@ -5873,7 +5955,8 @@
   },
   "errachidia, morocco": {
     "lat": 31.929089,
-    "lng": -4.4340807
+    "lng": -4.4340807,
+    "geonameId": 7280528
   },
   "srirangapatna, india": {
     "lat": 12.4226442,
@@ -5921,7 +6004,8 @@
   },
   "newark, united states": {
     "lat": 40.735657,
-    "lng": -74.1723667
+    "lng": -74.1723667,
+    "geonameId": 5101798
   },
   "sonipat, india": {
     "lat": 28.9953758,
@@ -5929,7 +6013,8 @@
   },
   "awka, nigeria": {
     "lat": 6.218947,
-    "lng": 7.0774372
+    "lng": 7.0774372,
+    "geonameId": 2348773
   },
   "boston, united states": {
     "lat": 42.3588336,
@@ -5937,7 +6022,8 @@
   },
   "evanston, united states": {
     "lat": 42.0470043,
-    "lng": -87.6846053
+    "lng": -87.6846053,
+    "geonameId": 4891382
   },
   "talegaon dabhade, india": {
     "lat": 18.7337107,
@@ -5949,7 +6035,8 @@
   },
   "pachuca de soto, mexico": {
     "lat": 20.1044977,
-    "lng": -98.7889161
+    "lng": -98.7889161,
+    "geonameId": 3522210
   },
   "university park, united states": {
     "lat": 32.8551267,
@@ -6009,7 +6096,8 @@
   },
   "dahegam, india": {
     "lat": 23.168191,
-    "lng": 72.8223276
+    "lng": 72.8223276,
+    "geonameId": 1273704
   },
   "ede, nigeria": {
     "lat": 7.733333,
@@ -6045,7 +6133,8 @@
   },
   "san diego, united states": {
     "lat": 32.7174202,
-    "lng": -117.162772
+    "lng": -117.162772,
+    "geonameId": 5391811
   },
   "chhata, india": {
     "lat": 23.2354658,
@@ -6080,8 +6169,9 @@
     "lng": 77.3223422
   },
   "vijaywada, india": {
-    "lat": 17.3338576,
-    "lng": 78.5871425
+    "lat": 16.50745,
+    "lng": 80.6466,
+    "geonameId": 1253184
   },
   "tadipatri, india": {
     "lat": 14.9069559,
@@ -6101,11 +6191,13 @@
   },
   "divinopolis, brazil": {
     "lat": -20.1597921,
-    "lng": -44.8739341
+    "lng": -44.8739341,
+    "geonameId": 3464688
   },
   "campina grande, brazil": {
     "lat": -7.2246743,
-    "lng": -35.8771292
+    "lng": -35.8771292,
+    "geonameId": 3403642
   },
   "suwon, korea": {
     "lat": 37.2633325,
@@ -6121,7 +6213,8 @@
   },
   "college station, united states": {
     "lat": 30.6183939,
-    "lng": -96.3455991
+    "lng": -96.3455991,
+    "geonameId": 4682464
   },
   "kollam, india": {
     "lat": 8.8870533,
@@ -6149,7 +6242,8 @@
   },
   "juazeiro do norte, brazil": {
     "lat": -7.2153453,
-    "lng": -39.3153336
+    "lng": -39.3153336,
+    "geonameId": 3397147
   },
   "atibaia, brazil": {
     "lat": -23.1177393,
@@ -6157,7 +6251,8 @@
   },
   "uberlandia, brazil": {
     "lat": -18.9188041,
-    "lng": -48.2767837
+    "lng": -48.2767837,
+    "geonameId": 3445831
   },
   "gelugor, malaysia": {
     "lat": 5.3683584,
@@ -6197,7 +6292,8 @@
   },
   "barranco, peru": {
     "lat": -12.143959,
-    "lng": -77.0202681
+    "lng": -77.0202681,
+    "geonameId": 3946818
   },
   "sugar land, united states": {
     "lat": 29.6196787,
@@ -6221,7 +6317,8 @@
   },
   "ann arbor, united states": {
     "lat": 42.2813722,
-    "lng": -83.7484616
+    "lng": -83.7484616,
+    "geonameId": 4984247
   },
   "minneapolis, united states": {
     "lat": 44.9772995,
@@ -6241,7 +6338,8 @@
   },
   "cagayan de oro, philippines": {
     "lat": 8.4756417,
-    "lng": 124.6421532
+    "lng": 124.6421532,
+    "geonameId": 1721080
   },
   "mattegoda, sri lanka": {
     "lat": 6.8121327,
@@ -6249,7 +6347,8 @@
   },
   "baguio, philippines": {
     "lat": 16.411986,
-    "lng": 120.5933878
+    "lng": 120.5933878,
+    "geonameId": 1728930
   },
   "ha noi, vietnam": {
     "lat": 21.0283334,
@@ -6269,7 +6368,8 @@
   },
   "san vicente de canete, peru": {
     "lat": -13.077767,
-    "lng": -76.3874465
+    "lng": -76.3874465,
+    "geonameId": 3928993
   },
   "burla, india": {
     "lat": 21.393393,
@@ -6289,7 +6389,8 @@
   },
   "blacksburg, united states": {
     "lat": 37.2296566,
-    "lng": -80.4136767
+    "lng": -80.4136767,
+    "geonameId": 4747845
   },
   "vasai-virar, india": {
     "lat": 19.4210423,
@@ -6297,11 +6398,13 @@
   },
   "detroit, united states": {
     "lat": 42.3315509,
-    "lng": -83.0466403
+    "lng": -83.0466403,
+    "geonameId": 4990729
   },
   "salt lake city, united states": {
     "lat": 40.7596198,
-    "lng": -111.886797
+    "lng": -111.886797,
+    "geonameId": 5780993
   },
   "ruiru, kenya": {
     "lat": -1.1774574,
@@ -7025,7 +7128,8 @@
   },
   "petropolis, brazil": {
     "lat": -22.3880004,
-    "lng": -43.1752593
+    "lng": -43.1752593,
+    "geonameId": 3454031
   },
   "mogadishu, somalia": {
     "lat": 2.0349312,
@@ -7161,7 +7265,8 @@
   },
   "philadelphia, united states": {
     "lat": 39.9527237,
-    "lng": -75.1635262
+    "lng": -75.1635262,
+    "geonameId": 4560349
   },
   "mexico city": {
     "lat": 19.3207722,
@@ -7505,7 +7610,8 @@
   },
   "tiruchirappalli, india": {
     "lat": 10.8071144,
-    "lng": 78.6880939
+    "lng": 78.6880939,
+    "geonameId": 1254388
   },
   "itajuba, brazil": {
     "lat": -22.4238234,
@@ -7753,10 +7859,106 @@
   },
   "san francisco, united states": {
     "lat": 37.7879363,
-    "lng": -122.4075201
+    "lng": -122.4075201,
+    "geonameId": 5391959
   },
   "warri, nigeria": {
     "lat": 5.5186186,
     "lng": 5.7480196
+  },
+  "zambia": {
+    "lat": -13.45753,
+    "lng": 27.80781
+  },
+  "afghanistan": {
+    "lat": 33.8198,
+    "lng": 65.92946
+  },
+  "iceland": {
+    "lat": 65.00046,
+    "lng": -18.60174
+  },
+  "puerto rico": {
+    "lat": 18.22434,
+    "lng": -66.46744,
+    "supersedes": {
+      "lat": -26.8167893,
+      "lng": -55.0266912
+    }
+  },
+  "farmingdale, united states": {
+    "lat": 40.7326,
+    "lng": -73.4454,
+    "geonameId": 5116931
+  },
+  "samayapuram, india": {
+    "lat": 10.92392,
+    "lng": 78.74348,
+    "geonameId": 1257546
+  },
+  "hoboken, united states": {
+    "lat": 40.74399,
+    "lng": -74.03236,
+    "geonameId": 5099133
+  },
+  "lubbock, united states": {
+    "lat": 33.57786,
+    "lng": -101.85517,
+    "geonameId": 5525577
+  },
+  "winston-salem, united states": {
+    "lat": 36.09986,
+    "lng": -80.24422,
+    "geonameId": 4499612
+  },
+  "playa vicente, mexico": {
+    "lat": 17.83107,
+    "lng": -95.81189,
+    "geonameId": 3521334
+  },
+  "tampico, mexico": {
+    "lat": 22.28519,
+    "lng": -97.87777,
+    "geonameId": 3516355
+  },
+  "tupaciguara, brazil": {
+    "lat": -18.59222,
+    "lng": -48.705,
+    "geonameId": 3445941
+  },
+  "sao roque, brazil": {
+    "lat": -23.52917,
+    "lng": -47.13528,
+    "geonameId": 3448300
+  },
+  "anapolis, brazil": {
+    "lat": -16.32667,
+    "lng": -48.95278,
+    "geonameId": 3472287
+  },
+  "santa rita do sapucai, brazil": {
+    "lat": -22.25222,
+    "lng": -45.70333,
+    "geonameId": 3449847
+  },
+  "malang, indonesia": {
+    "lat": -7.9797,
+    "lng": 112.6304,
+    "geonameId": 1636722
+  },
+  "virovitica, croatia": {
+    "lat": 45.83448,
+    "lng": 17.38555,
+    "geonameId": 3187694
+  },
+  "chongqing, china": {
+    "lat": 29.56026,
+    "lng": 106.55771,
+    "geonameId": 1814906
+  },
+  "zhengzhou, china": {
+    "lat": 34.75778,
+    "lng": 113.64861,
+    "geonameId": 1784658
   }
 }

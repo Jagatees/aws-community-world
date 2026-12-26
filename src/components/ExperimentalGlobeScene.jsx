@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import createGlobe from 'cobe';
+import { mountCobeGlobe } from '../utils/cobeGlobe';
+import { useGlobeWheel } from '../hooks/useGlobeControls';
 import * as THREE from 'three';
 import { CSS3DObject, CSS3DRenderer } from 'three/addons/renderers/CSS3DRenderer.js';
-import { getMemberImage } from '../utils/memberMarkers';
+import { getMemberBadgeLabel, getMemberImage } from '../utils/memberMarkers';
+import GlobeErrorBoundary from './GlobeErrorBoundary';
 import ExperimentalEventReveal from './ExperimentalEventReveal';
 import ExperimentalGlobalInfra from './ExperimentalGlobalInfra';
 import ExperimentalPixelMap from './ExperimentalPixelMap';
 import './ExperimentalGlobeScene.css';
 
 const HERO_PLACEHOLDER = 'https://d1.awsstatic.com/getting-started-guides/new-heros-nov-2022/AWS-Heroes%20program-community-heroes_logo_dark.efe13e0d50fdf64d8a4524bf876d79a64dd82488.png';
-const GLOBE_ROTATE_SPEED = 0.00125;
+const GLOBE_ROTATE_SPEED = 0.075;
 const CARD_ANGLE_STEP = 0.22;
 const CARD_SCALE = 0.0086;
 const FRONT_LAYER_DEPTH = 0.35;
@@ -44,8 +46,8 @@ function makePortraitElement(member, image, onMarkerClick) {
   portrait.loading = 'lazy';
   portrait.draggable = false;
   portrait.addEventListener('error', () => {
-    if (portrait.src !== HERO_PLACEHOLDER) portrait.src = HERO_PLACEHOLDER;
-  });
+    imageFrame.textContent = getMemberBadgeLabel(member);
+  }, { once: true });
   const sheen = document.createElement('span');
   sheen.className = 'experimental-globe__portrait-sheen';
 
@@ -56,9 +58,11 @@ function makePortraitElement(member, image, onMarkerClick) {
   return button;
 }
 
-function HeroOrbitScene({ members, onMarkerClick, cardOpen }) {
+function HeroOrbitScene({ members, onMarkerClick, cardOpen, webGL }) {
   const containerRef = useRef(null);
-  const canvasRef = useRef(null);
+  const globeHostRef = useRef(null);
+  const pausedRef = useRef(cardOpen);
+  const wakeRef = useRef(() => {});
   const backLayerRef = useRef(null);
   const frontLayerRef = useRef(null);
   const sizeRef = useRef({ width: 1, height: 1 });
@@ -66,6 +70,18 @@ function HeroOrbitScene({ members, onMarkerClick, cardOpen }) {
   const thetaRef = useRef(-0.08);
   const ringOffsetRef = useRef(0);
   const ringTargetRef = useRef(0);
+  const drag = useRef(null);
+
+  useEffect(() => {
+    pausedRef.current = cardOpen;
+    wakeRef.current();
+  }, [cardOpen]);
+
+  useGlobeWheel(containerRef, (dy, dx) => {
+    if (cardOpen) return;
+    ringTargetRef.current += (Math.abs(dy) >= Math.abs(dx) ? dy : dx) * 0.0045;
+    wakeRef.current();
+  });
 
   const portraitRows = useMemo(() => {
     const rows = [[], [], []];
@@ -76,7 +92,7 @@ function HeroOrbitScene({ members, onMarkerClick, cardOpen }) {
   }, [members]);
 
   useEffect(() => {
-    if (!canvasRef.current || !containerRef.current || !backLayerRef.current || !frontLayerRef.current) {
+    if (!globeHostRef.current || !containerRef.current || !backLayerRef.current || !frontLayerRef.current) {
       return undefined;
     }
 
@@ -117,6 +133,7 @@ function HeroOrbitScene({ members, onMarkerClick, cardOpen }) {
         const angle = relativeIndex * CARD_ANGLE_STEP + config.phase;
         const visible = Math.abs(angle) <= Math.PI;
         object.visible = true;
+        object.element.inert = !visible || Math.cos(angle) * config.radiusZ <= FRONT_LAYER_DEPTH;
         object.element.style.visibility = visible ? 'visible' : 'hidden';
         if (!visible) {
           object.element.style.pointerEvents = 'none';
@@ -155,15 +172,12 @@ function HeroOrbitScene({ members, onMarkerClick, cardOpen }) {
       camera.updateProjectionMatrix();
       backRenderer.setSize(width, height);
       frontRenderer.setSize(width, height);
+      wakeRef.current();
     };
 
     updateSize();
     layoutPortraits();
-    const resizeObserver = new ResizeObserver(updateSize);
-    resizeObserver.observe(container);
-
-    const globe = createGlobe(canvasRef.current, {
-      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    const globe = webGL && mountCobeGlobe(globeHostRef.current, {
       width: sizeRef.current.width,
       height: sizeRef.current.height,
       phi: phiRef.current,
@@ -179,54 +193,88 @@ function HeroOrbitScene({ members, onMarkerClick, cardOpen }) {
       markers: [],
       opacity: 0.98,
       scale: 0.68,
-      onRender: (state) => {
-        if (!cardOpen) phiRef.current += GLOBE_ROTATE_SPEED;
-        state.width = sizeRef.current.width;
-        state.height = sizeRef.current.height;
-        state.phi = phiRef.current;
-        state.theta = thetaRef.current;
-        state.scale = 0.68;
-      },
     });
 
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let animationFrame = 0;
+    let renderWidth = 0;
+    let renderHeight = 0;
     let previousTime = performance.now();
+    const wake = () => {
+      if (!animationFrame && !document.hidden) animationFrame = requestAnimationFrame(render);
+    };
     const render = (time) => {
+      animationFrame = 0;
+      if (document.hidden) return;
       const delta = Math.min((time - previousTime) / 1000, 0.05);
       previousTime = time;
-      const easing = 1 - Math.exp(-delta * 10);
+      const rotate = globe && !pausedRef.current && !motion.matches;
+      if (rotate) phiRef.current += GLOBE_ROTATE_SPEED * delta;
+      if (globe && (rotate || renderWidth !== sizeRef.current.width || renderHeight !== sizeRef.current.height)) {
+        globe.update({ ...sizeRef.current, phi: phiRef.current });
+        renderWidth = sizeRef.current.width;
+        renderHeight = sizeRef.current.height;
+      }
+      const easing = motion.matches ? 1 : 1 - Math.exp(-delta * 10);
       ringOffsetRef.current += (ringTargetRef.current - ringOffsetRef.current) * easing;
       layoutPortraits();
       backRenderer.render(backScene, camera);
       frontRenderer.render(frontScene, camera);
-      animationFrame = requestAnimationFrame(render);
+      if (rotate || Math.abs(ringTargetRef.current - ringOffsetRef.current) > 0.001) wake();
     };
-    animationFrame = requestAnimationFrame(render);
+    const resizeObserver = new ResizeObserver(updateSize);
+    resizeObserver.observe(container);
+    document.addEventListener('visibilitychange', wake);
+    motion.addEventListener('change', wake);
+    wakeRef.current = wake;
+    wake();
 
     return () => {
       cancelAnimationFrame(animationFrame);
+      wakeRef.current = () => {};
+      document.removeEventListener('visibilitychange', wake);
+      motion.removeEventListener('change', wake);
       resizeObserver.disconnect();
-      globe.destroy();
+      if (globe) globe.destroy();
       backLayer.replaceChildren();
       frontLayer.replaceChildren();
     };
-  }, [cardOpen, onMarkerClick, portraitRows]);
+  }, [onMarkerClick, portraitRows, webGL]);
 
   return (
     <section
       ref={containerRef}
       className="experimental-globe"
       aria-label="Experimental infinite 3D Hero carousel"
-      onWheel={(event) => {
+      style={{ touchAction: 'none' }}
+      onPointerDown={event => {
+        if (event.button === 0 && event.isPrimary) {
+          drag.current = { id: event.pointerId, startX: event.clientX, offset: ringTargetRef.current };
+        }
+      }}
+      onPointerMove={event => {
+        const start = drag.current;
+        if (!start || start.id !== event.pointerId || !event.buttons) return;
+        const distance = event.clientX - start.startX;
+        if (Math.abs(distance) < 6 && !start.moved) return;
+        if (!start.moved) event.currentTarget.setPointerCapture(event.pointerId);
+        start.moved = true;
+        ringTargetRef.current = start.offset - distance / 70;
+        wakeRef.current();
+      }}
+      onPointerUp={() => { drag.current = null; }}
+      onPointerCancel={() => { drag.current = null; }}
+      onKeyDown={event => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
         event.preventDefault();
-        const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-        ringTargetRef.current += delta * 0.0045;
+        ringTargetRef.current += event.key === 'ArrowRight' ? 1 : -1;
+        wakeRef.current();
       }}
     >
       <div className="experimental-globe__ambient" aria-hidden="true" />
       <div className="experimental-globe__grid" aria-hidden="true" />
       <div ref={backLayerRef} className="experimental-globe__css3d experimental-globe__css3d--back" />
-      <canvas ref={canvasRef} className="experimental-globe__canvas" aria-hidden="true" />
+      <div ref={globeHostRef} className="experimental-globe__canvas" aria-hidden="true" />
       <div ref={frontLayerRef} className="experimental-globe__css3d experimental-globe__css3d--front" />
       <div className="experimental-globe__scan" aria-hidden="true" />
     </section>
@@ -237,11 +285,18 @@ const EXPERIMENTS = [
   { id: 'pixel-build', label: 'Country Mosaic', description: 'One square per country' },
   { id: 'hero-orbit', label: 'Hero Orbit', description: 'Browse AWS Heroes' },
   { id: 'event-reveal', label: 'Event Reveal', description: 'Play a cinematic globe intro' },
-  { id: 'global-infra', label: 'Global Infra', description: 'Explore AWS infrastructure' },
+  { id: 'global-infra', label: 'Global Infra', description: 'Explore Community Days' },
 ];
 
 export default function ExperimentalGlobeScene(props) {
   const [experiment, setExperiment] = useState('hero-orbit');
+  const canRender = props.webGlVersion >= (experiment === 'hero-orbit' ? 1 : 2);
+  function renderExperiment(webGL, onRendererError) {
+    if (experiment === 'pixel-build') return <ExperimentalPixelMap />;
+    if (experiment === 'hero-orbit') return <HeroOrbitScene {...props} webGL={webGL} />;
+    if (experiment === 'event-reveal') return <ExperimentalEventReveal webGL={webGL} onRendererError={onRendererError} />;
+    return <ExperimentalGlobalInfra webGL={webGL} />;
+  }
 
   return (
     <div className="experimental-lab">
@@ -261,15 +316,9 @@ export default function ExperimentalGlobeScene(props) {
       </nav>
 
       <div className="experimental-lab__stage">
-        {experiment === 'pixel-build' ? (
-          <ExperimentalPixelMap />
-        ) : experiment === 'hero-orbit' ? (
-          <HeroOrbitScene {...props} />
-        ) : experiment === 'event-reveal' ? (
-          <ExperimentalEventReveal />
-        ) : (
-          <ExperimentalGlobalInfra />
-        )}
+        <GlobeErrorBoundary key={experiment} fallback={renderExperiment(false)}>
+          {onRendererError => renderExperiment(canRender, onRendererError)}
+        </GlobeErrorBoundary>
       </div>
     </div>
   );

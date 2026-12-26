@@ -4,11 +4,16 @@ import { chromium } from 'playwright';
 
 const base = process.env.COMMUNITY_TEST_URL || 'http://127.0.0.1:5175';
 const events = JSON.parse(await readFile('src/data/builder-events.json', 'utf8'));
-const now = new Date('2026-10-17T04:00:00Z');
+// The live snapshot rolls forward. Pick a real mapped event whose city filter
+// isolates it, and test the toolbar while that event is taking place.
+const sample = events.find(event => event.lat && event.lng && event.city && event.country && event.timeZone
+  && events.filter(other => other.city === event.city).length === 1);
+assert.ok(sample, 'expected a mapped event in a distinct city');
+const now = new Date(sample.startsAt);
 const singaporeDay = value => new Date(Date.parse(value) + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
-const upcoming = events.filter(e => singaporeDay(e.startsAt) > '2026-10-17');
+const upcoming = events.filter(e => singaporeDay(e.startsAt) > singaporeDay(now));
 const ended = events.filter(e => Date.parse(e.endsAt) <= now.getTime());
-const today = events.filter(e => singaporeDay(e.startsAt) <= '2026-10-17' && Date.parse(e.endsAt) > now.getTime());
+const today = events.filter(e => singaporeDay(e.startsAt) <= singaporeDay(now) && Date.parse(e.endsAt) > now.getTime());
 const online = events.filter(e => e.eventFormat === 'Online');
 const browser = await chromium.launch({ headless: true });
 const errors = [];
@@ -26,20 +31,29 @@ try {
     assert.equal(await panel.getByRole('searchbox').isVisible(), false);
     const toolbar = await panel.boundingBox();
     assert.ok(toolbar.height <= (mobile ? 96 : 48), 'Collapsed toolbar stays compact');
-    assert.equal(await page.locator('article').count(), events.length);
+    const checkRows = async expected => {
+      const more = page.getByRole('button', { name: /^Show more ·/ });
+      while (await more.isVisible()) {
+        const before = await page.locator('article').count();
+        await more.click();
+        assert.ok(await page.locator('article').count() > before);
+      }
+      assert.equal(await page.locator('article').count(), expected.length);
+    };
+    await checkRows(events);
     const status = page.getByRole('group', { name: 'Event status', exact: true });
     assert.deepEqual(await status.getByRole('button').allTextContents(), [`All${events.length}`, `Today${today.length}`, `Upcoming${upcoming.length}`, `Ended${ended.length}`]);
     assert.equal(await status.getByRole('button', { name: `All ${events.length}`, exact: true }).getAttribute('aria-pressed'), 'true');
     for (const [name, value, expected] of [['Today', 'today', today], ['Upcoming', 'upcoming', upcoming], ['Ended', 'ended', ended]]) {
       await status.getByRole('button', { name: `${name} ${expected.length}`, exact: true }).click();
       await page.getByText(`${expected.length} ${expected.length === 1 ? 'entry' : 'entries'}`, { exact: true }).waitFor();
-      assert.equal(await page.locator('article').count(), expected.length);
+      await checkRows(expected);
       assert.equal(new URL(page.url()).searchParams.get('eventStatus'), value);
       if (value === 'today') {
         await page.reload();
-        await page.getByText(`${expected.length} entries`, { exact: true }).waitFor();
+        await page.getByText(`${expected.length} ${expected.length === 1 ? 'entry' : 'entries'}`, { exact: true }).waitFor();
         assert.equal(await status.getByRole('button', { name: `${name} ${expected.length}`, exact: true }).getAttribute('aria-pressed'), 'true');
-        assert.ok((await page.locator('article').allTextContents()).some(text => text.includes('2026 Community Day Shenzhen')));
+        assert.ok((await page.locator('article').allTextContents()).some(text => text.includes(sample.name)));
       }
     }
     await status.getByRole('button', { name: `All ${events.length}`, exact: true }).click();
@@ -58,18 +72,18 @@ try {
     await refine.click();
     assert.equal(await panel.getByLabel('Location type').inputValue(), 'Online');
     await panel.getByLabel('Location type').selectOption('all');
-    await panel.getByLabel('City', { exact: true }).selectOption('Shenzhen');
+    await panel.getByLabel('City', { exact: true }).selectOption(sample.city);
     await page.getByText('1 entry', { exact: true }).waitFor();
-    assert.match(await page.locator('article').innerText(), /2026 Community Day Shenzhen/);
-    assert.equal(await page.locator('article').getByRole('link', { name: 'View event', exact: true }).getAttribute('href'), events.find(e => e.city === 'Shenzhen').profileUrl);
-    await page.locator('article').getByRole('button', { name: '2026 Community Day Shenzhen', exact: true }).click();
-    const details = page.getByRole('dialog', { name: '2026 Community Day Shenzhen', exact: true });
+    assert.ok((await page.locator('article').innerText()).includes(sample.name));
+    assert.equal(await page.locator('article').getByRole('link', { name: 'View event', exact: true }).getAttribute('href'), sample.profileUrl);
+    await page.locator('article').getByRole('button', { name: sample.name, exact: true }).click();
+    const details = page.getByRole('dialog', { name: sample.name, exact: true });
     await details.getByText('Approximate city location. Check the event page for the venue.', { exact: true }).waitFor();
-    assert.match(await details.innerText(), /Asia\/Shanghai/);
+    assert.ok((await details.innerText()).includes(sample.timeZone));
     const downloadPromise = page.waitForEvent('download');
     await details.getByRole('button', { name: /Add .* to calendar/ }).click();
     const download = await downloadPromise;
-    assert.match(await readFile(await download.path(), 'utf8'), /DTSTART:20261017T010000Z/);
+    assert.ok((await readFile(await download.path(), 'utf8')).includes('DTSTART:' + now.toISOString().replace(/[-:]/g, '').replace('.000', '')));
     await details.getByRole('button', { name: 'Close', exact: true }).click();
     await panel.getByLabel('City', { exact: true }).selectOption('');
     await panel.getByRole('searchbox').fill('not-an-existing-event-82914');
@@ -93,14 +107,18 @@ try {
       await page.getByText(`${events.length} entries`, { exact: true }).waitFor();
     }
     await page.goto(`${base}/?tab=builder-events&view=flat&eventStatus=all&format=Online`);
-    await page.getByText('These events have no physical map location. Open the directory to explore them.', { exact: true }).waitFor();
-    await panel.getByRole('button', { name: 'View directory', exact: true }).click();
+    await page.getByText('These events have no physical map location.', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Open directory', exact: true }).click();
     await page.getByText(`${online.length} entries`, { exact: true }).waitFor();
-    await page.goto(`${base}/?tab=builder-events&view=sleek&country=China&city=Shenzhen&eventStatus=all`);
+    const query = new URLSearchParams({ tab: 'builder-events', view: 'sleek', country: sample.country, city: sample.city, eventStatus: 'all' });
+    await page.goto(`${base}/?${query}`);
     await status.getByRole('button', { name: 'All 1', exact: true }).waitFor();
     await page.locator('canvas').first().waitFor();
     await page.screenshot({ path: `tmp/builder-events/qa/${mobile ? 'mobile' : 'desktop'}-globe.png` });
-    assert.equal(new URL(page.url()).searchParams.get('city'), 'Shenzhen');
+    assert.equal(new URL(page.url()).searchParams.get('city'), sample.city);
+    await page.locator('.minimal-marker-label[data-interactive="true"]').first().click();
+    await details.waitFor();
+    await page.keyboard.press('Escape');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No horizontal page overflow');
     if (mobile) {
       await page.setViewportSize({ width: 320, height: 568 });

@@ -93,6 +93,7 @@
 }
 
 .minimal-marker-label__text {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }

@@ -8,6 +8,7 @@ export function useAutoRotate(globeRef) {
   const idleTimerRef = useRef(null);
   const isIdleRef = useRef(true);
   const isPausedRef = useRef(false);
+  const interactingRef = useRef(false);
   const rafRef = useRef(null);
   const runningRef = useRef(false);
   const reducedMotionRef = useRef(false);
@@ -19,7 +20,7 @@ export function useAutoRotate(globeRef) {
 
   const scheduleLoop = useCallback(() => {
     if (rafRef.current !== null || !runningRef.current || !isIdleRef.current
-      || isPausedRef.current || reducedMotionRef.current || document.hidden) return;
+      || interactingRef.current || isPausedRef.current || reducedMotionRef.current || document.hidden) return;
     let previousTime = null;
     const tick = (time) => {
       if (previousTime === null) previousTime = time;
@@ -54,11 +55,23 @@ export function useAutoRotate(globeRef) {
     isIdleRef.current = false;
     cancelFrame();
     if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    if (interactingRef.current) return;
     idleTimerRef.current = setTimeout(() => {
       isIdleRef.current = true;
       scheduleLoop();
     }, IDLE_TIMEOUT_MS);
   }, [cancelFrame, scheduleLoop]);
+
+  const onInteractionStart = useCallback(() => {
+    interactingRef.current = true;
+    onPointerEvent();
+  }, [onPointerEvent]);
+
+  const onInteractionEnd = useCallback(() => {
+    if (!interactingRef.current) return;
+    interactingRef.current = false;
+    onPointerEvent();
+  }, [onPointerEvent]);
 
   const pause = useCallback(() => {
     isPausedRef.current = true;
@@ -80,13 +93,17 @@ export function useAutoRotate(globeRef) {
     update();
     motion.addEventListener('change', update);
     document.addEventListener('visibilitychange', update);
+    window.addEventListener('blur', onInteractionEnd);
     return () => {
       motion.removeEventListener('change', update);
       document.removeEventListener('visibilitychange', update);
+      window.removeEventListener('blur', onInteractionEnd);
       clearTimeout(idleTimerRef.current);
+      interactingRef.current = false;
+      isIdleRef.current = true;
       cancelFrame();
     };
-  }, [cancelFrame, scheduleLoop]);
+  }, [cancelFrame, scheduleLoop, onInteractionEnd]);
 
-  return { startLoop, stopLoop, onPointerEvent, pause, resume };
+  return { startLoop, stopLoop, onPointerEvent, onInteractionStart, onInteractionEnd, pause, resume };
 }

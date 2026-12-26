@@ -74,6 +74,11 @@
   color: #0f1923;
 }
 
+[data-map-surface]:focus-visible {
+  outline: 3px solid #ff9900;
+  outline-offset: -3px;
+}
+
 .new-arrivals-toggle:focus-visible {
   outline: 2px solid #ff9900;
   outline-offset: 2px;

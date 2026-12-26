@@ -86,12 +86,16 @@ try {
   const centered = await page.evaluate(selected => {
     const xs = [...document.querySelectorAll('[data-svg-cluster-key]')]
       .filter(node => node.dataset.svgClusterKey.split('|').some(id => selected.includes(id)))
-      .map(node => node.transform.baseVal.consolidate().matrix.e);
+      // Include the shared pan transform as well as each marker's position.
+      .map(node => node.ownerSVGElement.getScreenCTM().inverse().multiply(node.getScreenCTM()).e);
     return { average: xs.reduce((sum, x) => sum + x, 0) / xs.length, markers: xs.length, clicked: window.clicked.length };
   }, selectedIds);
   assert.ok(centered.average > 350 && centered.average < 650, `selected area must recenter even after search focus: ${JSON.stringify(centered)}`);
   assert.equal(centered.clicked, 0, 'area cluster opens map detail before member profiles');
   assert.ok((await state()).total > 0);
+  for (let i = 0; i < 13; i++) await page.getByRole('button', { name: 'Zoom out flat map', exact: true }).click();
+  await page.getByText('Zoom 1.0x', { exact: true }).waitFor();
+  assert.deepEqual(await state(), initial, 'zooming out after selecting a distant area must restore the entire world');
   assert.deepEqual(errors, []);
   console.log('SVG/mobile: counts, animated split/merge, cleanup, reduced motion, keyboard and cluster recenter passed');
 } finally {

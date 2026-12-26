@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import AddToCalendar from './AddToCalendar';
 import NewMemberBadge from './NewMemberBadge';
 import { getMemberBadgeLabel } from '../utils/memberMarkers';
@@ -649,7 +649,9 @@ export default function ProfileCard({ member, onClose, darkMode }) {
   const cardBg = darkMode ? 'rgba(27, 40, 54, 0.97)' : 'rgba(255, 255, 255, 0.97)';
   const cardBorder = darkMode ? 'rgba(45, 63, 80, 0.8)' : 'rgba(208, 220, 232, 0.95)';
 
-  useEffect(() => {
+  // A lazy profile can become visible before passive effects run. Make
+  // Escape, focus containment and outside dismissal work on its first frame.
+  useLayoutEffect(() => {
     const previousFocus = document.activeElement;
     const focusable = () => [...(cardRef.current?.querySelectorAll('button:not(:disabled), a[href], input, [tabindex="0"]') ?? [])];
     focusable()[0]?.focus();

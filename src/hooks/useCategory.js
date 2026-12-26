@@ -1,9 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
-import { loadStudentGroupMapData } from '../utils/studentGroupData';
+import { loadDirectoryMapData } from '../utils/directoryMapData';
+import { isModuleLoadError, LOAD_TIMEOUT_MS } from '../utils/loadErrors';
+import { isValidCoordinate } from '../utils/mapCoordinates';
+import { hasNewMember } from '../utils/memberMarkers';
 
 const categoryCache = new Map();
 const categoryRequestCache = new Map();
 const EMPTY_MEMBERS = [];
+const SUMMARY_LOADERS = {
+  'cloud-clubs': () => import('virtual:student-group-summary'),
+  'community-builders': () => import('../data/community-builders-clusters.json'),
+};
 
 const DATA_LOADERS = {
   heroes: () => import('../data/heroes.json'),
@@ -33,15 +40,15 @@ function normalizeMembers(raw, category) {
     profileUrl: item.profileUrl ?? item.hero_page_url ?? item.joinUrl ?? '',
     builderProfileUrl: item.builderProfileUrl ?? '',
     location: item.location ?? '',
-    lat: item.lat ?? 0,
-    lng: item.lng ?? 0,
+    lat: isValidCoordinate(item) ? item.lat : 0,
+    lng: isValidCoordinate(item) ? item.lng : 0,
     category,
     tag: item.tag ?? item.hero_type ?? item.specialty ?? (category === 'kiro-ambassadors' ? 'Ambassadors' : ''),
     heroType: item.hero_type ?? '',
     builderType: item.builderType ?? item.builder_type ?? '',
     specialization: item.specialization ?? item.tag ?? '',
     ledBy: Array.isArray(item.ledBy) ? item.ledBy : [],
-    isNew: Boolean(item.isNew),
+    isNew: hasNewMember(item),
     eventDate: item.eventDate ?? '',
     date: item.date,
     endDate: item.endDate,
@@ -80,6 +87,7 @@ function normalizeMembers(raw, category) {
       verifiedAt: item.verifiedAt,
     } : {}),
     builderCount: item.builderCount ?? 0,
+    newBuilderCount: item.newBuilderCount ?? 0,
     clusterOnly: Boolean(item.clusterOnly),
     forceSeparateMarker: Boolean(item.forceSeparateMarker),
     socialLinks: item.socialLinks && typeof item.socialLinks === 'object' ? item.socialLinks : {},
@@ -87,17 +95,9 @@ function normalizeMembers(raw, category) {
 }
 
 async function loadCategoryData(category, loadFullMembers) {
-  if (category === 'cloud-clubs' && !loadFullMembers) {
-    const raw = await loadStudentGroupMapData(
-      () => import('virtual:student-group-summary'),
-      DATA_LOADERS['cloud-clubs']
-    );
+  if (!loadFullMembers && SUMMARY_LOADERS[category]) {
+    const raw = await loadDirectoryMapData(SUMMARY_LOADERS[category], DATA_LOADERS[category]);
     return normalizeMembers(raw, category);
-  }
-
-  if (category === 'community-builders' && !loadFullMembers) {
-    const mod = await import('../data/community-builders-clusters.json');
-    return normalizeMembers(mod.default, category);
   }
 
   const loader = DATA_LOADERS[category];
@@ -112,7 +112,7 @@ async function loadCategoryData(category, loadFullMembers) {
  *
  * @param {import('../types').CategoryKey} category
  * @param {boolean} loadFullMembers
- * @returns {{ members: import('../types').Member[], loading: boolean, error: string|null }}
+ * @returns {{ members: import('../types').Member[], loading: boolean, error: string|null, retry: Function, requiresReload: boolean }}
  */
 export function useCategory(category, loadFullMembers = false) {
   const [result, setResult] = useState(null);
@@ -123,13 +123,16 @@ export function useCategory(category, loadFullMembers = false) {
   }, []);
   const enabled = Boolean(category && category !== 'news');
   const cacheKey = `${category}:${loadFullMembers ? 'full' : 'summary'}`;
+  const members = enabled ? categoryCache.get(cacheKey) : EMPTY_MEMBERS;
 
   useEffect(() => {
-    if (!enabled || categoryCache.has(cacheKey)) return;
+    if (!enabled || members) return;
 
     let cancelled = false;
 
     let request = categoryRequestCache.get(cacheKey);
+    // A different consumer can finish between this render and its effect.
+    if (!request && categoryCache.has(cacheKey)) request = Promise.resolve(categoryCache.get(cacheKey));
     if (!request) {
       request = loadCategoryData(category, loadFullMembers).then((normalized) => {
         categoryCache.set(cacheKey, normalized);
@@ -139,32 +142,42 @@ export function useCategory(category, loadFullMembers = false) {
       categoryRequestCache.set(cacheKey, request);
     }
 
+    // This timer belongs to the current consumer, not the shared request.
+    // Leave the request alive so a slow import can still populate the pins.
+    const timer = window.setTimeout(() => {
+      if (!cancelled) setResult({
+        cacheKey, members: EMPTY_MEMBERS, slow: true, requiresReload: true,
+        error: 'Community data is taking longer than usual. You can wait or reload.',
+      });
+    }, LOAD_TIMEOUT_MS);
     request
       .then((normalized) => {
         if (!cancelled) {
           setResult({ cacheKey, members: normalized, error: null });
         }
       })
-      .catch(() => {
+      .catch(error => {
         categoryRequestCache.delete(cacheKey);
         if (!cancelled) {
-          setResult({ cacheKey, members: EMPTY_MEMBERS, error: 'Could not load community data.' });
+          setResult({ cacheKey, members: EMPTY_MEMBERS, error: 'Could not load community data.', requiresReload: isModuleLoadError(error) });
         }
-      });
+      })
+      .finally(() => window.clearTimeout(timer));
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
-  }, [cacheKey, category, enabled, loadFullMembers, attempt]);
+  }, [cacheKey, category, enabled, loadFullMembers, members, attempt]);
 
   // Never hand a new renderer the previous category's members while its data loads.
   // Cached tabs are ready on the first render, without an extra animation-frame delay.
-  const members = enabled ? categoryCache.get(cacheKey) : EMPTY_MEMBERS;
   const currentResult = enabled && result?.cacheKey === cacheKey ? result : null;
   return {
     members: members ?? currentResult?.members ?? EMPTY_MEMBERS,
-    loading: enabled && !members && !currentResult,
-    error: currentResult?.error ?? null,
+    loading: enabled && !members && (!currentResult || Boolean(currentResult.slow)),
+    error: members ? null : currentResult?.error ?? null,
+    requiresReload: Boolean(!members && currentResult?.requiresReload),
     retry,
   };
 }

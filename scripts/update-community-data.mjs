@@ -4,6 +4,8 @@ import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { chromium } from 'playwright';
+import { hasMappedLocation } from '../src/utils/mapCoordinates.js';
+import { canReuseCoordinates, createCoordinateLookup, normalizedGeocodeLocation } from './community-coordinates.mjs';
 import { mergeHeroDirectoryFields } from './community-data-merge.mjs';
 import { includeStudentGroupAdditions } from './student-group-additions.mjs';
 
@@ -106,32 +108,6 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function hasCoordinates(entry) {
-  return Number.isFinite(entry?.lat)
-    && Number.isFinite(entry?.lng)
-    && !(Number(entry.lat) === 0 && Number(entry.lng) === 0);
-}
-
-function hasStoredCoordinates(entry) {
-  return Number.isFinite(entry?.lat) && Number.isFinite(entry?.lng);
-}
-
-function normalizedGeocodeLocation(location) {
-  const parts = String(location || '').split(',').map((part) => part.trim()).filter(Boolean);
-  return parts.length > 1 && parts.every((part) => part.toLowerCase() === parts[0].toLowerCase())
-    ? parts[0]
-    : String(location || '').trim();
-}
-
-function canReuseCoordinates(current, previous) {
-  if (!hasStoredCoordinates(previous)) return false;
-  const nextLocation = normalizedGeocodeLocation(current.location).toLowerCase();
-  const oldLocation = normalizedGeocodeLocation(previous.location).toLowerCase();
-  if (!nextLocation || nextLocation === oldLocation) return true;
-  // A country-only directory value can retain a previously known city in that country.
-  return !nextLocation.includes(',') && nextLocation === oldLocation.split(',').at(-1)?.trim();
-}
-
 function preferredProfileImage(currentImage, previousImage) {
   const usable = (value) => /^https?:\/\//i.test(value || '') && !/default-avatar/i.test(value);
   if (usable(currentImage)) return currentImage;
@@ -147,13 +123,14 @@ async function geocode(location) {
   const queryLocation = normalizedGeocodeLocation(location);
   const key = queryLocation.trim().toLowerCase();
   // Retry failed historical lookups instead of making a cached 0,0 permanent.
-  if (hasCoordinates(geoCache[key])) return geoCache[key];
+  if (hasMappedLocation(geoCache[key])) return geoCache[key];
 
   await sleep(1_100);
 
   const searchQueries = [queryLocation];
   const parts = queryLocation.split(',').map((part) => part.trim()).filter(Boolean);
-  if (parts.length > 1) searchQueries.push(parts[0]);
+  // An unqualified city or state abbreviation can resolve on another continent.
+  if (parts.length > 2) searchQueries.push(`${parts[0]}, ${parts.at(-1)}`);
 
   for (const query of searchQueries) {
     try {
@@ -168,6 +145,7 @@ async function geocode(location) {
           lat: Number.parseFloat(results[0].lat),
           lng: Number.parseFloat(results[0].lon),
         };
+        if (!hasMappedLocation(coords)) continue;
         geoCache[key] = coords;
         saveGeoCache();
         return coords;
@@ -184,14 +162,13 @@ async function geocode(location) {
 }
 
 async function addCoordinates(records) {
+  const lookupCoordinates = createCoordinateLookup(geoCache, records);
   const enriched = [];
 
   for (const record of records) {
-    const coords = hasStoredCoordinates(record)
-      ? { lat: Number(record.lat), lng: Number(record.lng) }
-      : DRY_RUN
-        ? { lat: 0, lng: 0 }
-      : await geocode(record.location);
+    const coords = lookupCoordinates(record) ?? (DRY_RUN
+      ? { lat: 0, lng: 0 }
+      : await geocode(record.location));
 
     enriched.push({ ...record, lat: coords.lat, lng: coords.lng });
   }
@@ -309,7 +286,7 @@ function mergeCoordinates(records, existingRecords, key) {
   const existing = existingBy(existingRecords, key);
   const existingByNameLocation = new Map(
     existingRecords
-      .filter(hasStoredCoordinates)
+      .filter(hasMappedLocation)
       .map((record) => [locationKey(record), record]),
   );
 
@@ -998,7 +975,28 @@ function mergeStudentLeaders(currentLeaders = [], previousLeaders = []) {
   });
 }
 
-async function main() {
+// Apply checked-in geocodes without fetching new profiles or changing
+// identities, ordering, or the monthly arrival flags.
+function refreshCachedCoordinates() {
+  for (const category of ['heroes', 'community-builders', 'user-groups', 'cloud-clubs']) {
+    const key = category === 'cloud-clubs' ? 'student-builder-groups' : category;
+    if (ONLY.size && !ONLY.has(key)) continue;
+    const file = `${category}.json`;
+    const records = JSON.parse(readFileSync(join(DATA_DIR, file), 'utf8'));
+    const lookup = createCoordinateLookup(geoCache, records);
+    let changes = 0;
+    const updated = records.map(record => {
+      const point = lookup(record);
+      if (!point || (point.lat === record.lat && point.lng === record.lng)) return record;
+      changes++;
+      return { ...record, lat: point.lat, lng: point.lng };
+    });
+    console.log(`${file}: ${changes} coordinate changes`);
+    if (changes) writeJson(file, updated);
+  }
+}
+
+async function scrapeDirectories() {
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({
     userAgent:
@@ -1015,6 +1013,11 @@ async function main() {
   } finally {
     await browser.close();
   }
+}
+
+async function main() {
+  if (process.argv.includes('--cached-coordinates')) refreshCachedCoordinates();
+  else await scrapeDirectories();
 
   // Do not replace any directory until every requested scrape has passed its checks.
   for (const [fileName, data] of pendingWrites) {

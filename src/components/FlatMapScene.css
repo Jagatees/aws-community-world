@@ -1,0 +1,55 @@
+.flat-map-layout {
+  container-type: size;
+  height: 100%;
+  padding: 8px 16px;
+  --tools-height: 0px;
+}
+
+.flat-map-layout[data-controls="below"] {
+  /* Keep the map and its own buttons above the app's fixed navigation. */
+  height: calc(100% - 5rem - env(safe-area-inset-bottom));
+  --tools-height: 68px;
+}
+
+.flat-map-frame {
+  max-width: min(80rem, (100cqh - var(--tools-height) - 2px) * var(--map-ratio));
+}
+
+.flat-map-buttons button {
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+
+/* In short windows a second row would leave almost no room for the map.
+   Keep a strip clear on each side for the summary and the zoom controls. */
+@container (min-width: 470px) and (max-height: 340px) {
+  [data-controls="below"] .flat-map-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 112px;
+    align-items: center;
+    margin-left: 112px;
+    max-width: min(100% - 112px, (100cqh - 2px) * var(--map-ratio) + 112px);
+  }
+
+  .flat-map-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 44px);
+    align-self: start;
+    gap: 4px;
+    padding: 4px;
+    text-align: center;
+  }
+
+  .flat-map-buttons > :first-child,
+  .flat-map-buttons > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (min-width: 470px) and (max-height: 180px) {
+  .flat-map-buttons > :first-child {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}

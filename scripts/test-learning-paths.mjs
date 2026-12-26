@@ -22,13 +22,15 @@ assert.equal(refreshed.refreshedAt, '2026-11-01T08:00:00+08:00');
 assert.equal(refreshed.catalogCheckedAt, catalog.checkedAt);
 assert.equal(validateLearningPaths(refreshed, catalog), true);
 
+// Keep the test workshop newer than the catalog after each monthly refresh.
+const newestUpdate = Math.max(...catalog.workshops.map(workshop => Date.parse(workshop.updatedAt) || 0));
 const newerKiro = {
   ...catalog.workshops.find(workshop => workshop.title === 'Kiro Express'),
   id: 'newer-kiro-express-workshop',
   title: 'Kiro Express: Latest Workflow',
-  updatedAt: '2026-10-31T00:00:00Z',
+  updatedAt: new Date(newestUpdate + 86_400_000).toISOString(),
 };
-const monthlyUpdate = curateLearningPaths({ ...catalog, workshops: [...catalog.workshops, newerKiro] }, '2026-11-01T08:00:00+08:00');
+const monthlyUpdate = curateLearningPaths({ ...catalog, workshops: [...catalog.workshops, newerKiro] }, newerKiro.updatedAt);
 assert.equal(monthlyUpdate.paths[0].steps[0].workshopId, newerKiro.id, 'newer matching workshops should be considered during the monthly refresh');
 
 const generatedSource = await readFile(new URL('./refresh-learning-paths.mjs', import.meta.url), 'utf8');

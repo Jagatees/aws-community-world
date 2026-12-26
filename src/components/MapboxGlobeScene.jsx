@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getMemberCountry } from '../utils/memberMarkers';
 import { getMapboxPortraitSeparation, getPortraitGroupCount, PORTRAIT_GROUP_CATEGORIES } from '../utils/portraitGroupMarker';
+import { useGlobeFocus, useGlobeZoom } from '../hooks/useGlobeControls';
 import { clusterMembersByCoordinates } from '../utils/mapCoordinates';
 import { zoomToMapCluster } from '../utils/mapClusters';
 import { useScreenMapClusters } from '../hooks/useScreenMapClusters';
+import { markerInViewport } from '../utils/screenMapClusters';
+import { markerClickSelection } from '../utils/markerSelection';
+import { LOAD_TIMEOUT_MS } from '../utils/loadErrors';
 import { getMapMarkerPosition, hasMapMarkerTransitions, reconcileMapMarkers } from '../utils/mapMarkerTransitions';
 import { CATEGORY_COLORS } from '../utils/categoryMeta';
 import { createClusterMarkerElement, createCountrySpotlightElement, formatLiveCountdown, getHeatColor } from '../utils/clusterMarkerDom';
@@ -112,6 +116,7 @@ export default function MapboxGlobeScene({
   category,
   members,
   onMarkerClick,
+  onRendererError,
   darkMode,
   flyToTarget,
   zoomCommand,
@@ -126,7 +131,6 @@ export default function MapboxGlobeScene({
   const onMarkerClickRef = useRef(onMarkerClick);
   const countrySpotlightRef = useRef([]);
   const [mapInstance, setMapInstance] = useState(null);
-  const [communityDaysExpanded, setCommunityDaysExpanded] = useState(false);
 
   const flatMode = variant === 'flat';
   const geoLibreMode = variant === 'geolibre';
@@ -165,12 +169,36 @@ export default function MapboxGlobeScene({
     let raf1 = 0;
     let raf2 = 0;
     let timer = 0;
+    let styleReady = false;
 
+    const fail = error => {
+      if (cancelled) return;
+      cancelled = true;
+      window.clearTimeout(styleTimeout);
+      onRendererError?.(error);
+    };
+    const styleTimeout = window.setTimeout(fail, LOAD_TIMEOUT_MS);
+    const onStyleLoad = () => {
+      if (cancelled) return;
+      window.clearTimeout(styleTimeout);
+      styleReady = true;
+      if (flatMode) return;
+      if (geoLibreMode) applyGeoLibreTreatment(map, darkMode);
+      else applyMapbox3dTreatment(map);
+    };
+    const onMapError = event => {
+      if (!styleReady && !event?.sourceId && !event?.tile) fail();
+    };
     loadMapEngine(geoLibreMode).then((MapEngine) => {
       if (cancelled || !containerRef.current) return;
       map = new MapEngine.Map({ container: containerRef.current, ...mapOptions, attributionControl: false });
       mapRef.current = map;
       setMapInstance(map);
+
+      // A rejected style/token leaves the canvas empty. Individual tile or
+      // icon errors after initialization are recoverable by the map engine.
+      map.on('style.load', onStyleLoad);
+      map.on('error', onMapError);
 
       if (countrySpotlightActive) {
         map.dragRotate.enable();
@@ -179,53 +207,37 @@ export default function MapboxGlobeScene({
         map.dragRotate.disable();
         map.touchZoomRotate.disableRotation();
       }
-      if (!flatMode) {
-        map.on('style.load', () => (geoLibreMode ? applyGeoLibreTreatment(map, darkMode) : applyMapbox3dTreatment(map)));
-      }
-
       const runResize = () => { map?.resize(); map?.triggerRepaint(); };
       raf1 = window.requestAnimationFrame(() => { runResize(); raf2 = window.requestAnimationFrame(runResize); });
       timer = window.setTimeout(runResize, 120);
       resizeObserver = new ResizeObserver(runResize);
       resizeObserver.observe(containerRef.current);
-    });
+    }).catch(fail);
 
     return () => {
       cancelled = true;
       window.cancelAnimationFrame(raf1);
       window.cancelAnimationFrame(raf2);
       window.clearTimeout(timer);
+      window.clearTimeout(styleTimeout);
       resizeObserver?.disconnect();
       markersRef.current.forEach(({ element }) => element?.remove());
       countrySpotlightRef.current.forEach(({ element }) => element?.remove());
       markersRef.current = [];
       countrySpotlightRef.current = [];
+      map?.off('style.load', onStyleLoad);
+      map?.off('error', onMapError);
       map?.remove();
       mapRef.current = null;
       setMapInstance(null);
     };
-  }, [mapOptions, countrySpotlightActive, darkMode, flatMode, geoLibreMode, mapEnabled]);
+  }, [mapOptions, countrySpotlightActive, darkMode, flatMode, geoLibreMode, mapEnabled, onRendererError]);
 
-  const displayedLocations = useMemo(
-    () => category === 'community-days' && communityDaysExpanded
-      ? members.map((member) => ({ lat: member.lat, lng: member.lng, members: [member] }))
-      : sourceLocations,
-    [members, sourceLocations, category, communityDaysExpanded]
-  );
-  const clusters = useScreenMapClusters(mapRef, mapInstance, displayedLocations, category, globeMode && !countrySpotlightActive);
+  const clusters = useScreenMapClusters(mapRef, mapInstance, sourceLocations, category, globeMode && !countrySpotlightActive);
   const markerStyle = useMemo(
     () => ({ category, darkMode, heatmapEnabled, mapInstance, countrySpotlightActive, spotlightCountry: countrySpotlight?.country }),
     [category, darkMode, heatmapEnabled, mapInstance, countrySpotlightActive, countrySpotlight?.country]
   );
-
-  useEffect(() => {
-    if (!mapInstance || category !== 'community-days') return undefined;
-    const threshold = flatMode ? 2.6 : 3;
-    const update = () => setCommunityDaysExpanded(mapInstance.getZoom() >= threshold);
-    mapInstance.on('zoomend', update);
-    const frame = window.requestAnimationFrame(update);
-    return () => { window.cancelAnimationFrame(frame); mapInstance.off('zoomend', update); };
-  }, [category, flatMode, mapInstance]);
 
   useEffect(() => {
     if (!mapInstance) return undefined;
@@ -246,18 +258,18 @@ export default function MapboxGlobeScene({
         category, color, darkMode, mode: 'map',
         portraitCluster: !flatMode && PORTRAIT_GROUP_CATEGORIES.has(category),
         separation: getMapboxPortraitSeparation(mapRef.current?.getZoom() ?? 1),
-        onClick: () => {
+        onClick: event => {
           const map = mapRef.current;
           if (!map) return;
-          if (cluster.isApproximate) { zoomToMapCluster(map, cluster); return; }
+          if (cluster.isApproximate) { zoomToMapCluster(map, cluster, event); return; }
           const groupZoomLimit = flatMode ? 2.4 : 2.8;
-          const groupCount = flatMode ? cluster.members.length : getPortraitGroupCount(cluster);
+          const groupCount = getPortraitGroupCount(cluster);
           if (groupCount > 1 && map.getZoom() < groupZoomLimit) {
             map.easeTo({ center: [cluster.lng, cluster.lat], zoom: Math.min(map.getZoom() + (flatMode ? 0.9 : 1.1), 4.2), duration: 650 });
             return;
           }
-          map.flyTo({ center: [cluster.lng, cluster.lat], zoom: Math.max(map.getZoom(), flatMode ? 2.8 : 3.2), duration: 850, essential: true });
-          onMarkerClickRef.current(cluster.members.length === 1 ? cluster.members[0] : cluster.members);
+          map.flyTo({ center: [cluster.lng, cluster.lat], zoom: Math.max(map.getZoom(), flatMode ? 2.8 : 3.2), duration: 850 });
+          onMarkerClickRef.current(markerClickSelection(cluster, event));
         },
       });
       return {
@@ -283,7 +295,7 @@ export default function MapboxGlobeScene({
     updateCountdowns();
     const interval = window.setInterval(updateCountdowns, 1000);
     return () => window.clearInterval(interval);
-  }, [category, communityDaysExpanded, flatMode]);
+  }, [category, flatMode]);
 
   const spotlightLocations = useMemo(() => clusterMembersByCoordinates(countrySpotlight?.members ?? []), [countrySpotlight?.members]);
   const spotlightClusters = useScreenMapClusters(mapRef, mapInstance, spotlightLocations, 'cloud-clubs');
@@ -292,7 +304,7 @@ export default function MapboxGlobeScene({
     if (!mapInstance || !countrySpotlightActive) return;
     applyMapbox3dTreatment(mapInstance);
     const { center, zoom, pitch, bearing } = mapOptions;
-    mapInstance.flyTo({ center, zoom, pitch, bearing, duration: 1500, essential: true });
+    mapInstance.flyTo({ center, zoom, pitch, bearing, duration: 1500 });
   }, [countrySpotlightActive, countrySpotlight?.nonce, mapOptions, mapInstance]);
 
   useEffect(() => {
@@ -304,16 +316,16 @@ export default function MapboxGlobeScene({
           heightOffset: cluster.members.length === 1 ? 120 + (index % 3) * 24 : 0,
           createElement: () => {
             const single = cluster.members.length === 1;
-            const onClick = () => {
+            const onClick = event => {
               const map = mapRef.current;
               if (!map) return;
-              if (cluster.isApproximate) { zoomToMapCluster(map, cluster); return; }
-              onMarkerClickRef.current(single ? cluster.members[0] : cluster.members);
+              if (cluster.isApproximate) { zoomToMapCluster(map, cluster, event); return; }
+              onMarkerClickRef.current(markerClickSelection(cluster, event));
             };
             const el = single
               ? createCountrySpotlightElement(cluster.members[0], index, darkMode)
               : createClusterMarkerElement(cluster, { category: 'cloud-clubs', color: '#BF0816', darkMode, onClick });
-            if (single) el.onclick = (e) => { e.stopPropagation(); onClick(); };
+            if (single) el.onclick = (e) => { e.stopPropagation(); onClick(e); };
             return el;
           },
         }))
@@ -332,6 +344,13 @@ export default function MapboxGlobeScene({
     let animationFrame = 0;
     const invalidate = () => { previousCamera = ''; };
     const resume = () => { if (!document.hidden) { invalidate(); mapInstance.triggerRepaint(); } };
+
+    const updateTabOrder = (marker, project, width, height) => {
+      const onScreen = markerInViewport(project.x, project.y, width, height);
+      if (marker.onScreen === onScreen) return;
+      marker.onScreen = onScreen;
+      marker.element.tabIndex = onScreen ? 0 : -1;
+    };
 
     const updateOverlay = () => {
       if (document.hidden) return;
@@ -358,7 +377,7 @@ export default function MapboxGlobeScene({
         }
         const project = getMapMarkerPosition(marker, mapInstance, mapInstance.project([cluster.lng, cluster.lat]));
         if (marker.disposed) return;
-        if (project.x < -80 || project.x > width + 80 || project.y < -80 || project.y > height + 80) {
+        if (!markerInViewport(project.x, project.y, width, height, 80)) {
           if (marker.element?.isConnected) marker.element.remove();
           return;
         }
@@ -373,6 +392,7 @@ export default function MapboxGlobeScene({
         }
         const x = project.x.toFixed(1);
         const y = project.y.toFixed(1);
+        updateTabOrder(marker, project, width, height);
         if (marker.x !== x || marker.y !== y) {
           marker.element.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
           marker.element.style.zIndex = String(Math.round(project.y * 1000));
@@ -387,13 +407,14 @@ export default function MapboxGlobeScene({
         const dest = mapInstance.project([cluster.lng, cluster.lat]);
         const project = getMapMarkerPosition(marker, mapInstance, { x: dest.x, y: dest.y - heightOffset });
         if (marker.disposed) return;
-        if (project.x < -120 || project.x > width + 120 || project.y < -180 || project.y > height + 180) {
+        if (!markerInViewport(project.x, project.y, width, height, 120, 180)) {
           marker.element?.remove();
           return;
         }
         if (!marker.element) marker.element = marker.createElement();
         const x = project.x.toFixed(1);
         const y = project.y.toFixed(1);
+        updateTabOrder(marker, project, width, height);
         if (marker.x !== x || marker.y !== y) {
           marker.element.style.transform = `translate(-50%, ${cluster.members.length === 1 ? '-100%' : '-50%'}) translate(${x}px, ${y}px)`;
           marker.element.style.zIndex = String(100000 + Math.round(project.y * 1000));
@@ -424,16 +445,18 @@ export default function MapboxGlobeScene({
     };
   }, [mapInstance, countrySpotlightActive, flatMode, globeMode]);
 
-  useEffect(() => {
-    if (!mapInstance || !flyToTarget || (category === 'cloud-clubs' && countrySpotlight?.nonce)) return;
-    mapInstance.flyTo({ center: [flyToTarget.lng, flyToTarget.lat], zoom: Math.max(mapInstance.getZoom(), flatMode ? 2.4 : 2.8), duration: 900, essential: true });
-  }, [category, countrySpotlight?.nonce, flatMode, flyToTarget, mapInstance]);
+  useGlobeFocus(category, flyToTarget, target => {
+    mapInstance.flyTo({
+      center: target ? [target.lng, target.lat] : mapOptions.center,
+      zoom: target ? (flatMode ? 2.4 : 2.8) : mapOptions.zoom,
+      duration: 900,
+    });
+  }, mapInstance && !countrySpotlightActive);
 
-  useEffect(() => {
-    if (!mapInstance || !zoomCommand?.direction) return;
-    if (zoomCommand.direction === 'in') mapInstance.zoomIn({ duration: 250 });
-    else if (zoomCommand.direction === 'out') mapInstance.zoomOut({ duration: 250 });
-  }, [zoomCommand, mapInstance]);
+  useGlobeZoom(zoomCommand, direction => {
+    if (direction === 'in') mapInstance.zoomIn({ duration: 250 });
+    else if (direction === 'out') mapInstance.zoomOut({ duration: 250 });
+  }, Boolean(mapInstance));
 
   return (
     <div className={`relative h-full w-full overflow-hidden ${darkMode ? 'aws-globe-bg-dark' : 'aws-globe-bg-light'}`}>

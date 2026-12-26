@@ -1,6 +1,7 @@
-import { createNewMemberBadgeElement, getCountryFlagUrl, getMemberBadgeLabel, getMemberCountry, getMemberCountryFlagUrl, getMemberImage, hasNewMember } from './memberMarkers';
+import { addMarkerImageFallback, createNewMemberBadgeElement, getCountryFlagUrl, getMemberBadgeLabel, getMemberCountry, getMemberCountryFlagUrl, getMemberImage, hasNewMember } from './memberMarkers';
 import { createPortraitFallback, createPortraitGroupAvatar, getPortraitGroupCount, PORTRAIT_GROUP_CATEGORIES } from './portraitGroupMarker';
 import { createAreaClusterElement } from './mapClusters';
+import { registerLocation } from './markerSelection';
 
 const MAX_CLUSTER_AVATARS = 4;
 
@@ -13,7 +14,8 @@ export function getHeatColor(size) {
 
 export function formatLiveCountdown(targetValue, prefix = '', compact = true) {
   const difference = new Date(targetValue).getTime() - Date.now();
-  if (!Number.isFinite(difference) || difference <= 0) return `${prefix}Happening today`;
+  if (!Number.isFinite(difference)) return '';
+  if (difference <= 0) return `${prefix}Happening today`;
   const totalSeconds = Math.floor(difference / 1000);
   const days = Math.floor(totalSeconds / 86_400);
   const hours = String(Math.floor((totalSeconds % 86_400) / 3_600)).padStart(2, '0');
@@ -47,7 +49,7 @@ export function createClusterMarkerElement(cluster, {
   mode = 'map',
   portraitCluster = PORTRAIT_GROUP_CATEGORIES.has(category),
   compactOverview = false,
-  separation = 0,
+  separation,
   onClick,
   onWheel,
 }) {
@@ -59,27 +61,32 @@ export function createClusterMarkerElement(cluster, {
   const userGroup = cluster.members.find((m) => m.category === 'user-groups');
   const singleMember = cluster.members.length === 1 ? cluster.members[0] : null;
   const userGroupFlagUrl = userGroup ? getMemberCountryFlagUrl(userGroup) : '';
+  const flagUrl = communityDay ? getCountryFlagUrl(communityDay.country) : userGroupFlagUrl;
   const isPastCommunityDay = Boolean(communityDay) && cluster.members.every((m) => m.eventStatus === 'past');
   const markerColor = isPastCommunityDay ? '#D22C2C' : color;
   const borderColor = darkMode ? '#0B1824' : '#FFFFFF';
   const count = getPortraitGroupCount(cluster);
-  const numericMarker = mode === 'globe' && (cluster.isApproximate || (compactOverview && count > 1));
+  const numericMarker = mode === 'globe'
+    ? cluster.isApproximate || (compactOverview && count > 1)
+    : !portraitCluster && cluster.members.some(member => member.clusterOnly);
 
   const button = document.createElement('button');
+  registerLocation(button, cluster);
   button.type = 'button';
+  button.dataset.memberCount = String(count);
   if (mode === 'globe') button.dataset.globeMarker = cluster.isApproximate ? 'area' : 'location';
 
-  const ariaLabel = category === 'builder-lofts' && singleMember
-    ? `${singleMember.city} Builder Loft · ${singleMember.status === 'open' ? 'Open' : 'Announced'} · approximate city location`
-    : category === 'builder-events' && mode === 'globe'
-      ? (singleMember ? singleMember.name : `${cluster.members.length} Builder Center events at this location`)
-      : communityDay
-        ? `${cluster.members.length} Community Day${cluster.members.length > 1 ? 's' : ''} at this location`
-        : mode === 'globe'
-          ? `${count} ${category === 'user-groups' || category === 'cloud-clubs' ? 'groups' : 'members'} ${cluster.isApproximate ? 'in this area. Zoom in to see source locations.' : 'at this location'}`
-          : singleMember
-            ? `${singleMember.name} — ${singleMember.location}`
-            : `${cluster.members.length} members at this location`;
+  const subject = category === 'builder-events' ? 'Builder Center events'
+    : communityDay ? 'Community Days'
+    : category === 'user-groups' || category === 'cloud-clubs' ? 'groups' : 'members';
+  let ariaLabel = `${count} ${subject} at this location`;
+  if (cluster.isApproximate) {
+    ariaLabel = `${count} ${subject} in this area. Zoom in to see source locations.`;
+  } else if (category === 'builder-lofts' && singleMember) {
+    ariaLabel = `${singleMember.city} Builder Loft · ${singleMember.status === 'open' ? 'Open' : 'Announced'} · approximate city location`;
+  } else if (singleMember && count === 1) {
+    ariaLabel = [singleMember.name, singleMember.location].filter(Boolean).join(' — ') || 'View details';
+  }
   button.setAttribute('aria-label', ariaLabel);
 
   const shadow = numericMarker
@@ -110,16 +117,17 @@ export function createClusterMarkerElement(cluster, {
   if (numericMarker) {
     frame.textContent = count.toLocaleString();
     frame.style.cssText = `display:flex;align-items:center;justify-content:center;position:relative;min-width:34px;min-height:34px;padding:0 7px;border-radius:50%;border:2px solid ${darkMode ? '#132535' : '#FFFFFF'};background:${color};color:${category === 'cloud-clubs' ? '#FFFFFF' : '#0F1923'};font-size:12px;font-weight:800;font-variant-numeric:tabular-nums`;
-    button.title = `${count.toLocaleString()} ${category === 'user-groups' || category === 'cloud-clubs' ? 'groups' : 'members'} ${cluster.isApproximate ? 'in this area' : 'at this location'}. Click to zoom in.`;
+    button.title = ariaLabel;
   } else if (portraitCluster && count > 1) {
     frame.style.width = '78px';
     frame.style.height = '58px';
     frame.appendChild(createPortraitGroupAvatar(cluster, { category, color, darkMode, separation }));
     if (mode === 'globe') button.title = `${count} ${getPortraitCategoryLabel(category)}. Click to zoom in.`;
-  } else if (communityDay || userGroupFlagUrl) {
+  } else if (flagUrl) {
     const isCd = Boolean(communityDay);
     const flag = document.createElement('img');
-    flag.src = isCd ? getCountryFlagUrl(communityDay.country) : userGroupFlagUrl;
+    addMarkerImageFallback(flag, communityDay || userGroup, true);
+    flag.src = flagUrl;
     flag.alt = `${isCd ? communityDay.country : getMemberCountry(userGroup)} flag`;
     flag.width = 30;
     flag.height = 30;
@@ -132,11 +140,12 @@ export function createClusterMarkerElement(cluster, {
       frame.appendChild(makeCountBadge(`+${cluster.members.length - 1}`, markerColor, isCd ? '#FFFFFF' : '#0F1923', borderColor, '-6px'));
     }
   } else if (portraitCluster && images.length === 0) {
-    frame.appendChild(createPortraitFallback(category, darkMode));
+    frame.appendChild(createPortraitFallback(category, darkMode, cluster.members[0]));
   } else if (images.length > 0) {
     const imgSize = images.length > 1 ? 24 : 30;
     images.forEach((member, index) => {
       const img = document.createElement('img');
+      addMarkerImageFallback(img, member);
       img.src = member.src;
       img.alt = member.name;
       img.width = imgSize;
@@ -170,15 +179,34 @@ export function createClusterMarkerElement(cluster, {
   if (communityDay) {
     const tooltip = document.createElement('div');
     tooltip.style.cssText = `position:absolute;left:50%;bottom:calc(100% + 18px);width:min(280px,72vw);padding:12px 14px;border-radius:12px;background:${darkMode ? 'rgba(8,16,24,0.96)' : 'rgba(255,255,255,0.97)'};border:1px solid ${isPastCommunityDay ? 'rgba(225,74,74,0.7)' : 'rgba(255,153,0,0.72)'};color:${darkMode ? '#FFFFFF' : '#0F1923'};text-align:left;opacity:0;visibility:hidden;transform:translate(-50%,6px) scale(0.96);transform-origin:bottom center;transition:opacity 170ms cubic-bezier(0.22,1,0.36,1),transform 170ms cubic-bezier(0.22,1,0.36,1),visibility 170ms;pointer-events:none;box-shadow:0 18px 44px rgba(0,0,0,0.34);z-index:30`;
-    const officialSiteHint = communityDay.profileUrl && mode === 'map'
-      ? `<span style="display:block;margin-top:6px;font-size:10px;color:${darkMode ? '#8B9BAA' : '#6B8196'}">Click to open the official event site ↗</span>`
-      : '';
-    tooltip.innerHTML = `<strong style="display:block;font-size:13px;line-height:1.3">${communityDay.name}</strong><span style="display:block;margin-top:4px;font-size:11px;color:${darkMode ? '#A7BDCF' : '#537190'}">${communityDay.eventDateLabel} · ${communityDay.location}</span><span class="community-day-countdown" data-countdown-at="${communityDay.countdownAt || ''}" data-countdown-prefix="${communityDay.countdownPrefix || ''}" style="display:block;margin-top:8px;font-size:11px;font-weight:800;color:${isPastCommunityDay ? '#FF7B7B' : markerColor}">${communityDay.countdownLabel}</span>${officialSiteHint}`;
-    button.appendChild(tooltip);
-    const countdown = tooltip.querySelector('.community-day-countdown');
-    if (countdown && communityDay.countdownAt) {
-      countdown.textContent = formatLiveCountdown(communityDay.countdownAt, communityDay.countdownPrefix, mode === 'globe');
+    const title = document.createElement('strong');
+    title.style.cssText = 'display:block;font-size:13px;line-height:1.3';
+    title.textContent = singleMember ? communityDay.name : ariaLabel;
+    const details = document.createElement('span');
+    details.style.cssText = `display:block;margin-top:4px;font-size:11px;color:${darkMode ? '#A7BDCF' : '#537190'}`;
+    details.textContent = singleMember
+      ? [communityDay.eventDateLabel, communityDay.location].filter(Boolean).join(' · ')
+      : 'Select to explore these events';
+    tooltip.append(title, details);
+    if (singleMember) {
+      const countdown = document.createElement('span');
+      countdown.className = 'community-day-countdown';
+      countdown.style.cssText = `display:block;margin-top:8px;font-size:11px;font-weight:800;color:${isPastCommunityDay ? '#FF7B7B' : markerColor}`;
+      countdown.textContent = communityDay.countdownLabel || '';
+      if (communityDay.countdownAt && Number.isFinite(Date.parse(communityDay.countdownAt))) {
+        countdown.dataset.countdownAt = communityDay.countdownAt;
+        countdown.dataset.countdownPrefix = communityDay.countdownPrefix || '';
+        countdown.textContent = formatLiveCountdown(communityDay.countdownAt, communityDay.countdownPrefix, mode === 'globe');
+      }
+      tooltip.appendChild(countdown);
+      if (communityDay.profileUrl) {
+        const hint = document.createElement('span');
+        hint.style.cssText = `display:block;margin-top:6px;font-size:10px;color:${darkMode ? '#8B9BAA' : '#6B8196'}`;
+        hint.textContent = 'Open the official event site ↗';
+        tooltip.appendChild(hint);
+      }
     }
+    button.appendChild(tooltip);
     const show = () => {
       tooltip.style.opacity = '1';
       tooltip.style.visibility = 'visible';
@@ -200,7 +228,7 @@ export function createClusterMarkerElement(cluster, {
   if (onWheel) {
     button.onwheel = (e) => { e.preventDefault(); e.stopPropagation(); onWheel(e); };
   }
-  button.onclick = (e) => { e.stopPropagation(); onClick(); };
+  button.onclick = (e) => { e.stopPropagation(); onClick(e); };
 
   if (mode === 'globe') {
     button.querySelectorAll('img').forEach((img) => { img.loading = 'lazy'; img.decoding = 'async'; });
@@ -210,6 +238,7 @@ export function createClusterMarkerElement(cluster, {
 
 export function createCountrySpotlightElement(member, index, darkMode) {
   const wrapper = document.createElement('button');
+  registerLocation(wrapper, { members: [member] });
   wrapper.type = 'button';
   wrapper.setAttribute('aria-label', member.name);
   wrapper.style.cssText = 'position:absolute;left:0;top:0;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;transform:translate(-50%,-100%);filter:drop-shadow(0 16px 28px rgba(0,0,0,0.42));will-change:transform,opacity';
@@ -223,6 +252,7 @@ export function createCountrySpotlightElement(member, index, darkMode) {
   const imageUrl = getMemberImage(member);
   if (imageUrl) {
     const img = document.createElement('img');
+    addMarkerImageFallback(img, member);
     img.src = imageUrl;
     img.alt = member.ledBy?.find((l) => l?.name)?.name || member.name;
     img.draggable = false;

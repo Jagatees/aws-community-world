@@ -1,10 +1,11 @@
-import { lazy, Suspense, useState, useCallback, useEffect, useMemo, useDeferredValue } from 'react';
+import { lazy, Suspense, useState, useCallback, useEffect, useMemo, useDeferredValue, useRef } from 'react';
 import { CATEGORY_COLORS, CATEGORY_LABELS, VALID_CATEGORIES, ICON_VIEW_CATEGORIES, EVENT_CATEGORIES, TIMED_EVENT_CATEGORIES, EVENT_TOOLBAR_CATEGORIES, NEW_ARRIVAL_CATEGORIES } from './utils/categoryMeta';
 import LoadingState from './components/LoadingState';
 import { SparkleIcon } from '@phosphor-icons/react';
 import Header from './components/Header';
 import TabNav from './components/TabNav';
 import MobileNavigation from './components/MobileNavigation';
+import TagFilter from './components/TagFilter';
 import EventStatusFilter from './components/EventStatusFilter';
 import BuilderEventFilters from './components/BuilderEventFilters';
 import { DEFAULT_EVENT_FILTERS, readEventFilters, matchesBuilderEventFilters, sortBuilderEvents } from './utils/builderEvents';
@@ -14,19 +15,21 @@ import { getEventStatus, matchesEventStatus } from './utils/upcomingEvents';
 import { calendarDateKey, validCalendarMonth } from './utils/eventCalendarView';
 import { bookPositionFromSearch } from './utils/scrapbookBook';
 import GlobeErrorBoundary from './components/GlobeErrorBoundary';
+import LoadErrorBoundary, { DelayedLoadNotice, LoadablePanel } from './components/LoadErrorBoundary';
 import { useCategory } from './hooks/useCategory';
 import { useNews } from './hooks/useNews';
 import communityBuilderMeta from './data/community-builders-meta.json';
 import { getRegionForCountry, REGIONS } from './utils/countryRegions';
 import { getMemberSearchText, getSearchFocusTarget } from './utils/memberSearch';
+import { useNearMe } from './hooks/useNearMe';
+import { getLocationCenter, hasMappedLocation } from './utils/mapCoordinates';
 import { COUNTRY_SPOTLIGHTS, getCountrySpotlightFromParams } from './config/countrySpotlights';
 
 const SplashScreen = lazy(() => import('./components/SplashScreen'));
 const InsightsDashboard = lazy(() => import('./components/TrendsDashboard'));
 const NewsPanel = lazy(() => import('./components/NewsPanel'));
 const ProfileCard = lazy(() => import('./components/ProfileCard'));
-const StudentGroupProfileCard = lazy(() => import('./components/StudentGroupProfileCard'));
-const TagFilter = lazy(() => import('./components/TagFilter'));
+const SummaryProfileCard = lazy(() => import('./components/SummaryProfileCard'));
 const KiroAvatarOverlay = lazy(() => import('./components/KiroAvatarOverlay'));
 const ListScene = lazy(() => import('./components/ListScene'));
 const EventCalendarScene = lazy(() => import('./components/EventCalendarScene'));
@@ -55,6 +58,7 @@ const VALID_GLOBE_DESIGNS = new Set([...GLOBE_DESIGNS, 'insights', 'workshops', 
 const MOBILE_GLOBE_DESIGNS = ['sleek', 'flat', 'icons', 'list', 'calendar'];
 const DESKTOP_GLOBE_DESIGNS = ['orbit', 'sleek', 'flat', 'icons', 'list', 'calendar'];
 const COMPACT_VIEWPORT_QUERY = '(max-width: 767px), (max-height: 480px) and (max-width: 900px)';
+const NEWS_FULL_WIDTH_QUERY = '(max-width: 460px)';
 
 function isCompactViewport() {
   return typeof window !== 'undefined' && window.matchMedia(COMPACT_VIEWPORT_QUERY).matches;
@@ -73,7 +77,7 @@ function getAvailableGlobeDesigns(compactViewport, category) {
 
 function getResponsiveDefaultGlobeDesign() {
   if (typeof window === 'undefined') return DEFAULT_ROUTE_STATE.globeDesign;
-  return window.matchMedia('(max-width: 767px), (pointer: coarse), (prefers-reduced-motion: reduce)').matches
+  return isCompactViewport() || window.matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches
     ? 'sleek'
     : DEFAULT_ROUTE_STATE.globeDesign;
 }
@@ -160,7 +164,9 @@ function writeRouteStateToUrl({ activeCategory, selectedTag, selectedRegions, se
   if (selectedTag) params.set('tag', selectedTag);
   selectedRegions.forEach((region) => params.append('region', region));
   selectedCountries.forEach((country) => params.append('country', country));
-  if (globeDesign !== DEFAULT_ROUTE_STATE.globeDesign) params.set('view', globeDesign);
+  // An empty URL opens the splash. Keep the chosen view on refresh, even
+  // when it is Earth and the device's responsive default would be Minimal.
+  params.set('view', globeDesign);
   if (globeDesign === 'calendar' && validCalendarMonth(calendarMonth)) params.set('month', calendarMonth);
   if (!darkMode) params.set('theme', 'light');
   const spotlightQueryKey = COUNTRY_SPOTLIGHTS[countrySpotlight]?.queryKey;
@@ -184,16 +190,17 @@ function writeRouteStateToUrl({ activeCategory, selectedTag, selectedRegions, se
   if (nextUrl !== currentUrl) window.history.replaceState(null, '', nextUrl);
 }
 
-function canCreateWebGlContext() {
-  if (typeof document === 'undefined') return true;
+function getWebGlVersion() {
+  if (typeof document === 'undefined') return 0;
 
   try {
     const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    const gl2 = canvas.getContext('webgl2');
+    const gl = gl2 || canvas.getContext('webgl');
     gl?.getExtension?.('WEBGL_lose_context')?.loseContext?.();
-    return Boolean(gl);
+    return gl2 ? 2 : gl ? 1 : 0;
   } catch {
-    return false;
+    return 0;
   }
 }
 
@@ -223,14 +230,15 @@ export default function App() {
   const [globeDesign, setGlobeDesign] = useState(routeState.globeDesign);
   const [zoomCommand, setZoomCommand] = useState({ direction: null, nonce: 0 });
   const [newsPanelOpen, setNewsPanelOpen] = useState(routeState.activeCategory === 'news');
-  const [flyToOverride, setFlyToOverride] = useState(null);
+  const [fullWidthNews, setFullWidthNews] = useState(() => typeof window !== 'undefined' && window.matchMedia(NEWS_FULL_WIDTH_QUERY).matches);
+  const newsGlobe = useRef(null);
+  const newsToggle = useRef(null);
   const [nearMeTarget, setNearMeTarget] = useState(
     routeState.countrySpotlight
       ? { ...COUNTRY_SPOTLIGHTS[routeState.countrySpotlight].center, nonce: 1 }
       : null
   );
-  const [nearMeLoading, setNearMeLoading] = useState(false);
-  const [nearMeError, setNearMeError] = useState(null);
+  const { loading: nearMeLoading, error: nearMeError, locate: handleNearMe, cancel: cancelLocationRequest } = useNearMe(setNearMeTarget);
   const [nearMeHover, setNearMeHover] = useState(false);
   const [newOnly, setNewOnly] = useState(routeState.newOnly);
   const [newArrivalsOpen, setNewArrivalsOpen] = useState(routeState.newOnly);
@@ -258,9 +266,7 @@ export default function App() {
   );
   const [compactViewport, setCompactViewport] = useState(isCompactViewport);
   const lightweightMap = compactViewport || (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches);
-  const [webGlAvailable] = useState(canCreateWebGlContext);
-  // Only fly when the user explicitly pressed Locate, not on every selection
-  const selectedNewsFlyTarget = flyToOverride;
+  const [webGlVersion] = useState(getWebGlVersion);
   const isCommunityDaysView = activeCategory === 'community-days';
   const isBuilderLoftsView = activeCategory === 'builder-lofts';
   const isNewsView = activeCategory === 'news';
@@ -284,6 +290,7 @@ export default function App() {
   const isInsightsView = globeDesign === 'insights';
   const isWorkshopsView = globeDesign === 'workshops';
   const isScrapbookView = globeDesign === 'scrapbook';
+  const newsPanelVisible = isNewsView && newsPanelOpen && !isListView;
   const availableGlobeDesigns = useMemo(
     () => getAvailableGlobeDesigns(compactViewport, activeCategory),
     [activeCategory, compactViewport]
@@ -292,17 +299,17 @@ export default function App() {
     isListView || isIconView || newOnly || Boolean(searchQuery || selectedTag || selectedRegions.length || selectedCountries.length)
   );
   const loadFullStudentGroups = activeCategory === 'cloud-clubs' && (isListView || isIconView || newOnly || Boolean(searchQuery));
-  const { error, members, loading, retry: retryCategory } = useCategory(showSplash || isInsightsView || isWorkshopsView || isScrapbookView ? null : activeCategory, loadFullCommunityBuilders || loadFullStudentGroups);
-  const isKiroView = activeCategory === 'kiro-ambassadors' && members.length === 0 && !loading && !isListView;
-  const isAwsAmbassadorView = activeCategory === 'aws-ambassadors' && members.length === 0 && !loading && !isListView;
+  const { error, members, loading, requiresReload, retry: retryCategory } = useCategory(showSplash || isInsightsView || isWorkshopsView || isScrapbookView ? null : activeCategory, loadFullCommunityBuilders || loadFullStudentGroups);
+  const isKiroView = activeCategory === 'kiro-ambassadors' && members.length === 0 && !loading && !error && !isListView;
+  const isAwsAmbassadorView = activeCategory === 'aws-ambassadors' && members.length === 0 && !loading && !error && !isListView;
   const { news, loading: newsLoading, error: newsError } = useNews(isNewsView);
-  const ActiveGlobeScene =
-    isGeoLibreView
-      ? GeoLibreScene
-      : !webGlAvailable
+  const needsMapbox = globeDesign === 'classic' || globeDesign === 'flat';
+  const ActiveGlobeScene = isExperimentalView
+    ? ExperimentalGlobeScene
+    : !webGlVersion || (webGlVersion < 2 && globeDesign !== 'sleek') || (needsMapbox && !import.meta.env.VITE_MAP_BOX)
       ? SvgFlatMapScene
-      : globeDesign === 'experimental'
-        ? ExperimentalGlobeScene
+      : isGeoLibreView
+      ? GeoLibreScene
       : globeDesign === 'classic'
       ? MapboxGlobeScene
       : globeDesign === 'flat'
@@ -316,9 +323,18 @@ export default function App() {
 
     // Prepare the lightweight mobile renderer behind the splash so the user's
     // first Explore tap does not pay an extra network and compilation pause.
-    const preloadTimer = window.setTimeout(loadCobeGlobeScene, 150);
+    const preloadTimer = window.setTimeout(() => loadCobeGlobeScene().catch(() => {
+      // A failed preload should not prevent entering another view.
+    }), 150);
     return () => window.clearTimeout(preloadTimer);
   }, [globeDesign, showSplash]);
+
+  useEffect(() => {
+    const media = window.matchMedia(NEWS_FULL_WIDTH_QUERY);
+    const update = event => setFullWidthNews(event.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(COMPACT_VIEWPORT_QUERY);
@@ -340,13 +356,15 @@ export default function App() {
   }, [activeCategory]);
 
   function renderInteractiveScene(Scene, props, resetKey) {
+    const flatMap = <SvgFlatMapScene {...props} lightweight />;
     return (
-      <GlobeErrorBoundary
-        resetKey={resetKey}
-        fallback={<SvgFlatMapScene {...props} lightweight />}
-      >
-        <Scene {...props} lightweight={lightweightMap} />
-      </GlobeErrorBoundary>
+      <LoadErrorBoundary label="the map" resetKey={resetKey}>
+        {Scene === SvgFlatMapScene ? flatMap : (
+          <GlobeErrorBoundary watchContext={Scene !== ExperimentalGlobeScene} resetKey={resetKey} fallback={flatMap}>
+            {onRendererError => <Scene {...props} webGlVersion={webGlVersion} lightweight={lightweightMap} onRendererError={onRendererError} />}
+          </GlobeErrorBoundary>
+        )}
+      </LoadErrorBoundary>
     );
   }
 
@@ -437,7 +455,7 @@ export default function App() {
   }, [locationFilteredMembers, eventNow, isTimedEventView]);
 
   const filteredMembers = useMemo(
-    () => directoryMembers.filter((member) => Number.isFinite(member.lat) && Number.isFinite(member.lng) && (member.lat !== 0 || member.lng !== 0)),
+    () => directoryMembers.filter(hasMappedLocation),
     [directoryMembers]
   );
 
@@ -447,35 +465,22 @@ export default function App() {
     const spotlight = COUNTRY_SPOTLIGHTS[countrySpotlight.country];
     if (!spotlight) return [];
 
-    return members
+    return directoryMembers
       .filter((member) => getMemberCountry(member) === spotlight.country)
       .map((member, index) => ({
         ...member,
         ...(spotlight.memberCoordinates?.[member.id] ?? {}),
         spotlightIndex: index,
-      }));
-  }, [activeCategory, countrySpotlight, members]);
+      })).filter(hasMappedLocation);
+  }, [activeCategory, countrySpotlight, directoryMembers]);
 
   const flyToTarget = useMemo(() => {
-    if (searchQuery.trim()) {
+    if (deferredSearchQuery.trim() || selectedTag || eventFilters.city || newOnly) {
       const searchTarget = getSearchFocusTarget(filteredMembers);
       if (searchTarget) return searchTarget;
     }
-    if (!selectedCountries.length) return null;
-
-    const selectedCountrySet = new Set(selectedCountries);
-
-    const matching = members.filter((member) => {
-      if (member.lat === 0 && member.lng === 0) return false;
-      return selectedCountrySet.has(getMemberCountry(member));
-    });
-
-    if (!matching.length) return null;
-
-    const lat = matching.reduce((sum, member) => sum + member.lat, 0) / matching.length;
-    const lng = matching.reduce((sum, member) => sum + member.lng, 0) / matching.length;
-    return { lat, lng };
-  }, [selectedCountries, members, searchQuery, filteredMembers]);
+    return selectedCountries.length || selectedRegions.length === 1 ? getLocationCenter(filteredMembers) : null;
+  }, [selectedCountries, selectedRegions, deferredSearchQuery, selectedTag, eventFilters.city, newOnly, filteredMembers]);
   const resolvedFlyToTarget = nearMeTarget ?? flyToTarget;
 
   const displayedMembers = isListView || isCalendarView || isIconView ? directoryMembers : filteredMembers;
@@ -489,6 +494,9 @@ export default function App() {
     [directoryMembers]
   );
   const isEmpty = !loading && !error && displayedMembers.length === 0;
+  const builderLocationCount = useMemo(() => isCommunityBuilderView && !loadFullCommunityBuilders
+    ? new Set(filteredMembers.map(member => `${member.lat}:${member.lng}`)).size
+    : 0, [filteredMembers, isCommunityBuilderView, loadFullCommunityBuilders]);
   const hudCount = isCommunityBuilderView && !loadFullCommunityBuilders
     ? (communityBuilderMeta.total ?? filteredMembers.length)
     : filteredMembers.length;
@@ -497,7 +505,7 @@ export default function App() {
     : newOnly
     ? 'new this month'
     : isCommunityBuilderView && !loadFullCommunityBuilders
-    ? `${(communityBuilderMeta.mappedTotal ?? filteredMembers.length).toLocaleString()} mapped across ${members.length.toLocaleString()} locations`
+    ? `${(communityBuilderMeta.mappedTotal ?? filteredMembers.length).toLocaleString()} mapped across ${builderLocationCount.toLocaleString()} locations`
     : searchQuery || selectedTag || selectedRegions.length || selectedCountries.length
       ? `filtered / ${members.length.toLocaleString()} total`
       : 'members worldwide';
@@ -512,7 +520,7 @@ export default function App() {
   }, [news]);
   const newsMarkers = useMemo(() => {
     return newsItems
-      .filter((item) => Number.isFinite(item.lat) && Number.isFinite(item.lng) && (item.lat !== 0 || item.lng !== 0))
+      .filter(hasMappedLocation)
       .map((item) => ({
         id: `news-${item.id}`,
         name: item.title,
@@ -522,7 +530,7 @@ export default function App() {
         lat: item.lat,
         lng: item.lng,
         category: 'news',
-        tag: item.tags[0] ?? 'Builder Center',
+        tag: item.tags?.[0] ?? 'Builder Center',
         newsItem: item,
       }));
   }, [newsItems]);
@@ -585,24 +593,26 @@ export default function App() {
 
   function renderGlobeLoading(message = 'Loading globe...') {
     return (
-      <div
-        className={`relative flex h-full w-full items-center justify-center overflow-hidden ${darkMode ? 'aws-globe-bg-dark' : 'aws-globe-bg-light'}`}
-      >
-        <div className="aws-globe-pattern" />
+      <DelayedLoadNotice key={viewRecovery.resetKey} {...viewRecovery}>
         <div
-          className="relative z-10 flex items-center gap-3 rounded-full px-4 py-2 text-sm font-semibold"
-          style={{
-            color: globeLoadingText,
-            background: globeLoadingBg,
-            border: `1px solid ${globeLoadingBorder}`,
-            backdropFilter: 'blur(14px)',
-            WebkitBackdropFilter: 'blur(14px)',
-          }}
+          className={`relative flex h-full w-full items-center justify-center overflow-hidden ${darkMode ? 'aws-globe-bg-dark' : 'aws-globe-bg-light'}`}
         >
-          {renderLoadingSpinner(18)}
-          {message}
+          <div className="aws-globe-pattern" />
+          <div
+            className="relative z-10 flex items-center gap-3 rounded-full px-4 py-2 text-sm font-semibold"
+            style={{
+              color: globeLoadingText,
+              background: globeLoadingBg,
+              border: `1px solid ${globeLoadingBorder}`,
+              backdropFilter: 'blur(14px)',
+              WebkitBackdropFilter: 'blur(14px)',
+            }}
+          >
+            {renderLoadingSpinner(18)}
+            {message}
+          </div>
         </div>
-      </div>
+      </DelayedLoadNotice>
     );
   }
 
@@ -611,28 +621,67 @@ export default function App() {
     setTimeout(() => setShowSplash(false), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
   }, []);
 
-  const handleMarkerClick = useCallback((member) => {
-    const cluster = Array.isArray(member)
-      ? member.find((entry) => entry?.clusterOnly || entry?.builderCount || entry?.name?.includes('Community Builders in'))
-      : member;
-    if (
-      activeCategory === 'community-builders' &&
-      (cluster?.clusterOnly || cluster?.builderCount || cluster?.name?.includes('Community Builders in'))
-    ) {
-      const clusterMembers = Array.isArray(member) ? member : [member];
-      setSelectedCountries([...new Set(clusterMembers.map(getMemberCountry).filter(Boolean))]);
-      return;
-    }
+  const clearLocation = useCallback(() => {
+    cancelLocationRequest();
+    setNearMeTarget(null);
+  }, [cancelLocationRequest]);
 
+  const handleCountryChange = useCallback((countries) => {
+    clearLocation();
+    setSelectedCountries(countries);
+    if (countrySpotlight) {
+      setCountrySpotlight(null);
+      setGlobeDesign(getResponsiveDefaultGlobeDesign());
+    }
+  }, [clearLocation, countrySpotlight]);
+
+  const handleTagChange = useCallback((tag) => {
+    clearLocation();
+    setSelectedTag(tag);
+  }, [clearLocation]);
+
+  const handleEventStatusChange = useCallback((status) => {
+    clearLocation();
+    setEventStatus(status);
+    setEventNow(new Date());
+    setSelectedMember(null);
+  }, [clearLocation]);
+
+  const handleDesignChange = useCallback((design) => {
+    if (countrySpotlight && design !== 'classic') {
+      setCountrySpotlight(null);
+      clearLocation();
+    }
+    setGlobeDesign(design);
+  }, [clearLocation, countrySpotlight]);
+
+  const handleMarkerClick = useCallback((member) => {
+    const entries = Array.isArray(member) ? member : [member];
+    if (activeCategory === 'community-builders' && entries[0]?.clusterOnly) {
+      const countries = [...new Set(entries.map(getMemberCountry))];
+      // A shared coordinate can contain summaries from unrelated countries.
+      // Resolve those exact rows instead of selecting entire countries.
+      if (countries.length === 1 && communityBuilderMeta.countries.includes(countries[0])) {
+        handleCountryChange(countries);
+        return;
+      }
+    }
+    cancelLocationRequest();
     setSelectedMember(member);
-  }, [activeCategory]);
+  }, [activeCategory, handleCountryChange, cancelLocationRequest]);
 
   const handleNewsMarkerClick = useCallback((payload) => {
+    cancelLocationRequest();
     const items = (Array.isArray(payload) ? payload : [payload])
       .map((entry) => entry.newsItem ?? entry)
       .filter(Boolean);
     setSelectedNewsItems(items);
     if (items.length > 0) setNewsPanelOpen(true);
+  }, [cancelLocationRequest]);
+
+  const closeNewsPanel = useCallback(() => {
+    setNewsPanelOpen(false);
+    window.requestAnimationFrame(() => newsToggle.current?.focus({ preventScroll: true }));
   }, []);
 
   const handleClose = useCallback(() => {
@@ -640,6 +689,7 @@ export default function App() {
   }, []);
 
   const handleCategoryChange = useCallback((category) => {
+    clearLocation();
     setSelectedMember(null);
     setSelectedNewsItems([]);
     setSelectedTag(null);
@@ -664,7 +714,7 @@ export default function App() {
       });
     }
     if (category === 'news') setNewsPanelOpen(true);
-  }, [compactViewport]);
+  }, [clearLocation, compactViewport]);
 
   const handleSectionChange = useCallback((section) => {
     if (section === 'scrapbook') {
@@ -678,7 +728,8 @@ export default function App() {
       setWorkshopFilters(DEFAULT_WORKSHOP_FILTERS);
       setGlobeDesign('workshops');
       return;
-    }    if (section === 'experimental') {
+    }
+    if (section === 'experimental') {
       handleCategoryChange('heroes');
       setGlobeDesign('experimental');
       return;
@@ -694,55 +745,44 @@ export default function App() {
     setGlobeDesign(getResponsiveDefaultGlobeDesign());
   }, [handleCategoryChange]);
 
+  const viewRecovery = {
+    label: 'this view',
+    resetKey: `${activeCategory}-${globeDesign}`,
+    closeLabel: 'Back to globe',
+    onClose: isCommunityDaysView || isBuilderLoftsView || isScrapbookView || isWorkshopsView || isInsightsView || isExperimentalView
+      ? () => handleSectionChange('community')
+      : isListView || isIconView || isCalendarView
+        ? () => handleDesignChange(getResponsiveDefaultGlobeDesign())
+        : undefined,
+  };
+
   const handleSearchChange = useCallback((query) => {
+    clearLocation();
     setSearchQuery(query);
-    setNearMeTarget(null);
-  }, []);
+  }, [clearLocation]);
 
   const handleRegionChange = useCallback((regions) => {
+    clearLocation();
     setSelectedRegions(regions);
+    if (countrySpotlight) {
+      setCountrySpotlight(null);
+      setGlobeDesign(getResponsiveDefaultGlobeDesign());
+    }
     if (regions.length) {
       setSelectedCountries((current) => (
         current.filter((country) => regions.includes(getRegionForCountry(country)))
       ));
     }
-  }, []);
+  }, [clearLocation, countrySpotlight]);
 
   const triggerZoom = useCallback((direction) => {
     setZoomCommand((current) => ({ direction, nonce: current.nonce + 1 }));
   }, []);
 
-  const handleNearMe = useCallback(() => {
-    if (!navigator.geolocation) {
-      setNearMeError('Geolocation is not available in this browser.');
-      return;
-    }
-
-    setNearMeLoading(true);
-    setNearMeError(null);
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setNearMeTarget({
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-          nonce: Date.now(),
-        });
-        setNearMeLoading(false);
-      },
-      (error) => {
-        setNearMeError(error?.message || 'Could not get your location.');
-        setNearMeLoading(false);
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
-    );
-  }, []);
-
   const handleNewOnlyToggle = useCallback(() => {
     const next = !newOnly;
     setSelectedMember(null);
-    setNearMeTarget(null);
-    setNearMeError(null);
+    clearLocation();
 
     if (next) {
       setSelectedTag(null);
@@ -753,16 +793,16 @@ export default function App() {
 
     setNewOnly(next);
     setNewArrivalsOpen(next);
-  }, [newOnly]);
+  }, [clearLocation, newOnly]);
 
   const handleLocateNewArrival = useCallback((member) => {
-    if (!Number.isFinite(member?.lat) || !Number.isFinite(member?.lng)) return;
-    if (member.lat === 0 && member.lng === 0) return;
-
+    if (!hasMappedLocation(member)) return;
+    clearLocation();
     setNearMeTarget({ lat: member.lat, lng: member.lng, nonce: Date.now() });
-  }, []);
+  }, [clearLocation]);
 
   const handleCountrySpotlight = useCallback((country) => {
+    clearLocation();
     setNewOnly(false);
     setNewArrivalsOpen(false);
 
@@ -785,20 +825,27 @@ export default function App() {
     setNearMeTarget({ ...spotlight.center, nonce: Date.now() });
     setGlobeDesign('classic');
     setCountrySpotlight({ country, nonce: Date.now() });
-  }, [countrySpotlight]);
+  }, [clearLocation, countrySpotlight]);
 
   // Highlight only — no globe fly (used when clicking title/image in panel)
   const handleSelectNewsItem = useCallback((item) => {
     setSelectedNewsItems(item ? [item] : []);
-  }, []);
+    if (!item) clearLocation();
+  }, [clearLocation]);
 
   // Locate = highlight + fly globe to location (used when pressing Locate button)
   const handleLocateNewsItem = useCallback((item) => {
+    clearLocation();
     setSelectedNewsItems(item ? [item] : []);
-    if (item && Number.isFinite(item.lat) && Number.isFinite(item.lng) && (item.lat !== 0 || item.lng !== 0)) {
-      setFlyToOverride({ lat: item.lat, lng: item.lng, nonce: Date.now() });
+    if (hasMappedLocation(item)) {
+      setNearMeTarget({ lat: item.lat, lng: item.lng, nonce: Date.now() });
+      // A 460px feed hides the centered pin on phones and small tablets.
+      if (window.matchMedia('(max-width: 1023px)').matches) {
+        setNewsPanelOpen(false);
+        window.requestAnimationFrame(() => newsGlobe.current?.querySelector('[data-map-surface]')?.focus({ preventScroll: true }));
+      }
     }
-  }, []);
+  }, [clearLocation]);
 
   useEffect(() => {
     if (showSplash) return;
@@ -823,6 +870,7 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const nextRouteState = getRouteStateFromUrl();
+      clearLocation();
       setSelectedMember(null);
       setSelectedNewsItems([]);
       setActiveCategory(nextRouteState.activeCategory);
@@ -847,17 +895,18 @@ export default function App() {
           ? { country: nextRouteState.countrySpotlight, nonce: Date.now() }
           : null
       );
-      if (nextRouteState.hasShareState) setShowSplash(false);
+      setSplashExiting(false);
+      setShowSplash(!nextRouteState.hasShareState);
     };
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [clearLocation]);
 
   const globeControls = <GlobeViewControls
     globeDesign={globeDesign}
     availableGlobeDesigns={availableGlobeDesigns}
-    onDesignChange={setGlobeDesign}
+    onDesignChange={handleDesignChange}
     designButtonLabel={designButtonLabel}
     onZoom={triggerZoom}
     onNearMe={handleNearMe}
@@ -867,6 +916,7 @@ export default function App() {
   return (
     <div style={{ height: '100dvh', overflow: 'hidden', position: 'relative' }}>
     <div
+      inert={showSplash}
       className={`relative flex flex-col ${darkMode || isScrapbookView ? 'aws-shell-bg-dark' : 'aws-shell-bg-light'}`}
       style={{ height: '100dvh', overflow: 'hidden' }}
     >
@@ -898,7 +948,7 @@ export default function App() {
             selectedRegions={selectedRegions}
             onRegionChange={handleRegionChange}
             selectedCountries={selectedCountries}
-            onCountryChange={setSelectedCountries}
+            onCountryChange={handleCountryChange}
             section={activeSection}
             searchQuery={searchQuery}
             onSearchChange={handleSearchChange}
@@ -918,13 +968,13 @@ export default function App() {
             countries={isKiroView || isAwsAmbassadorView ? [] : regionCountries}
             countryCounts={isKiroView || isAwsAmbassadorView ? {} : countryCounts}
             selectedCountries={selectedCountries}
-            onCountryChange={setSelectedCountries}
+            onCountryChange={handleCountryChange}
             tags={!isCommunityDaysView && !isNewsView && !isKiroView && !isAwsAmbassadorView && hasTagFilters ? tags : []}
             selectedTag={selectedTag}
-            onTagChange={setSelectedTag}
+            onTagChange={handleTagChange}
             globeDesign={globeDesign}
             globeDesigns={availableGlobeDesigns}
-            onGlobeDesignChange={setGlobeDesign}
+            onGlobeDesignChange={handleDesignChange}
             globeDesignLabel={designButtonLabel}
             onNearMe={handleNearMe}
             nearMeLoading={nearMeLoading}
@@ -936,8 +986,8 @@ export default function App() {
             onNewOnlyToggle={handleNewOnlyToggle}
             eventStatus={isTimedEventView ? eventStatus : 'all'}
             extraFilterCount={activeCategory === 'builder-events' ? Number(eventFilters.format !== 'all') + Number(Boolean(eventFilters.city)) : 0}
-            onClearExtraFilters={() => setEventFilters(DEFAULT_EVENT_FILTERS)}
-            onEventStatusChange={setEventStatus}
+            onClearExtraFilters={() => { clearLocation(); setEventFilters(DEFAULT_EVENT_FILTERS); }}
+            onEventStatusChange={handleEventStatusChange}
             searchQuery={searchQuery}
             onSearchChange={handleSearchChange}
           />
@@ -955,9 +1005,7 @@ export default function App() {
               borderBottom: darkMode ? '1px solid rgba(45, 63, 80, 0.55)' : '1px solid rgba(208, 220, 232, 0.8)',
             }}
           >
-            <Suspense fallback={null}>
-              <TagFilter tags={tags} selected={selectedTag} onChange={setSelectedTag} darkMode={darkMode} />
-            </Suspense>
+            <TagFilter tags={tags} selected={selectedTag} onChange={handleTagChange} darkMode={darkMode} />
           </div>
         )}
 
@@ -966,11 +1014,7 @@ export default function App() {
             value={eventStatus}
             counts={eventStatusCounts}
             darkMode={darkMode}
-            onChange={(status) => {
-              setEventStatus(status);
-              setEventNow(new Date());
-              setSelectedMember(null);
-            }}
+            onChange={handleEventStatusChange}
           />
         )}
 
@@ -980,16 +1024,12 @@ export default function App() {
             members={members.filter(event => !selectedCountries.length || selectedCountries.includes(getMemberCountry(event)))}
             results={directoryMembers}
             filters={eventFilters}
-            onChange={(filters) => { setEventFilters(filters); setSelectedMember(null); }}
+            onChange={(filters) => { clearLocation(); setEventFilters(filters); setSelectedMember(null); }}
             searchQuery={searchQuery} onSearchChange={handleSearchChange}
-            selectedTag={selectedTag} onTagChange={setSelectedTag}
+            selectedTag={selectedTag} onTagChange={handleTagChange}
             eventStatus={eventStatus} eventStatusCounts={eventStatusCounts}
-            onEventStatusChange={(status) => {
-              setEventStatus(status);
-              setEventNow(new Date());
-              setSelectedMember(null);
-            }}
-            darkMode={darkMode} isListView={isListView} onOpenDirectory={() => setGlobeDesign('list')}
+            onEventStatusChange={handleEventStatusChange}
+            darkMode={darkMode} isListView={isListView} onOpenDirectory={() => handleDesignChange('list')}
             isCalendarView={isCalendarView} onOpenCalendar={() => setGlobeDesign('calendar')}
           />
         )}
@@ -1002,13 +1042,14 @@ export default function App() {
           >
             <span>{activeError}</span>
             <div className="mt-2 flex flex-wrap justify-center gap-3">
-              {!isNewsView && <button type="button" className="min-h-11 rounded-lg border border-white/60 px-4 font-semibold" onClick={retryCategory}>Try again</button>}
+              {!isNewsView && !requiresReload && <button type="button" className="min-h-11 rounded-lg border border-white/60 px-4 font-semibold" onClick={retryCategory}>Try again</button>}
               <button type="button" className="min-h-11 rounded-lg border border-white/60 px-4 font-semibold" onClick={() => window.location.reload()}>Reload page</button>
             </div>
           </div>
         )}
 
         <div className="relative flex-1" style={{ minHeight: 0 }}>
+          <LoadErrorBoundary {...viewRecovery}>
           {isScrapbookView ? (
             <Suspense fallback={renderGlobeLoading('Opening the community scrapbook...')}>
               <ScrapbookScene />
@@ -1050,7 +1091,7 @@ export default function App() {
               <BuilderLoftsScene
                 controls={globeControls}
                 selectedTag={selectedTag}
-                onTagChange={setSelectedTag}
+                onTagChange={handleTagChange}
                 members={filteredMembers}
                 loading={loading}
                 darkMode={darkMode}
@@ -1059,7 +1100,7 @@ export default function App() {
                 globeDesign={globeDesign}
                 globeDesigns={availableGlobeDesigns}
                 globeDesignLabel={designButtonLabel}
-                onDesignChange={setGlobeDesign}
+                onDesignChange={handleDesignChange}
                 zoomCommand={zoomCommand}
                 onZoom={triggerZoom}
                 flyToTarget={resolvedFlyToTarget}
@@ -1068,6 +1109,11 @@ export default function App() {
           ) : isCommunityDaysView ? (
             <Suspense fallback={renderGlobeLoading('Loading Community Days...')}>
               <CommunityDaysScene
+                allEvents={members}
+                visibleEvents={directoryMembers}
+                onSelect={handleMarkerClick}
+                cardOpen={Boolean(selectedMember)}
+                renderScene={renderInteractiveScene}
                 eventStatus={eventStatus}
                 now={eventNow}
                 darkMode={darkMode}
@@ -1076,7 +1122,7 @@ export default function App() {
                 globeDesign={globeDesign}
                 globeDesigns={availableGlobeDesigns}
                 globeDesignLabel={designButtonLabel}
-                onDesignChange={setGlobeDesign}
+                onDesignChange={handleDesignChange}
                 zoomCommand={zoomCommand}
                 onZoom={triggerZoom}
                 onNearMe={handleNearMe}
@@ -1093,7 +1139,7 @@ export default function App() {
                   <Suspense fallback={renderGlobeLoading()}>
                     <div key={globeDesign} style={{ width: '100%', height: '100%', animation: 'globe-scene-in 0.4s ease both' }}>
                       {renderInteractiveScene(
-                        webGlAvailable ? CobeGlobeScene : SvgFlatMapScene,
+                        webGlVersion ? CobeGlobeScene : SvgFlatMapScene,
                         {
                           category: isAwsAmbassadorView ? 'aws-ambassadors' : 'kiro-ambassadors',
                           members: [],
@@ -1150,7 +1196,7 @@ export default function App() {
           ) : isNewsView ? (
             <div className="relative h-full min-h-0">
               {/* Globe — always fills the full area */}
-              <div className="absolute inset-0">
+              <div className="absolute inset-0" ref={newsGlobe} inert={newsPanelVisible && fullWidthNews}>
                 {isListView ? (
                   <Suspense fallback={renderGlobeLoading()}>
                     <ListScene
@@ -1174,7 +1220,7 @@ export default function App() {
                           onMarkerClick: handleNewsMarkerClick,
                           cardOpen: selectedNewsItems.length > 0,
                           darkMode,
-                          flyToTarget: selectedNewsFlyTarget ?? resolvedFlyToTarget,
+                          flyToTarget: resolvedFlyToTarget,
                           zoomCommand,
                         },
                         `news-${globeDesign}-${darkMode}`
@@ -1218,11 +1264,11 @@ export default function App() {
                 )}
               </div>
 
-              {/* News panel toggle button (always visible) */}
               <button
+                ref={newsToggle}
                 type="button"
                 onClick={() => setNewsPanelOpen((v) => !v)}
-                className={`${isListView ? 'hidden' : 'flex'} absolute z-30 items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold shadow-lg transition-all`}
+                className={`${isListView ? 'hidden' : newsPanelOpen ? 'hidden lg:flex' : 'flex'} absolute z-30 min-h-11 items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold shadow-lg transition-all`}
                 style={{
                   top: '1rem',
                   right: newsPanelOpen ? 'calc(min(460px, 100vw) + 0.75rem)' : '1rem',
@@ -1234,7 +1280,9 @@ export default function App() {
                   transition: 'right 0.3s ease',
                   cursor: 'pointer',
                 }}
-                aria-label={newsPanelOpen ? 'Close news panel' : 'Open news panel'}
+                aria-label={newsPanelOpen ? 'Hide news feed' : 'Open news panel'}
+                aria-expanded={newsPanelVisible}
+                aria-controls="news-panel"
               >
                 {newsPanelOpen ? (
                   <>
@@ -1255,26 +1303,33 @@ export default function App() {
 
               {/* News panel — slides in from right, overlays the globe */}
               <div
+                id="news-panel"
                 className={`${isListView ? 'hidden' : 'flex'} absolute inset-y-0 right-0 z-20 flex-col`}
+                inert={!newsPanelVisible}
+                onKeyDown={event => {
+                  if (event.key === 'Escape' && !event.defaultPrevented) closeNewsPanel();
+                }}
                 style={{
                   width: 'min(460px, 100vw)',
+                  bottom: compactViewport ? 'calc(4.25rem + env(safe-area-inset-bottom))' : 0,
                   transform: newsPanelOpen ? 'translateX(0)' : 'translateX(100%)',
                   transition: 'transform 0.3s ease',
                   borderLeft: `1px solid ${darkMode ? 'rgba(74, 108, 136, 0.36)' : 'rgba(150, 179, 205, 0.64)'}`,
                   pointerEvents: newsPanelOpen ? 'auto' : 'none',
                 }}
               >
-                <Suspense fallback={null}>
+                <LoadablePanel label="the news feed" onClose={closeNewsPanel} fallback={newsPanelVisible ? undefined : null}>
                   <NewsPanel
+                    visible={newsPanelVisible}
                     darkMode={darkMode}
                     news={news}
                     loading={newsLoading}
                     selectedItems={selectedNewsItems}
                     onSelectItem={handleSelectNewsItem}
                     onLocate={handleLocateNewsItem}
-                    onClose={() => setNewsPanelOpen(false)}
+                    onClose={closeNewsPanel}
                   />
-                </Suspense>
+                </LoadablePanel>
               </div>
             </div>
           ) : (
@@ -1327,7 +1382,9 @@ export default function App() {
                       },
                       `${activeCategory}-${globeDesign}-${selectedTag ?? 'all'}-${selectedRegions.join('|') || 'all-regions'}-${selectedCountries.join('|') || 'all'}-${darkMode}-${countrySpotlight?.country ?? 'global'}-${countrySpotlight?.nonce ?? 0}`
                     )}
-                    {activeCategory === 'kiro-ambassadors' && !loading && <KiroAvatarOverlay />}
+                    {activeCategory === 'kiro-ambassadors' && !loading && (
+                      <LoadablePanel fallback={null}><KiroAvatarOverlay /></LoadablePanel>
+                    )}
                   </div>
                 </Suspense>
               ) : (
@@ -1340,7 +1397,7 @@ export default function App() {
                 <div className="absolute left-4 top-4 z-10 max-w-[min(280px,calc(100%-2rem))] rounded-xl border p-3 text-xs leading-5" style={{ background: viewControlBg, borderColor: viewControlBorder, color: styleControlText }}>
                   <strong>{CATEGORY_LABELS[activeCategory]} · {filteredMembers.length} mapped / {directoryMembers.length} profiles</strong>
                   <p>{activeCategory === 'golden-jackets' ? 'A growing directory of documented recipients. Pins show approximate locations; all profiles are in the directory.' : 'Pins show approximate countries. Profiles without confirmed locations are in the directory.'}</p>
-                  <button type="button" className="mt-1 font-semibold underline underline-offset-2" onClick={() => setGlobeDesign('list')}>Open directory</button>
+                  <button type="button" className="mt-1 font-semibold underline underline-offset-2" onClick={() => handleDesignChange('list')}>Open directory</button>
                 </div>
               )}
 
@@ -1460,7 +1517,7 @@ export default function App() {
                           <button
                             key={design}
                             type="button"
-                            onClick={() => setGlobeDesign(design)}
+                            onClick={() => handleDesignChange(design)}
                             className="rounded-full px-3 py-1 text-xs font-semibold active:scale-[0.97]"
                             style={designButtonStyles(design)}
                             aria-pressed={globeDesign === design}
@@ -1571,7 +1628,10 @@ export default function App() {
                   )}
 
                   {activeCategory === 'cloud-clubs' && (
-                    <Suspense fallback={null}>
+                    <LoadablePanel fallback={
+                      <button type="button" className="min-h-11 px-2 text-xs underline" style={{ color: viewControlText }}
+                        onClick={() => window.location.reload()}>Reload for 3D countries</button>
+                    }>
                       <Country3DControl
                         activeCountry={countrySpotlight?.country ?? null}
                         countries={country3dCountries}
@@ -1580,7 +1640,7 @@ export default function App() {
                         onExit={() => handleCountrySpotlight(countrySpotlight?.country)}
                         onOpenCountry={handleCountrySpotlight}
                       />
-                    </Suspense>
+                    </LoadablePanel>
                   )}
                 </div>
               </div>
@@ -1591,22 +1651,29 @@ export default function App() {
                   style={{ color: '#8B9BAA' }}
                 >
                   <span style={{ fontSize: '2.5rem' }}>🌐</span>
-                  <p className="mt-3 max-w-sm px-5 text-center text-sm">{activeCategory === 'builder-events' && directoryMembers.length ? 'These events have no physical map location. Open the directory to explore them.' : searchQuery ? `No results for “${searchQuery}”.` : newOnly ? 'No new arrivals in this category.' : 'No results for the selected filters.'}</p>
+                  <p className="mt-3 max-w-sm px-5 text-center text-sm">{directoryMembers.length
+                    ? activeCategory === 'builder-events' ? 'These events have no physical map location.' : 'These results have no mapped location.'
+                    : searchQuery ? `No results for “${searchQuery}”.` : newOnly ? 'No new arrivals in this category.' : 'No results for the selected filters.'}</p>
+                  {directoryMembers.length > 0 && (
+                    <button type="button" className="pointer-events-auto mt-2 text-sm font-semibold underline" onClick={() => handleDesignChange('list')}>Open directory</button>
+                  )}
                 </div>
               )}
 
               {newOnly && !isListView && !isIconView ? (
-                newArrivalsOpen ? <Suspense fallback={null}>
-                  <NewArrivalsPanel
-                    category={activeCategory}
-                    members={newArrivals}
-                    loading={loading}
-                    darkMode={darkMode}
-                    onClose={() => setNewArrivalsOpen(false)}
-                    onLocate={handleLocateNewArrival}
-                    onSelect={handleMarkerClick}
-                  />
-                </Suspense> : (
+                newArrivalsOpen ? (
+                  <LoadablePanel label="new arrivals" onClose={() => setNewArrivalsOpen(false)}>
+                    <NewArrivalsPanel
+                      category={activeCategory}
+                      members={newArrivals}
+                      loading={loading}
+                      darkMode={darkMode}
+                      onClose={() => setNewArrivalsOpen(false)}
+                      onLocate={handleLocateNewArrival}
+                      onSelect={handleMarkerClick}
+                    />
+                  </LoadablePanel>
+                ) : (
                   <button
                     type="button"
                     className="new-arrivals-reopen new-arrivals-toggle"
@@ -1622,40 +1689,43 @@ export default function App() {
             </>
           )}
 
+          </LoadErrorBoundary>
         </div>
 
         {!isInsightsView && !isWorkshopsView && !isScrapbookView && !isNewsView && !isKiroView && !isAwsAmbassadorView && selectedMember && (
-          <Suspense fallback={null}>
-            {activeCategory === 'cloud-clubs' ? (
-              <StudentGroupProfileCard member={selectedMember} onClose={handleClose} darkMode={darkMode} />
+          <LoadablePanel label="profile details" onClose={handleClose}>
+            {activeCategory === 'cloud-clubs' || (isCommunityBuilderView && (Array.isArray(selectedMember) ? selectedMember[0] : selectedMember)?.clusterOnly) ? (
+              <SummaryProfileCard category={activeCategory} member={selectedMember} onClose={handleClose} darkMode={darkMode} />
             ) : <ProfileCard member={selectedMember} onClose={handleClose} darkMode={darkMode} />}
-          </Suspense>
+          </LoadablePanel>
         )}
 
         {nearMeError && !isScrapbookView && (
           <div
-            className="absolute bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-full px-4 py-2 text-xs font-semibold"
+            className="absolute bottom-24 left-1/2 z-30 flex w-max max-w-[90%] -translate-x-1/2 items-center gap-2 rounded-2xl px-4 py-2 text-xs font-semibold"
             style={{
               background: 'rgba(191, 8, 22, 0.92)',
               color: '#FFFFFF',
               boxShadow: '0 10px 22px rgba(0, 0, 0, 0.28)',
             }}
           >
-            {nearMeError}
+            <span role="status">{nearMeError}</span>
+            <button type="button" aria-label="Dismiss location error" className="px-2 text-lg" onClick={cancelLocationRequest}>×</button>
           </div>
         )}
       </div>
     </div>
 
     {showSplash && (
-      <Suspense fallback={<LoadingState message="Opening AWS Community World..." />}>
+      <LoadablePanel label="the introduction" onClose={handleSplashStart} closeLabel="Enter the globe"
+        pending={<LoadingState message="Opening AWS Community World..." />}>
         <SplashScreen
           onStart={handleSplashStart}
           exiting={splashExiting}
           activeSection={activeSection}
           onSectionChange={handleSectionChange}
         />
-      </Suspense>
+      </LoadablePanel>
     )}
     </div>
   );

@@ -1,4 +1,5 @@
-import { getMemberImage } from './memberMarkers';
+import { addMarkerImageFallback, getMemberImage } from './memberMarkers.js';
+import { getRepresentedMemberCount } from './memberCounts.js';
 
 const PREVIEW_COUNT = 3;
 const CATEGORY_PLACEHOLDERS = {
@@ -10,23 +11,20 @@ const CATEGORY_PLACEHOLDERS = {
 export const PORTRAIT_GROUP_CATEGORIES = new Set(['heroes', 'community-builders', 'cloud-clubs']);
 
 export function getPortraitGroupCount(cluster) {
-  return cluster.members.length === 1 && cluster.members[0]?.clusterOnly
-    ? (cluster.members[0].builderCount || 1)
-    : cluster.members.length;
+  return getRepresentedMemberCount(cluster.members);
 }
 
 export function getPortraitGroupMembers(cluster) {
-  if (cluster.members.length === 1 && cluster.members[0]?.clusterOnly && cluster.members[0].ledBy?.length) {
-    return cluster.members[0].ledBy.map((leader, index) => ({
-      ...cluster.members[0],
-      id: `${cluster.members[0].id}-preview-${index}`,
-      name: leader.name || cluster.members[0].name,
+  if (!cluster.members[0]?.clusterOnly) return cluster.members;
+  return cluster.members.flatMap(member => {
+    if (!member.ledBy?.length) return [member];
+    return member.ledBy.map((leader, index) => ({
+      id: `${member.id}-preview-${index}`,
+      name: leader.name || member.name,
       avatarUrl: leader.imageUrl || '',
       isNew: Boolean(leader.isNew),
-      clusterOnly: false,
     }));
-  }
-  return cluster.members;
+  });
 }
 
 export const getPortraitPlaceholder = (category) => CATEGORY_PLACEHOLDERS[category] || CATEGORY_PLACEHOLDERS.heroes;
@@ -38,7 +36,7 @@ const AVATAR_LAYOUTS = {
   3: [{ size: 34, x: 0, y: 7, sx: 0, sy: 1, z: 3 }, { size: 29, x: -16, y: -7, sx: -5, sy: -2, z: 2 }, { size: 29, x: 16, y: -7, sx: 5, sy: -2, z: 1 }],
 };
 
-export function createPortraitGroupAvatar(cluster, { category, color, darkMode, separation = 0 }) {
+export function createPortraitGroupAvatar(cluster, { category, color, darkMode, separation }) {
   const preview = getPortraitGroupMembers(cluster).slice(0, PREVIEW_COUNT);
   const placeholder = getPortraitPlaceholder(category);
   const border = darkMode ? '#0B1824' : '#FFFFFF';
@@ -46,7 +44,7 @@ export function createPortraitGroupAvatar(cluster, { category, color, darkMode, 
   const root = document.createElement('div');
   root.dataset.portraitClusterMarker = 'true';
   root.style.cssText = 'position:relative;width:78px;height:58px';
-  root.style.setProperty('--portrait-separation', String(separation));
+  if (Number.isFinite(separation)) root.style.setProperty('--portrait-separation', String(separation));
 
   const layouts = AVATAR_LAYOUTS[preview.length] || AVATAR_LAYOUTS[3];
   preview.forEach((member, i) => {
@@ -58,6 +56,7 @@ export function createPortraitGroupAvatar(cluster, { category, color, darkMode, 
     avatar.style.cssText = `position:absolute;left:50%;top:50%;width:${l.size}px;height:${l.size}px;display:grid;place-items:center;overflow:hidden;border-radius:999px;border:2px solid ${border};background:${bg};box-shadow:${shadow};transform:translate(-50%,-50%) translate(calc(${l.x}px + var(--portrait-separation,0) * ${l.sx}px),calc(${l.y}px + var(--portrait-separation,0) * ${l.sy}px));transition:transform 90ms linear;z-index:${l.z}`;
     const src = getMemberImage(member);
     const img = document.createElement('img');
+    addMarkerImageFallback(img, member);
     img.src = src || placeholder;
     img.alt = '';
     img.draggable = false;
@@ -74,8 +73,9 @@ export function createPortraitGroupAvatar(cluster, { category, color, darkMode, 
   return root;
 }
 
-export function createPortraitFallback(category, darkMode) {
+export function createPortraitFallback(category, darkMode, member) {
   const logo = document.createElement('img');
+  addMarkerImageFallback(logo, member);
   logo.src = getPortraitPlaceholder(category);
   logo.alt = '';
   logo.draggable = false;

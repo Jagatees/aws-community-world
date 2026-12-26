@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { hasMappedLocation } from '../utils/mapCoordinates';
 import { MapPinIcon, SparkleIcon, XIcon } from '@phosphor-icons/react';
 import {
   getMemberBadgeLabel,
@@ -96,9 +97,7 @@ export default function NewArrivalsPanel({
             <span>Try another community category.</span>
           </div>
         ) : members.map((member) => {
-          const canLocate = Number.isFinite(member.lat)
-            && Number.isFinite(member.lng)
-            && (member.lat !== 0 || member.lng !== 0);
+            const canLocate = hasMappedLocation(member);
 
           return (
             <article

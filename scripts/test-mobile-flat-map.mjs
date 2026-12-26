@@ -61,16 +61,30 @@ try {
       await page.getByRole('button', { name: 'More', exact: true }).click();
       await page.getByRole('button', { name: 'Map', exact: true }).click();
       await assertLightMap();
-      await page.setViewportSize({ width: 844, height: 390 });
-      await assertLightMap();
-      await page.setViewportSize(devices[deviceName].viewport);
     }
+
+    const rotations = deviceName === 'iPhone 13' ? [[844, 390], [667, 375], [568, 320], [320, 568]] : [[1024, 768]];
+    for (const [width, height] of rotations) {
+      await page.setViewportSize({ width, height });
+      await assertLightMap();
+      // A visible control can still be clipped or covered by fixed navigation.
+      await page.getByRole('button', { name: 'Zoom in flat map' }).tap({ timeout: 5000 });
+      await page.getByText('Zoom 1.4x', { exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Reset', exact: true }).tap({ timeout: 5000 });
+      await page.getByText('Zoom 1.0x', { exact: true }).waitFor();
+    }
+    await page.setViewportSize(devices[deviceName].viewport);
 
     await page.goto(`${baseUrl}/?view=flat&country=Singapore`);
     await assertLightMap();
-    // Select the cluster, then its members after zooming into the location.
-    for (let attempt = 0; attempt < 4 && await page.getByRole('dialog').count() === 0; attempt += 1) {
-      await page.locator(`${mapSelector} [data-marker-interactive]`).last().tap();
+    // Wait for the zoom state between taps. A lazy-loaded dialog can mount
+    // after tap() returns, so polling its count and tapping again races it.
+    const cluster = page.locator(`${mapSelector} [data-svg-cluster-key]`).last();
+    const group = Number(await cluster.getAttribute('data-cluster-count')) > 1;
+    await cluster.locator('[data-marker-interactive]').tap();
+    if (group) {
+      await page.getByText('Zoom 4.5x', { exact: true }).waitFor();
+      await cluster.locator('[data-marker-interactive]').tap();
     }
     await page.getByRole('dialog').waitFor();
     await page.getByRole('button', { name: 'Close', exact: true }).click();

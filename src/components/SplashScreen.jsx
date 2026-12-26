@@ -6,6 +6,9 @@ import './SplashScreen.css';
 import { kiroEvents, builderEvents } from 'virtual:home-event-summary';
 import communityCounts from 'virtual:home-community-counts';
 import { isUpcomingEvent } from '../utils/upcomingEvents';
+import { hasMappedLocation } from '../utils/mapCoordinates';
+
+const MOBILE_HOME_QUERY = '(max-width: 767px), (pointer: coarse) and (max-width: 1023px), (max-height: 480px) and (max-width: 900px)';
 
 const COMMUNITY_STATS = [
   { key: 'heroes', label: 'Heroes', count: communityCounts.heroes, color: '#FF9900' },
@@ -18,9 +21,7 @@ const COMMUNITY_STATS = [
 ];
 
 function getEventMarkers() {
-  return [...kiroEvents, ...builderEvents].filter(event => isUpcomingEvent(event)
-    && Number.isFinite(event.lat) && Number.isFinite(event.lng)
-    && (event.lat !== 0 || event.lng !== 0))
+  return [...kiroEvents, ...builderEvents].filter(event => isUpcomingEvent(event) && hasMappedLocation(event))
     .map(event => ({ location: [event.lat, event.lng], size: 0.05 }));
 }
 
@@ -226,12 +227,7 @@ function MobileSplashHome({ onStart, exiting, activeSection, onSectionChange }) 
 export default function SplashScreen({ onStart, exiting, activeSection = 'community', onSectionChange }) {
   const [previewSection, setPreviewSection] = useState(activeSection);
   const [showGlobe, setShowGlobe] = useState(false);
-  const [useMobileHome] = useState(() => (
-    window.matchMedia('(max-width: 767px), (pointer: coarse) and (max-width: 1023px)').matches
-  ));
-  const [allowInteractiveGlobe] = useState(() => (
-    !window.matchMedia('(max-width: 767px), (pointer: coarse), (prefers-reduced-motion: reduce)').matches
-  ));
+  const [useMobileHome, setUseMobileHome] = useState(() => window.matchMedia(MOBILE_HOME_QUERY).matches);
   const isEvents = previewSection === 'events';
   const eventMarkers = useMemo(() => isEvents ? getEventMarkers() : [], [isEvents]);
   const content = SECTION_PREVIEWS[previewSection];
@@ -244,7 +240,14 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
   }
 
   useEffect(() => {
-    if (exiting || !allowInteractiveGlobe) return undefined;
+    const media = window.matchMedia(MOBILE_HOME_QUERY);
+    const update = () => setUseMobileHome(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (exiting || useMobileHome) return undefined;
 
     let cancelled = false;
     let timeoutId = 0;
@@ -265,7 +268,7 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
       cancelled = true;
       window.clearTimeout(timeoutId);
     };
-  }, [allowInteractiveGlobe, exiting]);
+  }, [useMobileHome, exiting]);
 
   if (useMobileHome) {
     return (
@@ -343,7 +346,7 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
             height: '3px',
             backgroundColor: '#FF9900',
             borderRadius: '2px',
-            marginBottom: '2rem',
+            marginBottom: 'var(--home-section-gap, 2rem)',
           }}
         />
 
@@ -351,7 +354,7 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
           <p>{content.description}</p>
           <HomeSectionHighlights section={previewSection} />
         </div> : <>
-        <div style={{ marginBottom: '1.75rem' }}>
+        <div style={{ marginBottom: 'var(--home-section-gap, 1.75rem)' }}>
           <div
             style={{
               color: '#FFFFFF',
@@ -376,7 +379,7 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginBottom: '2.5rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--home-stat-gap, 0.65rem)', marginBottom: 'var(--home-section-gap, 2.5rem)' }}>
           {stats.map((stat, i) => (
             <div key={stat.label} className={stat.key === 'builder-lofts' ? 'splash-stat--extra' : undefined} style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
               <div
@@ -460,7 +463,7 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
           transform: exiting ? 'scale(1.06)' : 'scale(1)',
         }}
       >
-        {content ? <HomeSectionPreview key={previewSection} section={previewSection} stats={COMMUNITY_STATS} /> : showGlobe && !exiting ? <MobileHomeGlobe isEvents={isEvents} eventMarkers={eventMarkers} /> : (
+        {content ? <HomeSectionPreview key={previewSection} section={previewSection} stats={COMMUNITY_STATS} /> : showGlobe && !exiting ? <MobileHomeGlobe centered isEvents={isEvents} eventMarkers={eventMarkers} /> : (
           <div
             aria-hidden="true"
             style={{

@@ -1,9 +1,8 @@
 import React, { useEffect } from 'react';
-import StudentGroupProfileCard from '../../src/components/StudentGroupProfileCard';
+import SummaryProfileCard from '../../src/components/SummaryProfileCard';
 import { useCategory } from '../../src/hooks/useCategory';
 import { createRoot } from 'react-dom/client';
 import Globe from '../../src/components/MapboxGlobeScene';
-import Flat from '../../src/components/MapboxFlatScene';
 import groups from '../../src/data/cloud-clubs.json';
 
 const report = document.getElementById('report');
@@ -86,11 +85,11 @@ async function checkScene(Scene, variant, spotlight) {
   map = maps.at(-1);
   map.center = { lat: 0, lng: 0 };
   map.emit('render');
-  assert(map.handlers.zoom?.size === (Scene === Globe ? 2 : 1), 'main and spotlight zoom subscriptions must survive theme changes without duplicates');
+  assert(map.handlers.zoom?.size === 2, 'main and spotlight zoom subscriptions must survive theme changes without duplicates');
   root.render(null);
   await wait();
   assert(map.removed && map.handlers.zoom.size === 0, 'unmount must clean up map and zoom subscription');
-  assert((map.handlers['style.load']?.size ?? 0) === (Scene === Globe ? 1 : 0), 'unmount must clean up hook and overlay style subscriptions');
+  assert((map.handlers['style.load']?.size ?? 0) === 0, 'unmount must clean up hook and overlay style subscriptions');
 }
 
 async function checkAnimatedClusters(Scene, variant) {
@@ -182,7 +181,7 @@ async function checkStudentDetails() {
   assert(categoryState.members.every(member => member.ledBy.length === 0 && !member.profileUrl), 'map must start with summaries only');
   const source = groups.find(group => group.ledBy?.some(leader => leader.socialLinks?.linkedin) && group.profileUrl);
   const summary = categoryState.members.find(member => member.id === source.id);
-  root.render(<StudentGroupProfileCard member={summary} darkMode={false} onClose={() => {}} />);
+  root.render(<SummaryProfileCard member={summary} darkMode={false} onClose={() => {}} />);
   for (let attempt = 0; attempt < 100 && !document.querySelector('#root a'); attempt++) await wait(80);
   const hrefs = [...document.querySelectorAll('#root a')].map(link => link.href);
   assert(hrefs.includes(source.profileUrl), 'profile must restore the original group link');
@@ -196,11 +195,11 @@ async function checkStudentDetails() {
 try {
   await checkScene(Globe, 'mapbox', false);
   await checkScene(Globe, 'geolibre', false);
-  await checkScene(Flat, 'flat', false);
+  await checkScene(Globe, 'flat', false);
   await checkScene(Globe, 'mapbox', true);
   await checkAnimatedClusters(Globe, 'mapbox');
   await checkAnimatedClusters(Globe, 'geolibre');
-  await checkAnimatedClusters(Flat, 'flat');
+  await checkAnimatedClusters(Globe, 'flat');
   await checkStudentDetails();
   assert(errors.length === 0, errors.join('\n'));
   report.textContent = 'PASS\n' + JSON.stringify(results, null, 2);
