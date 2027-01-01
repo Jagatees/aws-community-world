@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 import { chromium } from 'playwright';
 import { hasMappedLocation } from '../src/utils/mapCoordinates.js';
 import { canReuseCoordinates, createCoordinateLookup, normalizedGeocodeLocation } from './community-coordinates.mjs';
-import { mergeHeroDirectoryFields } from './community-data-merge.mjs';
+import { mergeHeroDirectoryFields, mergeStudentLeaders } from './community-data-merge.mjs';
 import { includeStudentGroupAdditions } from './student-group-additions.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -943,36 +943,6 @@ async function scrapeStudentBuilderGroups(page) {
 
   if (!DRY_RUN && groups.length < 50) throw new Error(`Student Builder Groups scrape returned only ${groups.length} records`);
   writeJson('cloud-clubs.json', groups);
-}
-
-function mergeStudentLeaders(currentLeaders = [], previousLeaders = []) {
-  if (!currentLeaders.length) return previousLeaders;
-
-  const previousByProfileUrl = new Map(
-    previousLeaders
-      .filter((leader) => leader?.profileUrl)
-      .map((leader) => [normalizedLookupValue(leader.profileUrl), leader]),
-  );
-  const previousByName = new Map(
-    previousLeaders
-      .filter((leader) => leader?.name)
-      .map((leader) => [normalizedLookupValue(leader.name), leader]),
-  );
-
-  return currentLeaders.map((leader, index) => {
-    const previous = previousByProfileUrl.get(normalizedLookupValue(leader.profileUrl))
-      || previousByName.get(normalizedLookupValue(leader.name))
-      || (currentLeaders.length === previousLeaders.length ? previousLeaders[index] : null);
-    const profileUrl = leader.profileUrl || previous?.profileUrl || '';
-    const merged = {
-      ...previous,
-      name: previous?.name || leader.name,
-      imageUrl: previous?.imageUrl || leader.imageUrl,
-      ...(profileUrl ? { profileUrl } : {}),
-    };
-
-    return merged;
-  });
 }
 
 // Apply checked-in geocodes without fetching new profiles or changing

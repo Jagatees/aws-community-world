@@ -1,7 +1,7 @@
 [
   {
     "id": "community-builders-cluster-18",
-    "name": "259 Community Builders in Japan",
+    "name": "260 Community Builders in Japan",
     "avatarUrl": "",
     "profileUrl": "",
     "location": "Japan",
@@ -11,7 +11,7 @@
     "tag": "All Builders",
     "builderType": "Community Builder Cluster",
     "specialization": "",
-    "builderCount": 259,
+    "builderCount": 260,
     "clusterOnly": true,
     "sampleBuilders": [
       {
@@ -52,7 +52,7 @@
   },
   {
     "id": "community-builders-cluster-31",
-    "name": "139 Community Builders in United Kingdom",
+    "name": "140 Community Builders in United Kingdom",
     "avatarUrl": "",
     "profileUrl": "",
     "location": "United Kingdom",
@@ -62,7 +62,7 @@
     "tag": "All Builders",
     "builderType": "Community Builder Cluster",
     "specialization": "",
-    "builderCount": 139,
+    "builderCount": 140,
     "clusterOnly": true,
     "sampleBuilders": [
       {
@@ -103,7 +103,7 @@
   },
   {
     "id": "community-builders-cluster-15",
-    "name": "121 Community Builders in Nigeria",
+    "name": "120 Community Builders in Nigeria",
     "avatarUrl": "",
     "profileUrl": "",
     "location": "Nigeria",
@@ -113,14 +113,9 @@
     "tag": "All Builders",
     "builderType": "Community Builder Cluster",
     "specialization": "",
-    "builderCount": 121,
+    "builderCount": 120,
     "clusterOnly": true,
     "sampleBuilders": [
-      {
-        "name": "Olaleye Aanuoluwapo Kayode",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3MBMJSVuRgA8UX7QWvaQ3vt0Bdf.webp",
-        "isNew": true
-      },
       {
         "name": "Abdulhakeem Sulaiman",
         "imageUrl": "https://avatars.builderprofile.aws.dev/3AtV4vJ5ck75tuoMY5INaEk0L7T.webp"
@@ -132,15 +127,14 @@
       {
         "name": "Abdulmalik Salawu",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2wRSQXgg4pltQGbmKeI6faiVYi0.webp"
+      },
+      {
+        "name": "Abdulsomad Abdulwahab",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3H34CoLQ19qYYi9SnunTBXLEWom.webp"
       }
     ],
     "ledBy": [
       {
-        "name": "Olaleye Aanuoluwapo Kayode",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3MBMJSVuRgA8UX7QWvaQ3vt0Bdf.webp",
-        "isNew": true
-      },
-      {
         "name": "Abdulhakeem Sulaiman",
         "imageUrl": "https://avatars.builderprofile.aws.dev/3AtV4vJ5ck75tuoMY5INaEk0L7T.webp"
       },
@@ -151,15 +145,10 @@
       {
         "name": "Abdulmalik Salawu",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2wRSQXgg4pltQGbmKeI6faiVYi0.webp"
-      }
-    ],
-    "isNew": true,
-    "newBuilderCount": 1,
-    "newBuilders": [
+      },
       {
-        "name": "Olaleye Aanuoluwapo Kayode",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3MBMJSVuRgA8UX7QWvaQ3vt0Bdf.webp",
-        "isNew": true
+        "name": "Abdulsomad Abdulwahab",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3H34CoLQ19qYYi9SnunTBXLEWom.webp"
       }
     ]
   },
@@ -179,6 +168,11 @@
     "clusterOnly": true,
     "sampleBuilders": [
       {
+        "name": "Brianna Smith",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3BpVVjd5ME6wF4JweUM9zn6hUyK.webp",
+        "isNew": true
+      },
+      {
         "name": "Ade S",
         "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
       },
@@ -189,14 +183,15 @@
       {
         "name": "Akash kumar",
         "imageUrl": "https://avatars.builderprofile.aws.dev/3H2TWrOyZrLWdFRz6fOMKhPoRaR.webp"
-      },
-      {
-        "name": "Akesh Patil",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2wCZFPnedalbYFU0eBYgHn5MEQ8.webp"
       }
     ],
     "ledBy": [
       {
+        "name": "Brianna Smith",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3BpVVjd5ME6wF4JweUM9zn6hUyK.webp",
+        "isNew": true
+      },
+      {
         "name": "Ade S",
         "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
       },
@@ -207,16 +202,21 @@
       {
         "name": "Akash kumar",
         "imageUrl": "https://avatars.builderprofile.aws.dev/3H2TWrOyZrLWdFRz6fOMKhPoRaR.webp"
-      },
+      }
+    ],
+    "isNew": true,
+    "newBuilderCount": 1,
+    "newBuilders": [
       {
-        "name": "Akesh Patil",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2wCZFPnedalbYFU0eBYgHn5MEQ8.webp"
+        "name": "Brianna Smith",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3BpVVjd5ME6wF4JweUM9zn6hUyK.webp",
+        "isNew": true
       }
     ]
   },
   {
     "id": "community-builders-cluster-27",
-    "name": "82 Community Builders in India",
+    "name": "83 Community Builders in India",
     "avatarUrl": "",
     "profileUrl": "",
     "location": "India",
@@ -226,7 +226,7 @@
     "tag": "All Builders",
     "builderType": "Community Builder Cluster",
     "specialization": "",
-    "builderCount": 82,
+    "builderCount": 83,
     "clusterOnly": true,
     "sampleBuilders": [
       {
@@ -368,7 +368,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-43",
+    "id": "community-builders-cluster-42",
     "name": "53 Community Builders in Mexico",
     "avatarUrl": "",
     "profileUrl": "",
@@ -906,7 +906,7 @@
       },
       {
         "name": "BÀNH CẨM VỈNH",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3AsCD6zovDS6lINBlsJKUYk4xn5.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NAvY3tkggUr7HZEOwpOrWhfcDJ.webp"
       }
     ],
     "ledBy": [
@@ -924,7 +924,7 @@
       },
       {
         "name": "BÀNH CẨM VỈNH",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3AsCD6zovDS6lINBlsJKUYk4xn5.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NAvY3tkggUr7HZEOwpOrWhfcDJ.webp"
       }
     ]
   },
@@ -944,7 +944,7 @@
     "clusterOnly": true,
     "sampleBuilders": [
       {
-        "name": "Abhishek Joshi [Alumni Advisor]",
+        "name": "Abhishek Joshi",
         "imageUrl": "https://avatars.builderprofile.aws.dev/3An724WkpkAD8zK6fUcdh3TklOf.webp"
       },
       {
@@ -962,7 +962,7 @@
     ],
     "ledBy": [
       {
-        "name": "Abhishek Joshi [Alumni Advisor]",
+        "name": "Abhishek Joshi",
         "imageUrl": "https://avatars.builderprofile.aws.dev/3An724WkpkAD8zK6fUcdh3TklOf.webp"
       },
       {
@@ -999,16 +999,16 @@
         "imageUrl": "https://avatars.builderprofile.aws.dev/30AG9K0OTAJL0pULb23k2TVwf6u.webp"
       },
       {
-        "name": "Alexis Tamayo",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
-      },
-      {
         "name": "Andres Figueroa",
         "imageUrl": "https://avatars.builderprofile.aws.dev/3Aqx9F6Ad5XOPDIfSrTtCmtjbpP.webp"
       },
       {
         "name": "Andres Zeballos",
         "imageUrl": "https://avatars.builderprofile.aws.dev/37Do3DsSiMUCJGFCoNjoapIcNb5.webp"
+      },
+      {
+        "name": "Ashel Vasquez Palomino",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/380W2uBCRXfffHMhtZ03B2NkwEe.webp"
       }
     ],
     "ledBy": [
@@ -1017,16 +1017,16 @@
         "imageUrl": "https://avatars.builderprofile.aws.dev/30AG9K0OTAJL0pULb23k2TVwf6u.webp"
       },
       {
-        "name": "Alexis Tamayo",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
-      },
-      {
         "name": "Andres Figueroa",
         "imageUrl": "https://avatars.builderprofile.aws.dev/3Aqx9F6Ad5XOPDIfSrTtCmtjbpP.webp"
       },
       {
         "name": "Andres Zeballos",
         "imageUrl": "https://avatars.builderprofile.aws.dev/37Do3DsSiMUCJGFCoNjoapIcNb5.webp"
+      },
+      {
+        "name": "Ashel Vasquez Palomino",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/380W2uBCRXfffHMhtZ03B2NkwEe.webp"
       }
     ]
   },
@@ -1153,7 +1153,7 @@
       },
       {
         "name": "Ahmed Bin Shehab",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3O7Bk8jGZbIYBemM7XWv2K6Jvdd.webp"
       },
       {
         "name": "Amar Tinawi",
@@ -1171,7 +1171,7 @@
       },
       {
         "name": "Ahmed Bin Shehab",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3O7Bk8jGZbIYBemM7XWv2K6Jvdd.webp"
       },
       {
         "name": "Amar Tinawi",
@@ -1204,7 +1204,7 @@
       },
       {
         "name": "Ajay Dhungel",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2b0ok4JFmLOeSe92ePzZ8dGXS0e.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NeGINmAbu1QY9PK2iHlo8TymuX.webp"
       },
       {
         "name": "Alexander Kharkevich",
@@ -1222,7 +1222,7 @@
       },
       {
         "name": "Ajay Dhungel",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2b0ok4JFmLOeSe92ePzZ8dGXS0e.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NeGINmAbu1QY9PK2iHlo8TymuX.webp"
       },
       {
         "name": "Alexander Kharkevich",
@@ -1439,57 +1439,6 @@
     ]
   },
   {
-    "id": "community-builders-cluster-83",
-    "name": "29 Community Builders in Germany",
-    "avatarUrl": "",
-    "profileUrl": "",
-    "location": "Germany",
-    "country": "Germany",
-    "lat": 51.1638175,
-    "lng": 10.4478313,
-    "tag": "All Builders",
-    "builderType": "Community Builder Cluster",
-    "specialization": "",
-    "builderCount": 29,
-    "clusterOnly": true,
-    "sampleBuilders": [
-      {
-        "name": "Alireza Davoudi",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
-      },
-      {
-        "name": "Andreas Rütten",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2yww2xc30NUaiZpJBorh5BSvzFW.webp"
-      },
-      {
-        "name": "Anne",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2wDeITytgBVViRIno2Ml6mEmDbo.webp"
-      },
-      {
-        "name": "Arockia Nirmal Amala Doss",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2wHlpc453un6wRO3IfnzZyn2FPL.webp"
-      }
-    ],
-    "ledBy": [
-      {
-        "name": "Alireza Davoudi",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
-      },
-      {
-        "name": "Andreas Rütten",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2yww2xc30NUaiZpJBorh5BSvzFW.webp"
-      },
-      {
-        "name": "Anne",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2wDeITytgBVViRIno2Ml6mEmDbo.webp"
-      },
-      {
-        "name": "Arockia Nirmal Amala Doss",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2wHlpc453un6wRO3IfnzZyn2FPL.webp"
-      }
-    ]
-  },
-  {
     "id": "community-builders-cluster-14",
     "name": "29 Community Builders in Italy",
     "avatarUrl": "",
@@ -1541,8 +1490,59 @@
     ]
   },
   {
-    "id": "community-builders-cluster-88",
-    "name": "29 Community Builders in SP, Brazil",
+    "id": "community-builders-cluster-83",
+    "name": "28 Community Builders in Germany",
+    "avatarUrl": "",
+    "profileUrl": "",
+    "location": "Germany",
+    "country": "Germany",
+    "lat": 51.1638175,
+    "lng": 10.4478313,
+    "tag": "All Builders",
+    "builderType": "Community Builder Cluster",
+    "specialization": "",
+    "builderCount": 28,
+    "clusterOnly": true,
+    "sampleBuilders": [
+      {
+        "name": "Alireza Davoudi",
+        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
+      },
+      {
+        "name": "Andreas Rütten",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2yww2xc30NUaiZpJBorh5BSvzFW.webp"
+      },
+      {
+        "name": "Anne",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2wDeITytgBVViRIno2Ml6mEmDbo.webp"
+      },
+      {
+        "name": "Arockia Nirmal Amala Doss",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2wHlpc453un6wRO3IfnzZyn2FPL.webp"
+      }
+    ],
+    "ledBy": [
+      {
+        "name": "Alireza Davoudi",
+        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
+      },
+      {
+        "name": "Andreas Rütten",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2yww2xc30NUaiZpJBorh5BSvzFW.webp"
+      },
+      {
+        "name": "Anne",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2wDeITytgBVViRIno2Ml6mEmDbo.webp"
+      },
+      {
+        "name": "Arockia Nirmal Amala Doss",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2wHlpc453un6wRO3IfnzZyn2FPL.webp"
+      }
+    ]
+  },
+  {
+    "id": "community-builders-cluster-89",
+    "name": "28 Community Builders in SP, Brazil",
     "avatarUrl": "",
     "profileUrl": "",
     "location": "SP, Brazil",
@@ -1552,13 +1552,9 @@
     "tag": "All Builders",
     "builderType": "Community Builder Cluster",
     "specialization": "",
-    "builderCount": 29,
+    "builderCount": 28,
     "clusterOnly": true,
     "sampleBuilders": [
-      {
-        "name": "Amanda Silva de Souza",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2uasUcDgfo0JoUVUqEmthGcuS0D.webp"
-      },
       {
         "name": "Amaury Borges Souza",
         "imageUrl": "https://avatars.builderprofile.aws.dev/36WtxfQGb1w1BPOIBMu41NojP2j.webp"
@@ -1570,14 +1566,14 @@
       {
         "name": "Bruno Marangoni",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2wDm3vIbkH9clOZIgYtU10k6GeW.webp"
+      },
+      {
+        "name": "Carlos Biagolini",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3KeS65nQdgeUdEfV5S0xG73oByx.webp"
       }
     ],
     "ledBy": [
       {
-        "name": "Amanda Silva de Souza",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2uasUcDgfo0JoUVUqEmthGcuS0D.webp"
-      },
-      {
         "name": "Amaury Borges Souza",
         "imageUrl": "https://avatars.builderprofile.aws.dev/36WtxfQGb1w1BPOIBMu41NojP2j.webp"
       },
@@ -1588,6 +1584,10 @@
       {
         "name": "Bruno Marangoni",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2wDm3vIbkH9clOZIgYtU10k6GeW.webp"
+      },
+      {
+        "name": "Carlos Biagolini",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3KeS65nQdgeUdEfV5S0xG73oByx.webp"
       }
     ]
   },
@@ -1812,7 +1812,7 @@
     "sampleBuilders": [
       {
         "name": "Alejandra Leuno",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3Ee78XXcrMRVsyOcxLa53ugjWeO.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3Ntl9xHnIt5PpiiPypWWNQwLjea.webp"
       },
       {
         "name": "Ariel Dapia Graziani",
@@ -1830,7 +1830,7 @@
     "ledBy": [
       {
         "name": "Alejandra Leuno",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3Ee78XXcrMRVsyOcxLa53ugjWeO.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3Ntl9xHnIt5PpiiPypWWNQwLjea.webp"
       },
       {
         "name": "Ariel Dapia Graziani",
@@ -2027,8 +2027,8 @@
         "imageUrl": "https://avatars.builderprofile.aws.dev/3As5jFv9yPIXrO4VKw5ctcpSfJB.webp"
       },
       {
-        "name": "Christina Chen [Alumni Advisor]",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/37MMpGJA10kZPCapagbw3D0G0Vv.webp"
+        "name": "Dale Orders",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2wCyaN0Y9Tb9wuEb9IQJZwVUwTg.webp"
       }
     ],
     "ledBy": [
@@ -2045,8 +2045,8 @@
         "imageUrl": "https://avatars.builderprofile.aws.dev/3As5jFv9yPIXrO4VKw5ctcpSfJB.webp"
       },
       {
-        "name": "Christina Chen [Alumni Advisor]",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/37MMpGJA10kZPCapagbw3D0G0Vv.webp"
+        "name": "Dale Orders",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2wCyaN0Y9Tb9wuEb9IQJZwVUwTg.webp"
       }
     ]
   },
@@ -2306,7 +2306,58 @@
     ]
   },
   {
-    "id": "community-builders-cluster-40",
+    "id": "community-builders-cluster-52",
+    "name": "18 Community Builders in TX, United States",
+    "avatarUrl": "",
+    "profileUrl": "",
+    "location": "TX, United States",
+    "country": "United States",
+    "lat": 31.2638905,
+    "lng": -98.5456116,
+    "tag": "All Builders",
+    "builderType": "Community Builder Cluster",
+    "specialization": "",
+    "builderCount": 18,
+    "clusterOnly": true,
+    "sampleBuilders": [
+      {
+        "name": "Ajith Joseph",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2oE7mYAUlPspNTpY4U8Ug9NRqZq.webp"
+      },
+      {
+        "name": "Amrut Pagidipally",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3GzE7W5nMGxHxEDoIACVzLglmQl.webp"
+      },
+      {
+        "name": "Blaise NGWA SHU",
+        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
+      },
+      {
+        "name": "Carlton Whitmore",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2ZPswko6LEh6ZVYbxuGE0SoDHbN.webp"
+      }
+    ],
+    "ledBy": [
+      {
+        "name": "Ajith Joseph",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2oE7mYAUlPspNTpY4U8Ug9NRqZq.webp"
+      },
+      {
+        "name": "Amrut Pagidipally",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3GzE7W5nMGxHxEDoIACVzLglmQl.webp"
+      },
+      {
+        "name": "Blaise NGWA SHU",
+        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
+      },
+      {
+        "name": "Carlton Whitmore",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2ZPswko6LEh6ZVYbxuGE0SoDHbN.webp"
+      }
+    ]
+  },
+  {
+    "id": "community-builders-cluster-43",
     "name": "17 Community Builders in Bolivia",
     "avatarUrl": "",
     "profileUrl": "",
@@ -2321,10 +2372,6 @@
     "clusterOnly": true,
     "sampleBuilders": [
       {
-        "name": "Adrian Fernando Acarapi Roca",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3DKdxrsPQpRxb4J5w4vFneiJxiu.webp"
-      },
-      {
         "name": "Afu Tse",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2u0ISMCDotnM8FERU0EzPT901lp.webp"
       },
@@ -2335,14 +2382,14 @@
       {
         "name": "Carla Marcela Florida Roman",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2uYnLyAiBA8FoNMJNQ2srSIJ8Ow.webp"
+      },
+      {
+        "name": "Carlos Roca",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3AsKGe3VhWJbDEjzY5q5UCf9L91.webp"
       }
     ],
     "ledBy": [
       {
-        "name": "Adrian Fernando Acarapi Roca",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3DKdxrsPQpRxb4J5w4vFneiJxiu.webp"
-      },
-      {
         "name": "Afu Tse",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2u0ISMCDotnM8FERU0EzPT901lp.webp"
       },
@@ -2353,6 +2400,10 @@
       {
         "name": "Carla Marcela Florida Roman",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2uYnLyAiBA8FoNMJNQ2srSIJ8Ow.webp"
+      },
+      {
+        "name": "Carlos Roca",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3AsKGe3VhWJbDEjzY5q5UCf9L91.webp"
       }
     ]
   },
@@ -2608,57 +2659,6 @@
       {
         "name": "Kaung Thant Lwin",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2wD2afq89hfyJHoq0wQ7djdBYp8.webp"
-      }
-    ]
-  },
-  {
-    "id": "community-builders-cluster-52",
-    "name": "17 Community Builders in TX, United States",
-    "avatarUrl": "",
-    "profileUrl": "",
-    "location": "TX, United States",
-    "country": "United States",
-    "lat": 31.2638905,
-    "lng": -98.5456116,
-    "tag": "All Builders",
-    "builderType": "Community Builder Cluster",
-    "specialization": "",
-    "builderCount": 17,
-    "clusterOnly": true,
-    "sampleBuilders": [
-      {
-        "name": "Ajith Joseph",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2oE7mYAUlPspNTpY4U8Ug9NRqZq.webp"
-      },
-      {
-        "name": "Amrut Pagidipally",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3GzE7W5nMGxHxEDoIACVzLglmQl.webp"
-      },
-      {
-        "name": "Carlton Whitmore",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2ZPswko6LEh6ZVYbxuGE0SoDHbN.webp"
-      },
-      {
-        "name": "Craig Johnson",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
-      }
-    ],
-    "ledBy": [
-      {
-        "name": "Ajith Joseph",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2oE7mYAUlPspNTpY4U8Ug9NRqZq.webp"
-      },
-      {
-        "name": "Amrut Pagidipally",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3GzE7W5nMGxHxEDoIACVzLglmQl.webp"
-      },
-      {
-        "name": "Carlton Whitmore",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2ZPswko6LEh6ZVYbxuGE0SoDHbN.webp"
-      },
-      {
-        "name": "Craig Johnson",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
       }
     ]
   },
@@ -2992,12 +2992,12 @@
         "imageUrl": "https://avatars.builderprofile.aws.dev/3BEFNxObUdaOEUUr6jE6mKZRqEF.webp"
       },
       {
-        "name": "Benito Martin",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2uDm4zoa6dca3Gp7qoE2UDnu3Lt.webp"
-      },
-      {
         "name": "Christophe Tafani-Dereeper",
         "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
+      },
+      {
+        "name": "Daniele Madama",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/35OjPmhP6htZvBfSqUMS9Im2oSr.webp"
       }
     ],
     "ledBy": [
@@ -3010,12 +3010,12 @@
         "imageUrl": "https://avatars.builderprofile.aws.dev/3BEFNxObUdaOEUUr6jE6mKZRqEF.webp"
       },
       {
-        "name": "Benito Martin",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2uDm4zoa6dca3Gp7qoE2UDnu3Lt.webp"
-      },
-      {
         "name": "Christophe Tafani-Dereeper",
         "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
+      },
+      {
+        "name": "Daniele Madama",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/35OjPmhP6htZvBfSqUMS9Im2oSr.webp"
       }
     ]
   },
@@ -3071,7 +3071,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-188",
+    "id": "community-builders-cluster-187",
     "name": "13 Community Builders in FL, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -3173,7 +3173,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-192",
+    "id": "community-builders-cluster-191",
     "name": "13 Community Builders in Thailand",
     "avatarUrl": "",
     "profileUrl": "",
@@ -3224,7 +3224,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-42",
+    "id": "community-builders-cluster-41",
     "name": "12 Community Builders in South Africa",
     "avatarUrl": "",
     "profileUrl": "",
@@ -3479,7 +3479,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-90",
+    "id": "community-builders-cluster-91",
     "name": "11 Community Builders in Romania",
     "avatarUrl": "",
     "profileUrl": "",
@@ -3887,6 +3887,57 @@
     ]
   },
   {
+    "id": "community-builders-cluster-116",
+    "name": "8 Community Builders in AZ, United States",
+    "avatarUrl": "",
+    "profileUrl": "",
+    "location": "AZ, United States",
+    "country": "United States",
+    "lat": 34.395342,
+    "lng": -111.763275,
+    "tag": "All Builders",
+    "builderType": "Community Builder Cluster",
+    "specialization": "",
+    "builderCount": 8,
+    "clusterOnly": true,
+    "sampleBuilders": [
+      {
+        "name": "Ashok Raja",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3AzA0jOpWE2JfDz5oWjVRdypjrS.webp"
+      },
+      {
+        "name": "Blake Romano",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2zf5716UZp9ah7qNIi2Cmdsk15o.webp"
+      },
+      {
+        "name": "Dr. Cook",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3K9uABXewVjO6QnwjGL2n1qacTO.webp"
+      },
+      {
+        "name": "Rich Mogull",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2wEscGto4E1y8yScyu4e0Xeraaz.webp"
+      }
+    ],
+    "ledBy": [
+      {
+        "name": "Ashok Raja",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3AzA0jOpWE2JfDz5oWjVRdypjrS.webp"
+      },
+      {
+        "name": "Blake Romano",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2zf5716UZp9ah7qNIi2Cmdsk15o.webp"
+      },
+      {
+        "name": "Dr. Cook",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3K9uABXewVjO6QnwjGL2n1qacTO.webp"
+      },
+      {
+        "name": "Rich Mogull",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2wEscGto4E1y8yScyu4e0Xeraaz.webp"
+      }
+    ]
+  },
+  {
     "id": "community-builders-cluster-6",
     "name": "8 Community Builders in Berlin, Germany",
     "avatarUrl": "",
@@ -4091,57 +4142,6 @@
     ]
   },
   {
-    "id": "community-builders-cluster-116",
-    "name": "7 Community Builders in AZ, United States",
-    "avatarUrl": "",
-    "profileUrl": "",
-    "location": "AZ, United States",
-    "country": "United States",
-    "lat": 34.395342,
-    "lng": -111.763275,
-    "tag": "All Builders",
-    "builderType": "Community Builder Cluster",
-    "specialization": "",
-    "builderCount": 7,
-    "clusterOnly": true,
-    "sampleBuilders": [
-      {
-        "name": "Ashok Raja",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3AzA0jOpWE2JfDz5oWjVRdypjrS.webp"
-      },
-      {
-        "name": "Blake Romano",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2zf5716UZp9ah7qNIi2Cmdsk15o.webp"
-      },
-      {
-        "name": "Rich Mogull",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2wEscGto4E1y8yScyu4e0Xeraaz.webp"
-      },
-      {
-        "name": "Sathiesh Veera",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2uCgofpgvzofZ4MlFUy1deVtqYT.webp"
-      }
-    ],
-    "ledBy": [
-      {
-        "name": "Ashok Raja",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3AzA0jOpWE2JfDz5oWjVRdypjrS.webp"
-      },
-      {
-        "name": "Blake Romano",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2zf5716UZp9ah7qNIi2Cmdsk15o.webp"
-      },
-      {
-        "name": "Rich Mogull",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2wEscGto4E1y8yScyu4e0Xeraaz.webp"
-      },
-      {
-        "name": "Sathiesh Veera",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2uCgofpgvzofZ4MlFUy1deVtqYT.webp"
-      }
-    ]
-  },
-  {
     "id": "community-builders-cluster-93",
     "name": "7 Community Builders in BC, Canada",
     "avatarUrl": "",
@@ -4189,6 +4189,57 @@
       {
         "name": "Mattias Andersson",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2dbScJkUG1WJPGzgX5x4XRLBknf.webp"
+      }
+    ]
+  },
+  {
+    "id": "community-builders-cluster-51",
+    "name": "7 Community Builders in GA, United States",
+    "avatarUrl": "",
+    "profileUrl": "",
+    "location": "GA, United States",
+    "country": "United States",
+    "lat": 32.3293809,
+    "lng": -83.1137366,
+    "tag": "All Builders",
+    "builderType": "Community Builder Cluster",
+    "specialization": "",
+    "builderCount": 7,
+    "clusterOnly": true,
+    "sampleBuilders": [
+      {
+        "name": "Ajay Uppu",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3LfRaUSwvoVEZg3ELwkF1W8FIAZ.webp"
+      },
+      {
+        "name": "Cauldric I",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/36kgCK87qt549Crwf8N2bYYPrhV.webp"
+      },
+      {
+        "name": "Cherif Fall",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NL4Njd5YsDUd2HBFMleHGLzXMA.webp"
+      },
+      {
+        "name": "Korstiaan",
+        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
+      }
+    ],
+    "ledBy": [
+      {
+        "name": "Ajay Uppu",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3LfRaUSwvoVEZg3ELwkF1W8FIAZ.webp"
+      },
+      {
+        "name": "Cauldric I",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/36kgCK87qt549Crwf8N2bYYPrhV.webp"
+      },
+      {
+        "name": "Cherif Fall",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NL4Njd5YsDUd2HBFMleHGLzXMA.webp"
+      },
+      {
+        "name": "Korstiaan",
+        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
       }
     ]
   },
@@ -4295,57 +4346,6 @@
     ]
   },
   {
-    "id": "community-builders-cluster-129",
-    "name": "7 Community Builders in NC, United States",
-    "avatarUrl": "",
-    "profileUrl": "",
-    "location": "NC, United States",
-    "country": "United States",
-    "lat": 35.6729639,
-    "lng": -79.0392919,
-    "tag": "All Builders",
-    "builderType": "Community Builder Cluster",
-    "specialization": "",
-    "builderCount": 7,
-    "clusterOnly": true,
-    "sampleBuilders": [
-      {
-        "name": "Blaise NGWA SHU",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
-      },
-      {
-        "name": "Blake Green",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2yeuOsOQmbJNcYo1W8EHpk7MOKq.webp"
-      },
-      {
-        "name": "David Ball",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/38w6RfttsTH3pG6PhKSOaDePG9B.webp"
-      },
-      {
-        "name": "James",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3Aqucaa0DKnl7At7lBjPmPHWFfl.webp"
-      }
-    ],
-    "ledBy": [
-      {
-        "name": "Blaise NGWA SHU",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
-      },
-      {
-        "name": "Blake Green",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2yeuOsOQmbJNcYo1W8EHpk7MOKq.webp"
-      },
-      {
-        "name": "David Ball",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/38w6RfttsTH3pG6PhKSOaDePG9B.webp"
-      },
-      {
-        "name": "James",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3Aqucaa0DKnl7At7lBjPmPHWFfl.webp"
-      }
-    ]
-  },
-  {
     "id": "community-builders-cluster-55",
     "name": "7 Community Builders in NJ, United States",
     "avatarUrl": "",
@@ -4370,7 +4370,7 @@
       },
       {
         "name": "Esteban Pierotti",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2tDvkm3f0fMdnOHBeEMw10QMcep.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3OFowuJ3pesjqBbzzuAo71Ec85l.webp"
       },
       {
         "name": "Kelly Hopkins",
@@ -4388,7 +4388,7 @@
       },
       {
         "name": "Esteban Pierotti",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2tDvkm3f0fMdnOHBeEMw10QMcep.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3OFowuJ3pesjqBbzzuAo71Ec85l.webp"
       },
       {
         "name": "Kelly Hopkins",
@@ -4550,7 +4550,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-205",
+    "id": "community-builders-cluster-204",
     "name": "7 Community Builders in Slovakia",
     "avatarUrl": "",
     "profileUrl": "",
@@ -4597,57 +4597,6 @@
       {
         "name": "Lydia Dely",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2o9GRUWvhaC9ND3RXx6RmEeUfLT.webp"
-      }
-    ]
-  },
-  {
-    "id": "community-builders-cluster-51",
-    "name": "6 Community Builders in GA, United States",
-    "avatarUrl": "",
-    "profileUrl": "",
-    "location": "GA, United States",
-    "country": "United States",
-    "lat": 32.3293809,
-    "lng": -83.1137366,
-    "tag": "All Builders",
-    "builderType": "Community Builder Cluster",
-    "specialization": "",
-    "builderCount": 6,
-    "clusterOnly": true,
-    "sampleBuilders": [
-      {
-        "name": "Ajay Uppu",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3LfRaUSwvoVEZg3ELwkF1W8FIAZ.webp"
-      },
-      {
-        "name": "Cauldric I",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/36kgCK87qt549Crwf8N2bYYPrhV.webp"
-      },
-      {
-        "name": "Korstiaan",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
-      },
-      {
-        "name": "Neal Gamradt",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2dkzRUKh7CYD9G3R55jGxyyJfbo.webp"
-      }
-    ],
-    "ledBy": [
-      {
-        "name": "Ajay Uppu",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3LfRaUSwvoVEZg3ELwkF1W8FIAZ.webp"
-      },
-      {
-        "name": "Cauldric I",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/36kgCK87qt549Crwf8N2bYYPrhV.webp"
-      },
-      {
-        "name": "Korstiaan",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
-      },
-      {
-        "name": "Neal Gamradt",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2dkzRUKh7CYD9G3R55jGxyyJfbo.webp"
       }
     ]
   },
@@ -4719,7 +4668,7 @@
     "sampleBuilders": [
       {
         "name": "Angelo Mao",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2uCUStmjD3pAMiyMa4jX5AtUNOn.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NgPx6GxoFM48JNtoNwmurl7a1L.webp"
       },
       {
         "name": "Dr. Anthony Lai",
@@ -4737,7 +4686,7 @@
     "ledBy": [
       {
         "name": "Angelo Mao",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2uCUStmjD3pAMiyMa4jX5AtUNOn.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NgPx6GxoFM48JNtoNwmurl7a1L.webp"
       },
       {
         "name": "Dr. Anthony Lai",
@@ -4754,7 +4703,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-41",
+    "id": "community-builders-cluster-40",
     "name": "6 Community Builders in Hungary",
     "avatarUrl": "",
     "profileUrl": "",
@@ -4769,7 +4718,7 @@
     "clusterOnly": true,
     "sampleBuilders": [
       {
-        "name": "Adrián Mezei",
+        "name": "Adrian Mezei",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2wCvjbrtVBf1PZ16ikMnbJzaGBX.webp"
       },
       {
@@ -4787,7 +4736,7 @@
     ],
     "ledBy": [
       {
-        "name": "Adrián Mezei",
+        "name": "Adrian Mezei",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2wCvjbrtVBf1PZ16ikMnbJzaGBX.webp"
       },
       {
@@ -4801,6 +4750,57 @@
       {
         "name": "Mark Laszlo",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2xDKbFway9eUXZA83pvJtH4Ulbk.webp"
+      }
+    ]
+  },
+  {
+    "id": "community-builders-cluster-185",
+    "name": "6 Community Builders in Lower Saxony, Germany",
+    "avatarUrl": "",
+    "profileUrl": "",
+    "location": "Lower Saxony, Germany",
+    "country": "Germany",
+    "lat": 52.8398531,
+    "lng": 9.075962,
+    "tag": "All Builders",
+    "builderType": "Community Builder Cluster",
+    "specialization": "",
+    "builderCount": 6,
+    "clusterOnly": true,
+    "sampleBuilders": [
+      {
+        "name": "Gernot Glawe (tecRacer)",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2wD0j39kvgY4HiC7XBsen2Fhy0O.webp"
+      },
+      {
+        "name": "Malte Polley",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2ybUIXKByXFPfWY4eyFCwDJIQwU.webp"
+      },
+      {
+        "name": "Nirmal Kumar Mahendran",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3F4unDkf9UcWSNqSAaJ4PgJKYyI.webp"
+      },
+      {
+        "name": "Sabrina Engling",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3AqxJkX53mFRbEeFlMyXzX96hjG.webp"
+      }
+    ],
+    "ledBy": [
+      {
+        "name": "Gernot Glawe (tecRacer)",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2wD0j39kvgY4HiC7XBsen2Fhy0O.webp"
+      },
+      {
+        "name": "Malte Polley",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2ybUIXKByXFPfWY4eyFCwDJIQwU.webp"
+      },
+      {
+        "name": "Nirmal Kumar Mahendran",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3F4unDkf9UcWSNqSAaJ4PgJKYyI.webp"
+      },
+      {
+        "name": "Sabrina Engling",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3AqxJkX53mFRbEeFlMyXzX96hjG.webp"
       }
     ]
   },
@@ -4852,6 +4852,57 @@
       {
         "name": "Kamilo Amir",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2c3BjXzhq3Eu69hzmF3sWIXHJGL.webp"
+      }
+    ]
+  },
+  {
+    "id": "community-builders-cluster-129",
+    "name": "6 Community Builders in NC, United States",
+    "avatarUrl": "",
+    "profileUrl": "",
+    "location": "NC, United States",
+    "country": "United States",
+    "lat": 35.6729639,
+    "lng": -79.0392919,
+    "tag": "All Builders",
+    "builderType": "Community Builder Cluster",
+    "specialization": "",
+    "builderCount": 6,
+    "clusterOnly": true,
+    "sampleBuilders": [
+      {
+        "name": "Blake Green",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2yeuOsOQmbJNcYo1W8EHpk7MOKq.webp"
+      },
+      {
+        "name": "David Ball",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/38w6RfttsTH3pG6PhKSOaDePG9B.webp"
+      },
+      {
+        "name": "James",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3Aqucaa0DKnl7At7lBjPmPHWFfl.webp"
+      },
+      {
+        "name": "Micah Funderburk",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2uEKpCQWATUhPTn9NEGmPWjEVNr.webp"
+      }
+    ],
+    "ledBy": [
+      {
+        "name": "Blake Green",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2yeuOsOQmbJNcYo1W8EHpk7MOKq.webp"
+      },
+      {
+        "name": "David Ball",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/38w6RfttsTH3pG6PhKSOaDePG9B.webp"
+      },
+      {
+        "name": "James",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3Aqucaa0DKnl7At7lBjPmPHWFfl.webp"
+      },
+      {
+        "name": "Micah Funderburk",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2uEKpCQWATUhPTn9NEGmPWjEVNr.webp"
       }
     ]
   },
@@ -5162,7 +5213,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-185",
+    "id": "community-builders-cluster-184",
     "name": "5 Community Builders in Czechia",
     "avatarUrl": "",
     "profileUrl": "",
@@ -5213,7 +5264,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-149",
+    "id": "community-builders-cluster-148",
     "name": "5 Community Builders in GO, Brazil",
     "avatarUrl": "",
     "profileUrl": "",
@@ -5232,7 +5283,7 @@
         "imageUrl": "https://avatars.builderprofile.aws.dev/2wPgL32LKZgDHAyzNetZ4k4eSQK.webp"
       },
       {
-        "name": "Felipe Rodrigues",
+        "name": "Felipe Fernandes Rodrigues",
         "imageUrl": "https://avatars.builderprofile.aws.dev/3E3GGJvwZjypPAro2TEgnDQwIg2.webp"
       },
       {
@@ -5250,7 +5301,7 @@
         "imageUrl": "https://avatars.builderprofile.aws.dev/2wPgL32LKZgDHAyzNetZ4k4eSQK.webp"
       },
       {
-        "name": "Felipe Rodrigues",
+        "name": "Felipe Fernandes Rodrigues",
         "imageUrl": "https://avatars.builderprofile.aws.dev/3E3GGJvwZjypPAro2TEgnDQwIg2.webp"
       },
       {
@@ -5264,7 +5315,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-165",
+    "id": "community-builders-cluster-164",
     "name": "5 Community Builders in Hong Kong",
     "avatarUrl": "",
     "profileUrl": "",
@@ -5283,7 +5334,7 @@
         "imageUrl": "https://avatars.builderprofile.aws.dev/3B0howwImv0xTqkuvNagKkHJZRB.webp"
       },
       {
-        "name": "HO Pui Kwan",
+        "name": "Jacky Ho",
         "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
       },
       {
@@ -5301,7 +5352,7 @@
         "imageUrl": "https://avatars.builderprofile.aws.dev/3B0howwImv0xTqkuvNagKkHJZRB.webp"
       },
       {
-        "name": "HO Pui Kwan",
+        "name": "Jacky Ho",
         "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
       },
       {
@@ -5362,57 +5413,6 @@
       {
         "name": "Shubham Gour",
         "imageUrl": "https://avatars.builderprofile.aws.dev/3ApWJ7GTZqso2yTMxMKkw9wSlX8.webp"
-      }
-    ]
-  },
-  {
-    "id": "community-builders-cluster-186",
-    "name": "5 Community Builders in Lower Saxony, Germany",
-    "avatarUrl": "",
-    "profileUrl": "",
-    "location": "Lower Saxony, Germany",
-    "country": "Germany",
-    "lat": 52.8398531,
-    "lng": 9.075962,
-    "tag": "All Builders",
-    "builderType": "Community Builder Cluster",
-    "specialization": "",
-    "builderCount": 5,
-    "clusterOnly": true,
-    "sampleBuilders": [
-      {
-        "name": "Gernot Glawe (tecRacer)",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2wD0j39kvgY4HiC7XBsen2Fhy0O.webp"
-      },
-      {
-        "name": "Malte Polley",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2ybUIXKByXFPfWY4eyFCwDJIQwU.webp"
-      },
-      {
-        "name": "Nirmal Kumar Mahendran",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3F4unDkf9UcWSNqSAaJ4PgJKYyI.webp"
-      },
-      {
-        "name": "Timur Galeev",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3MCpLtmo0vxyq0MO2kHKdqNMZbH.webp"
-      }
-    ],
-    "ledBy": [
-      {
-        "name": "Gernot Glawe (tecRacer)",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2wD0j39kvgY4HiC7XBsen2Fhy0O.webp"
-      },
-      {
-        "name": "Malte Polley",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2ybUIXKByXFPfWY4eyFCwDJIQwU.webp"
-      },
-      {
-        "name": "Nirmal Kumar Mahendran",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3F4unDkf9UcWSNqSAaJ4PgJKYyI.webp"
-      },
-      {
-        "name": "Timur Galeev",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3MCpLtmo0vxyq0MO2kHKdqNMZbH.webp"
       }
     ]
   },
@@ -5519,7 +5519,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-209",
+    "id": "community-builders-cluster-208",
     "name": "5 Community Builders in Shanghai, China",
     "avatarUrl": "",
     "profileUrl": "",
@@ -5570,7 +5570,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-212",
+    "id": "community-builders-cluster-211",
     "name": "5 Community Builders in Uzbekistan",
     "avatarUrl": "",
     "profileUrl": "",
@@ -5723,7 +5723,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-164",
+    "id": "community-builders-cluster-163",
     "name": "4 Community Builders in Bulgaria",
     "avatarUrl": "",
     "profileUrl": "",
@@ -5774,7 +5774,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-213",
+    "id": "community-builders-cluster-212",
     "name": "4 Community Builders in Congo - Kinshasa",
     "avatarUrl": "",
     "profileUrl": "",
@@ -5994,11 +5994,11 @@
     "sampleBuilders": [
       {
         "name": "Midhun NS",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3Aqprwi4qLkHJLzuhyqL8LoDPbN.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NlxiSFGmS7xSlzwOWxYA3l5yhB.webp"
       },
       {
         "name": "Nanthakumaran Senthilnathan",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3Apip28jlxHoEZYsy3VY4qco9Yp.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3O3oN74sOVYGz3zqKd204tQCzer.webp"
       },
       {
         "name": "Poobalan P",
@@ -6012,11 +6012,11 @@
     "ledBy": [
       {
         "name": "Midhun NS",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3Aqprwi4qLkHJLzuhyqL8LoDPbN.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NlxiSFGmS7xSlzwOWxYA3l5yhB.webp"
       },
       {
         "name": "Nanthakumaran Senthilnathan",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3Apip28jlxHoEZYsy3VY4qco9Yp.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3O3oN74sOVYGz3zqKd204tQCzer.webp"
       },
       {
         "name": "Poobalan P",
@@ -6045,7 +6045,7 @@
     "sampleBuilders": [
       {
         "name": "Alex Patterson",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3LLH5bw0ONLUd8lPjgWpWShZjFi.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3ODtGG3iINhHTcMOhq5uGJbbgg8.webp"
       },
       {
         "name": "Chris Ebert",
@@ -6063,7 +6063,7 @@
     "ledBy": [
       {
         "name": "Alex Patterson",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3LLH5bw0ONLUd8lPjgWpWShZjFi.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3ODtGG3iINhHTcMOhq5uGJbbgg8.webp"
       },
       {
         "name": "Chris Ebert",
@@ -6131,7 +6131,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-196",
+    "id": "community-builders-cluster-195",
     "name": "4 Community Builders in PA, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -6233,7 +6233,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-201",
+    "id": "community-builders-cluster-200",
     "name": "4 Community Builders in Tunisia",
     "avatarUrl": "",
     "profileUrl": "",
@@ -6335,58 +6335,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-259",
-    "name": "4 Community Builders in United States",
-    "avatarUrl": "",
-    "profileUrl": "",
-    "location": "United States",
-    "country": "United States",
-    "lat": 43.1561681,
-    "lng": -75.8449946,
-    "tag": "All Builders",
-    "builderType": "Community Builder Cluster",
-    "specialization": "",
-    "builderCount": 4,
-    "clusterOnly": true,
-    "sampleBuilders": [
-      {
-        "name": "Pushkar Wani",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/382WQ5eeaRcEkRJWHfwwBGp0YEE.webp"
-      },
-      {
-        "name": "Seth Art",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2wTJKieUSIapiHGaavXdXyAf9vY.webp"
-      },
-      {
-        "name": "Steve Pe",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2dCFOOqI7tdM8bkajZTimir0My7.webp"
-      },
-      {
-        "name": "Yitaek Hwang",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
-      }
-    ],
-    "ledBy": [
-      {
-        "name": "Pushkar Wani",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/382WQ5eeaRcEkRJWHfwwBGp0YEE.webp"
-      },
-      {
-        "name": "Seth Art",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2wTJKieUSIapiHGaavXdXyAf9vY.webp"
-      },
-      {
-        "name": "Steve Pe",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2dCFOOqI7tdM8bkajZTimir0My7.webp"
-      },
-      {
-        "name": "Yitaek Hwang",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
-      }
-    ]
-  },
-  {
-    "id": "community-builders-cluster-216",
+    "id": "community-builders-cluster-215",
     "name": "4 Community Builders in WA, Australia",
     "avatarUrl": "",
     "profileUrl": "",
@@ -6410,7 +6359,7 @@
       },
       {
         "name": "Ranbir Kaur",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3Aq0oKxprxROyBiB9AFtufZwYAI.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NeQMhWfqHZUF9WnPpvORRs8pmv.webp"
       },
       {
         "name": "Steve Leung",
@@ -6428,7 +6377,7 @@
       },
       {
         "name": "Ranbir Kaur",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3Aq0oKxprxROyBiB9AFtufZwYAI.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NeQMhWfqHZUF9WnPpvORRs8pmv.webp"
       },
       {
         "name": "Steve Leung",
@@ -6531,7 +6480,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-203",
+    "id": "community-builders-cluster-202",
     "name": "3 Community Builders in Bihar, India",
     "avatarUrl": "",
     "profileUrl": "",
@@ -6555,7 +6504,7 @@
       },
       {
         "name": "Vishal Shakti",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3E00NHwrUHhNQJT8NYgy2kTrIU8.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3Naj8NBgee05SyY3kHjcuU5vBj0.webp"
       }
     ],
     "ledBy": [
@@ -6569,7 +6518,50 @@
       },
       {
         "name": "Vishal Shakti",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3E00NHwrUHhNQJT8NYgy2kTrIU8.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3Naj8NBgee05SyY3kHjcuU5vBj0.webp"
+      }
+    ]
+  },
+  {
+    "id": "community-builders-cluster-88",
+    "name": "3 Community Builders in Brazil",
+    "avatarUrl": "",
+    "profileUrl": "",
+    "location": "Brazil",
+    "country": "Brazil",
+    "lat": -22.0702705,
+    "lng": -48.4333875,
+    "tag": "All Builders",
+    "builderType": "Community Builder Cluster",
+    "specialization": "",
+    "builderCount": 3,
+    "clusterOnly": true,
+    "sampleBuilders": [
+      {
+        "name": "Amanda Silva de Souza",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2uasUcDgfo0JoUVUqEmthGcuS0D.webp"
+      },
+      {
+        "name": "Ana Silva",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3BJK4DicPNZPD1jcmFnnYtgNxsc.webp"
+      },
+      {
+        "name": "Leticia Albuquerque",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NB4jUiqz52Jc5T6rdP1oAgoT6E.webp"
+      }
+    ],
+    "ledBy": [
+      {
+        "name": "Amanda Silva de Souza",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2uasUcDgfo0JoUVUqEmthGcuS0D.webp"
+      },
+      {
+        "name": "Ana Silva",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3BJK4DicPNZPD1jcmFnnYtgNxsc.webp"
+      },
+      {
+        "name": "Leticia Albuquerque",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NB4jUiqz52Jc5T6rdP1oAgoT6E.webp"
       }
     ]
   },
@@ -6617,49 +6609,6 @@
     ]
   },
   {
-    "id": "community-builders-cluster-22",
-    "name": "3 Community Builders in Chhattisgarh, India",
-    "avatarUrl": "",
-    "profileUrl": "",
-    "location": "Chhattisgarh, India",
-    "country": "India",
-    "lat": 22.3511148,
-    "lng": 78.6677428,
-    "tag": "All Builders",
-    "builderType": "Community Builder Cluster",
-    "specialization": "",
-    "builderCount": 3,
-    "clusterOnly": true,
-    "sampleBuilders": [
-      {
-        "name": "Abhishek Bhattacharjee",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2ySdgdBzw0Nfw1Vj5ZexLOzSbNP.webp"
-      },
-      {
-        "name": "Goliya Raghavendra Rao",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/37wu8RGlf8507FR14WMQMjpXJ63.webp"
-      },
-      {
-        "name": "Nikita Mourya",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/38TO97rreedY0YsufqI53uoThNh.webp"
-      }
-    ],
-    "ledBy": [
-      {
-        "name": "Abhishek Bhattacharjee",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/2ySdgdBzw0Nfw1Vj5ZexLOzSbNP.webp"
-      },
-      {
-        "name": "Goliya Raghavendra Rao",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/37wu8RGlf8507FR14WMQMjpXJ63.webp"
-      },
-      {
-        "name": "Nikita Mourya",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/38TO97rreedY0YsufqI53uoThNh.webp"
-      }
-    ]
-  },
-  {
     "id": "community-builders-cluster-244",
     "name": "3 Community Builders in Croatia",
     "avatarUrl": "",
@@ -6680,7 +6629,7 @@
       },
       {
         "name": "Matia Rašetina",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/32qacwy0exlVZTiZigEjFgJsumI.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3Nn2Cw6K1ezIvzECGu07Ww1GMu4.webp"
       },
       {
         "name": "Oleg Pustovit",
@@ -6694,7 +6643,7 @@
       },
       {
         "name": "Matia Rašetina",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/32qacwy0exlVZTiZigEjFgJsumI.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3Nn2Cw6K1ezIvzECGu07Ww1GMu4.webp"
       },
       {
         "name": "Oleg Pustovit",
@@ -6703,7 +6652,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-177",
+    "id": "community-builders-cluster-176",
     "name": "3 Community Builders in Cyprus",
     "avatarUrl": "",
     "profileUrl": "",
@@ -6832,7 +6781,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-175",
+    "id": "community-builders-cluster-174",
     "name": "3 Community Builders in IA, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7004,7 +6953,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-168",
+    "id": "community-builders-cluster-167",
     "name": "3 Community Builders in MN, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7090,7 +7039,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-187",
+    "id": "community-builders-cluster-186",
     "name": "3 Community Builders in Morocco",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7110,7 +7059,7 @@
       },
       {
         "name": "Karim Benkhira",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3KItvcVyRjxvAobIyzTF42PyQYZ.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NC0NxPNmSM6bNw2S5vNHqNegNb.webp"
       },
       {
         "name": "Mohamed Amine ESSFALI",
@@ -7124,7 +7073,7 @@
       },
       {
         "name": "Karim Benkhira",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3KItvcVyRjxvAobIyzTF42PyQYZ.webp"
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3NC0NxPNmSM6bNw2S5vNHqNegNb.webp"
       },
       {
         "name": "Mohamed Amine ESSFALI",
@@ -7133,7 +7082,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-183",
+    "id": "community-builders-cluster-182",
     "name": "3 Community Builders in New Territories, Hong Kong",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7176,7 +7125,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-157",
+    "id": "community-builders-cluster-156",
     "name": "3 Community Builders in OK, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7219,7 +7168,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-171",
+    "id": "community-builders-cluster-170",
     "name": "3 Community Builders in Panama",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7262,7 +7211,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-150",
+    "id": "community-builders-cluster-149",
     "name": "3 Community Builders in Paraguay",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7305,7 +7254,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-200",
+    "id": "community-builders-cluster-199",
     "name": "3 Community Builders in RS, Brazil",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7348,7 +7297,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-145",
+    "id": "community-builders-cluster-144",
     "name": "3 Community Builders in TN, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7391,7 +7340,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-174",
+    "id": "community-builders-cluster-173",
     "name": "3 Community Builders in United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7434,7 +7383,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-204",
+    "id": "community-builders-cluster-203",
     "name": "3 Community Builders in United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7477,7 +7426,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-234",
+    "id": "community-builders-cluster-233",
     "name": "3 Community Builders in United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7563,7 +7512,50 @@
     ]
   },
   {
-    "id": "community-builders-cluster-161",
+    "id": "community-builders-cluster-259",
+    "name": "3 Community Builders in United States",
+    "avatarUrl": "",
+    "profileUrl": "",
+    "location": "United States",
+    "country": "United States",
+    "lat": 43.1561681,
+    "lng": -75.8449946,
+    "tag": "All Builders",
+    "builderType": "Community Builder Cluster",
+    "specialization": "",
+    "builderCount": 3,
+    "clusterOnly": true,
+    "sampleBuilders": [
+      {
+        "name": "Pushkar Wani",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/382WQ5eeaRcEkRJWHfwwBGp0YEE.webp"
+      },
+      {
+        "name": "Seth Art",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2wTJKieUSIapiHGaavXdXyAf9vY.webp"
+      },
+      {
+        "name": "Yitaek Hwang",
+        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
+      }
+    ],
+    "ledBy": [
+      {
+        "name": "Pushkar Wani",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/382WQ5eeaRcEkRJWHfwwBGp0YEE.webp"
+      },
+      {
+        "name": "Seth Art",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2wTJKieUSIapiHGaavXdXyAf9vY.webp"
+      },
+      {
+        "name": "Yitaek Hwang",
+        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
+      }
+    ]
+  },
+  {
+    "id": "community-builders-cluster-160",
     "name": "3 Community Builders in Unknown",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7606,7 +7598,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-146",
+    "id": "community-builders-cluster-145",
     "name": "3 Community Builders in WV, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7754,7 +7746,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-227",
+    "id": "community-builders-cluster-225",
     "name": "2 Community Builders in Brandenburg, Germany",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7785,41 +7777,6 @@
       {
         "name": "Piotr Pabis",
         "imageUrl": "https://avatars.builderprofile.aws.dev/2dYiNnzaWyG028FJr8hQMws7UpJ.webp"
-      }
-    ]
-  },
-  {
-    "id": "community-builders-cluster-92",
-    "name": "2 Community Builders in Brazil",
-    "avatarUrl": "",
-    "profileUrl": "",
-    "location": "Brazil",
-    "country": "Brazil",
-    "lat": -22.0702705,
-    "lng": -48.4333875,
-    "tag": "All Builders",
-    "builderType": "Community Builder Cluster",
-    "specialization": "",
-    "builderCount": 2,
-    "clusterOnly": true,
-    "sampleBuilders": [
-      {
-        "name": "Ana Silva",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3BJK4DicPNZPD1jcmFnnYtgNxsc.webp"
-      },
-      {
-        "name": "Leticia Albuquerque",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
-      }
-    ],
-    "ledBy": [
-      {
-        "name": "Ana Silva",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3BJK4DicPNZPD1jcmFnnYtgNxsc.webp"
-      },
-      {
-        "name": "Leticia Albuquerque",
-        "imageUrl": "/assets/default-avatar-kernel-koN8LDNO.svg"
       }
     ]
   },
@@ -7859,7 +7816,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-167",
+    "id": "community-builders-cluster-166",
     "name": "2 Community Builders in Canada",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7894,7 +7851,42 @@
     ]
   },
   {
-    "id": "community-builders-cluster-162",
+    "id": "community-builders-cluster-22",
+    "name": "2 Community Builders in Chhattisgarh, India",
+    "avatarUrl": "",
+    "profileUrl": "",
+    "location": "Chhattisgarh, India",
+    "country": "India",
+    "lat": 22.3511148,
+    "lng": 78.6677428,
+    "tag": "All Builders",
+    "builderType": "Community Builder Cluster",
+    "specialization": "",
+    "builderCount": 2,
+    "clusterOnly": true,
+    "sampleBuilders": [
+      {
+        "name": "Abhishek Bhattacharjee",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2ySdgdBzw0Nfw1Vj5ZexLOzSbNP.webp"
+      },
+      {
+        "name": "Goliya Raghavendra Rao",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/37wu8RGlf8507FR14WMQMjpXJ63.webp"
+      }
+    ],
+    "ledBy": [
+      {
+        "name": "Abhishek Bhattacharjee",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2ySdgdBzw0Nfw1Vj5ZexLOzSbNP.webp"
+      },
+      {
+        "name": "Goliya Raghavendra Rao",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/37wu8RGlf8507FR14WMQMjpXJ63.webp"
+      }
+    ]
+  },
+  {
+    "id": "community-builders-cluster-161",
     "name": "2 Community Builders in China",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7925,6 +7917,41 @@
       {
         "name": "Shenglong Lyu",
         "imageUrl": "https://avatars.builderprofile.aws.dev/3EKxpUFLTZxco76BvmrVJh8NElr.webp"
+      }
+    ]
+  },
+  {
+    "id": "community-builders-cluster-175",
+    "name": "2 Community Builders in CT, United States",
+    "avatarUrl": "",
+    "profileUrl": "",
+    "location": "CT, United States",
+    "country": "United States",
+    "lat": 41.6500201,
+    "lng": -72.7342163,
+    "tag": "All Builders",
+    "builderType": "Community Builder Cluster",
+    "specialization": "",
+    "builderCount": 2,
+    "clusterOnly": true,
+    "sampleBuilders": [
+      {
+        "name": "Evan Haston",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/38abrLKNZcPuMN84HOx1YZU4qZU.webp"
+      },
+      {
+        "name": "Steve Pe",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2dCFOOqI7tdM8bkajZTimir0My7.webp"
+      }
+    ],
+    "ledBy": [
+      {
+        "name": "Evan Haston",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/38abrLKNZcPuMN84HOx1YZU4qZU.webp"
+      },
+      {
+        "name": "Steve Pe",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/2dCFOOqI7tdM8bkajZTimir0My7.webp"
       }
     ]
   },
@@ -7964,7 +7991,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-198",
+    "id": "community-builders-cluster-197",
     "name": "2 Community Builders in El Salvador",
     "avatarUrl": "",
     "profileUrl": "",
@@ -7999,7 +8026,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-159",
+    "id": "community-builders-cluster-158",
     "name": "2 Community Builders in Germany",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8034,7 +8061,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-208",
+    "id": "community-builders-cluster-207",
     "name": "2 Community Builders in IN, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8104,7 +8131,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-194",
+    "id": "community-builders-cluster-193",
     "name": "2 Community Builders in Jordan",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8139,7 +8166,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-148",
+    "id": "community-builders-cluster-147",
     "name": "2 Community Builders in KS, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8174,7 +8201,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-172",
+    "id": "community-builders-cluster-171",
     "name": "2 Community Builders in Latvia",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8209,7 +8236,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-206",
+    "id": "community-builders-cluster-205",
     "name": "2 Community Builders in Lithuania",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8314,7 +8341,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-232",
+    "id": "community-builders-cluster-231",
     "name": "2 Community Builders in NB, Canada",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8384,7 +8411,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-91",
+    "id": "community-builders-cluster-92",
     "name": "2 Community Builders in North Macedonia",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8419,42 +8446,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-220",
-    "name": "2 Community Builders in NV, United States",
-    "avatarUrl": "",
-    "profileUrl": "",
-    "location": "NV, United States",
-    "country": "United States",
-    "lat": 39.5158825,
-    "lng": -116.853722,
-    "tag": "All Builders",
-    "builderType": "Community Builder Cluster",
-    "specialization": "",
-    "builderCount": 2,
-    "clusterOnly": true,
-    "sampleBuilders": [
-      {
-        "name": "Justin Cook",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3K9uABXewVjO6QnwjGL2n1qacTO.webp"
-      },
-      {
-        "name": "Maria Christidi Noble",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/32qi5AjjBVVlhW7J78ZQmHKQD2i.webp"
-      }
-    ],
-    "ledBy": [
-      {
-        "name": "Justin Cook",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3K9uABXewVjO6QnwjGL2n1qacTO.webp"
-      },
-      {
-        "name": "Maria Christidi Noble",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/32qi5AjjBVVlhW7J78ZQmHKQD2i.webp"
-      }
-    ]
-  },
-  {
-    "id": "community-builders-cluster-144",
+    "id": "community-builders-cluster-143",
     "name": "2 Community Builders in Orrisa, India",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8489,7 +8481,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-178",
+    "id": "community-builders-cluster-177",
     "name": "2 Community Builders in Palestine",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8594,7 +8586,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-218",
+    "id": "community-builders-cluster-217",
     "name": "2 Community Builders in Rwanda",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8629,7 +8621,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-193",
+    "id": "community-builders-cluster-192",
     "name": "2 Community Builders in Saudi Arabia",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8699,7 +8691,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-89",
+    "id": "community-builders-cluster-90",
     "name": "2 Community Builders in SC, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8734,7 +8726,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-152",
+    "id": "community-builders-cluster-151",
     "name": "2 Community Builders in Uganda",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8769,42 +8761,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-142",
-    "name": "2 Community Builders in United States",
-    "avatarUrl": "",
-    "profileUrl": "",
-    "location": "United States",
-    "country": "United States",
-    "lat": 32.3293809,
-    "lng": -83.1137366,
-    "tag": "All Builders",
-    "builderType": "Community Builder Cluster",
-    "specialization": "",
-    "builderCount": 2,
-    "clusterOnly": true,
-    "sampleBuilders": [
-      {
-        "name": "Cherif Fall",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3Ds8Bhulv3tr3d4kauutZIEpMIx.webp"
-      },
-      {
-        "name": "Kiran Elengickal",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3GZrsAk6K1Au7GFkFGjokzVNvbz.webp"
-      }
-    ],
-    "ledBy": [
-      {
-        "name": "Cherif Fall",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3Ds8Bhulv3tr3d4kauutZIEpMIx.webp"
-      },
-      {
-        "name": "Kiran Elengickal",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/3GZrsAk6K1Au7GFkFGjokzVNvbz.webp"
-      }
-    ]
-  },
-  {
-    "id": "community-builders-cluster-184",
+    "id": "community-builders-cluster-183",
     "name": "2 Community Builders in United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8839,7 +8796,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-210",
+    "id": "community-builders-cluster-209",
     "name": "2 Community Builders in United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -8979,7 +8936,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-155",
+    "id": "community-builders-cluster-154",
     "name": "2 Community Builders in Unknown",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9014,7 +8971,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-207",
+    "id": "community-builders-cluster-206",
     "name": "2 Community Builders in Unknown",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9049,7 +9006,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-225",
+    "id": "community-builders-cluster-223",
     "name": "2 Community Builders in WI, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9084,7 +9041,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-156",
+    "id": "community-builders-cluster-155",
     "name": "1 Community Builders in ACT, Australia",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9138,7 +9095,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-179",
+    "id": "community-builders-cluster-178",
     "name": "1 Community Builders in AK, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9219,7 +9176,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-166",
+    "id": "community-builders-cluster-165",
     "name": "1 Community Builders in Angola",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9246,7 +9203,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-189",
+    "id": "community-builders-cluster-188",
     "name": "1 Community Builders in Australia",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9327,7 +9284,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-197",
+    "id": "community-builders-cluster-196",
     "name": "1 Community Builders in Bahrain",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9381,7 +9338,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-163",
+    "id": "community-builders-cluster-162",
     "name": "1 Community Builders in Brazil",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9408,7 +9365,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-199",
+    "id": "community-builders-cluster-198",
     "name": "1 Community Builders in Brazil",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9516,7 +9473,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-143",
+    "id": "community-builders-cluster-142",
     "name": "1 Community Builders in Cambodia",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9597,7 +9554,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-230",
+    "id": "community-builders-cluster-229",
     "name": "1 Community Builders in Chongqing, China",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9651,34 +9608,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-176",
-    "name": "1 Community Builders in CT, United States",
-    "avatarUrl": "",
-    "profileUrl": "",
-    "location": "CT, United States",
-    "country": "United States",
-    "lat": 41.6500201,
-    "lng": -72.7342163,
-    "tag": "All Builders",
-    "builderType": "Community Builder Cluster",
-    "specialization": "",
-    "builderCount": 1,
-    "clusterOnly": true,
-    "sampleBuilders": [
-      {
-        "name": "Evan Haston",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/38abrLKNZcPuMN84HOx1YZU4qZU.webp"
-      }
-    ],
-    "ledBy": [
-      {
-        "name": "Evan Haston",
-        "imageUrl": "https://avatars.builderprofile.aws.dev/38abrLKNZcPuMN84HOx1YZU4qZU.webp"
-      }
-    ]
-  },
-  {
-    "id": "community-builders-cluster-233",
+    "id": "community-builders-cluster-232",
     "name": "1 Community Builders in DF, Brazil",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9732,7 +9662,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-170",
+    "id": "community-builders-cluster-169",
     "name": "1 Community Builders in Germany",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9813,7 +9743,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-160",
+    "id": "community-builders-cluster-159",
     "name": "1 Community Builders in Henan, China",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9840,7 +9770,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-182",
+    "id": "community-builders-cluster-181",
     "name": "1 Community Builders in Hong Kong",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9867,7 +9797,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-219",
+    "id": "community-builders-cluster-218",
     "name": "1 Community Builders in Hubei, China",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9948,7 +9878,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-151",
+    "id": "community-builders-cluster-150",
     "name": "1 Community Builders in India",
     "avatarUrl": "",
     "profileUrl": "",
@@ -9975,7 +9905,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-221",
+    "id": "community-builders-cluster-219",
     "name": "1 Community Builders in India",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10002,7 +9932,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-228",
+    "id": "community-builders-cluster-227",
     "name": "1 Community Builders in India",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10164,7 +10094,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-154",
+    "id": "community-builders-cluster-153",
     "name": "1 Community Builders in Jiangsu, China",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10218,7 +10148,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-211",
+    "id": "community-builders-cluster-210",
     "name": "1 Community Builders in KS, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10299,7 +10229,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-231",
+    "id": "community-builders-cluster-230",
     "name": "1 Community Builders in MA, Brazil",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10326,7 +10256,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-202",
+    "id": "community-builders-cluster-201",
     "name": "1 Community Builders in Malta",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10353,7 +10283,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-229",
+    "id": "community-builders-cluster-228",
     "name": "1 Community Builders in ME, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10434,7 +10364,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-215",
+    "id": "community-builders-cluster-214",
     "name": "1 Community Builders in MN, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10515,7 +10445,34 @@
     ]
   },
   {
-    "id": "community-builders-cluster-181",
+    "id": "community-builders-cluster-236",
+    "name": "1 Community Builders in NV, United States",
+    "avatarUrl": "",
+    "profileUrl": "",
+    "location": "NV, United States",
+    "country": "United States",
+    "lat": 39.5158825,
+    "lng": -116.853722,
+    "tag": "All Builders",
+    "builderType": "Community Builder Cluster",
+    "specialization": "",
+    "builderCount": 1,
+    "clusterOnly": true,
+    "sampleBuilders": [
+      {
+        "name": "Maria Christidi Noble",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/32qi5AjjBVVlhW7J78ZQmHKQD2i.webp"
+      }
+    ],
+    "ledBy": [
+      {
+        "name": "Maria Christidi Noble",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/32qi5AjjBVVlhW7J78ZQmHKQD2i.webp"
+      }
+    ]
+  },
+  {
+    "id": "community-builders-cluster-180",
     "name": "1 Community Builders in PA, Brazil",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10596,7 +10553,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-222",
+    "id": "community-builders-cluster-220",
     "name": "1 Community Builders in Punjab, India",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10650,7 +10607,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-236",
+    "id": "community-builders-cluster-235",
     "name": "1 Community Builders in SA, Australia",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10677,7 +10634,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-226",
+    "id": "community-builders-cluster-224",
     "name": "1 Community Builders in Saarland, Germany",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10758,7 +10715,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-235",
+    "id": "community-builders-cluster-234",
     "name": "1 Community Builders in Senegal",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10812,7 +10769,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-217",
+    "id": "community-builders-cluster-216",
     "name": "1 Community Builders in Togo",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10920,7 +10877,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-147",
+    "id": "community-builders-cluster-146",
     "name": "1 Community Builders in United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10947,7 +10904,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-153",
+    "id": "community-builders-cluster-152",
     "name": "1 Community Builders in United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -10974,7 +10931,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-173",
+    "id": "community-builders-cluster-172",
     "name": "1 Community Builders in United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -11001,7 +10958,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-214",
+    "id": "community-builders-cluster-213",
     "name": "1 Community Builders in United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -11024,6 +10981,33 @@
       {
         "name": "Jofia Jose Prakash",
         "imageUrl": "https://avatars.builderprofile.aws.dev/3As7wQ8UXccABhQFLLOG30YQzHb.webp"
+      }
+    ]
+  },
+  {
+    "id": "community-builders-cluster-226",
+    "name": "1 Community Builders in United States",
+    "avatarUrl": "",
+    "profileUrl": "",
+    "location": "United States",
+    "country": "United States",
+    "lat": 32.3293809,
+    "lng": -83.1137366,
+    "tag": "All Builders",
+    "builderType": "Community Builder Cluster",
+    "specialization": "",
+    "builderCount": 1,
+    "clusterOnly": true,
+    "sampleBuilders": [
+      {
+        "name": "Kiran Elengickal",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3GZrsAk6K1Au7GFkFGjokzVNvbz.webp"
+      }
+    ],
+    "ledBy": [
+      {
+        "name": "Kiran Elengickal",
+        "imageUrl": "https://avatars.builderprofile.aws.dev/3GZrsAk6K1Au7GFkFGjokzVNvbz.webp"
       }
     ]
   },
@@ -11163,7 +11147,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-180",
+    "id": "community-builders-cluster-179",
     "name": "1 Community Builders in Unknown",
     "avatarUrl": "",
     "profileUrl": "",
@@ -11190,7 +11174,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-190",
+    "id": "community-builders-cluster-189",
     "name": "1 Community Builders in Unknown",
     "avatarUrl": "",
     "profileUrl": "",
@@ -11217,7 +11201,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-191",
+    "id": "community-builders-cluster-190",
     "name": "1 Community Builders in Unknown",
     "avatarUrl": "",
     "profileUrl": "",
@@ -11244,7 +11228,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-223",
+    "id": "community-builders-cluster-221",
     "name": "1 Community Builders in Unknown",
     "avatarUrl": "",
     "profileUrl": "",
@@ -11271,7 +11255,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-224",
+    "id": "community-builders-cluster-222",
     "name": "1 Community Builders in Unknown",
     "avatarUrl": "",
     "profileUrl": "",
@@ -11352,7 +11336,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-158",
+    "id": "community-builders-cluster-157",
     "name": "1 Community Builders in Uttarakhand, India",
     "avatarUrl": "",
     "profileUrl": "",
@@ -11406,7 +11390,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-195",
+    "id": "community-builders-cluster-194",
     "name": "1 Community Builders in WY, United States",
     "avatarUrl": "",
     "profileUrl": "",
@@ -11433,7 +11417,7 @@
     ]
   },
   {
-    "id": "community-builders-cluster-169",
+    "id": "community-builders-cluster-168",
     "name": "1 Community Builders in Zambia",
     "avatarUrl": "",
     "profileUrl": "",

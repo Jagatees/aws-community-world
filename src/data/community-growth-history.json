@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-01T09:13:21.258Z",
+  "updatedAt": "2027-01-01T09:17:05.347Z",
   "snapshotTimeZone": "Asia/Singapore",
   "identityMethod": "Category-specific stable public identity, with Cloud Club and Student Builder Group names normalized across the rename.",
   "snapshots": [
@@ -16790,7 +16790,9 @@
     {
       "date": "2026-12-01",
       "source": {
-        "type": "working-tree"
+        "type": "git",
+        "commit": "ff44364",
+        "subject": "chore: refresh AWS community data for December 2026"
       },
       "categories": {
         "heroes": {
@@ -17291,24 +17293,571 @@
           }
         }
       }
+    },
+    {
+      "date": "2027-01-01",
+      "source": {
+        "type": "working-tree"
+      },
+      "categories": {
+        "heroes": {
+          "total": 259,
+          "classified": 256,
+          "unclassified": 3,
+          "coveragePercent": 98.8,
+          "regions": {
+            "north-america": 53,
+            "south-america": 14,
+            "europe": 79,
+            "asia": 89,
+            "africa": 5,
+            "oceania": 16
+          },
+          "changes": {
+            "added": 2,
+            "removed": 2,
+            "net": 0,
+            "retained": 257,
+            "addedByRegion": {
+              "north-america": 0,
+              "south-america": 0,
+              "europe": 2,
+              "asia": 0,
+              "africa": 0,
+              "oceania": 0
+            },
+            "removedByRegion": {
+              "north-america": 0,
+              "south-america": 0,
+              "europe": 2,
+              "asia": 0,
+              "africa": 0,
+              "oceania": 0
+            },
+            "addedUnclassified": 0,
+            "removedUnclassified": 0,
+            "addedItems": [
+              {
+                "name": "Kristi Coulter",
+                "location": "United Kingdom",
+                "country": "United Kingdom",
+                "region": "europe",
+                "url": "https://builder.aws.com/community/@kristiperreault"
+              },
+              {
+                "name": "Vlad Ionescu",
+                "location": "Romania",
+                "country": "Romania",
+                "region": "europe",
+                "url": "https://builder.aws.com/community/@vlaaaaaaad"
+              }
+            ],
+            "removedItems": [
+              {
+                "name": "Kristi Perreault",
+                "location": "United Kingdom",
+                "country": "United Kingdom",
+                "region": "europe",
+                "url": "https://builder.aws.com/community/@kristiperreault"
+              },
+              {
+                "name": "Vlad Ionescu (he/him)",
+                "location": "Romania",
+                "country": "Romania",
+                "region": "europe",
+                "url": "https://builder.aws.com/community/@vlaaaaaaad"
+              }
+            ],
+            "quality": {
+              "confidence": "high",
+              "comparable": true,
+              "reasons": [
+                "Stable directory shape and geographic coverage."
+              ]
+            }
+          }
+        },
+        "community-builders": {
+          "total": 3043,
+          "classified": 3023,
+          "unclassified": 20,
+          "coveragePercent": 99.3,
+          "regions": {
+            "north-america": 491,
+            "south-america": 264,
+            "europe": 626,
+            "asia": 1264,
+            "africa": 273,
+            "oceania": 105
+          },
+          "changes": {
+            "added": 1,
+            "removed": 0,
+            "net": 1,
+            "retained": 3042,
+            "addedByRegion": {
+              "north-america": 1,
+              "south-america": 0,
+              "europe": 0,
+              "asia": 0,
+              "africa": 0,
+              "oceania": 0
+            },
+            "removedByRegion": {
+              "north-america": 0,
+              "south-america": 0,
+              "europe": 0,
+              "asia": 0,
+              "africa": 0,
+              "oceania": 0
+            },
+            "addedUnclassified": 0,
+            "removedUnclassified": 0,
+            "addedItems": [
+              {
+                "name": "Brianna Smith",
+                "location": "United States",
+                "country": "United States",
+                "region": "north-america",
+                "url": "https://builder.aws.com/community/@thetechbaddie"
+              }
+            ],
+            "removedItems": [],
+            "quality": {
+              "confidence": "high",
+              "comparable": true,
+              "reasons": [
+                "Stable directory shape and geographic coverage."
+              ]
+            }
+          }
+        },
+        "user-groups": {
+          "total": 624,
+          "classified": 623,
+          "unclassified": 1,
+          "coveragePercent": 99.8,
+          "regions": {
+            "north-america": 118,
+            "south-america": 98,
+            "europe": 167,
+            "asia": 184,
+            "africa": 38,
+            "oceania": 18
+          },
+          "changes": {
+            "added": 0,
+            "removed": 0,
+            "net": 0,
+            "retained": 624,
+            "addedByRegion": {
+              "north-america": 0,
+              "south-america": 0,
+              "europe": 0,
+              "asia": 0,
+              "africa": 0,
+              "oceania": 0
+            },
+            "removedByRegion": {
+              "north-america": 0,
+              "south-america": 0,
+              "europe": 0,
+              "asia": 0,
+              "africa": 0,
+              "oceania": 0
+            },
+            "addedUnclassified": 0,
+            "removedUnclassified": 0,
+            "addedItems": [],
+            "removedItems": [],
+            "quality": {
+              "confidence": "high",
+              "comparable": true,
+              "reasons": [
+                "Stable directory shape and geographic coverage."
+              ]
+            }
+          }
+        },
+        "cloud-clubs": {
+          "total": 2253,
+          "classified": 2236,
+          "unclassified": 17,
+          "coveragePercent": 99.2,
+          "regions": {
+            "north-america": 250,
+            "south-america": 269,
+            "europe": 90,
+            "asia": 1394,
+            "africa": 217,
+            "oceania": 16
+          },
+          "changes": {
+            "added": 628,
+            "removed": 1,
+            "net": 627,
+            "retained": 1625,
+            "addedByRegion": {
+              "north-america": 64,
+              "south-america": 82,
+              "europe": 29,
+              "asia": 375,
+              "africa": 71,
+              "oceania": 5
+            },
+            "removedByRegion": {
+              "north-america": 1,
+              "south-america": 0,
+              "europe": 0,
+              "asia": 0,
+              "africa": 0,
+              "oceania": 0
+            },
+            "addedUnclassified": 2,
+            "removedUnclassified": 0,
+            "addedItems": [
+              {
+                "name": "AWS Student Builder Group at A.G.M. Rural College of Engineering and Technology",
+                "location": "Hubballi, India",
+                "country": "India",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-agm-rural-college-of-engineering-and-technology"
+              },
+              {
+                "name": "AWS Student Builder Group at Abbottabad University of Science and Technology - Havelian Campus",
+                "location": "Havelian, Pakistan",
+                "country": "Pakistan",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-abbottabad-uni-of-sci-and-tech-havelian-campus"
+              },
+              {
+                "name": "AWS Student Builder Group at Academic City University",
+                "location": "Accra, Ghana",
+                "country": "Ghana",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-sbg-at-academic-city-university"
+              },
+              {
+                "name": "AWS Student Builder Group at Accra Technical University - Kinbu Campus",
+                "location": "Accra, Ghana",
+                "country": "Ghana",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-sbg-at-accra-technical-university-kinbu-campus"
+              },
+              {
+                "name": "AWS Student Builder Group at Accurate Institute of Management and Technology",
+                "location": "Greater Noida, India",
+                "country": "India",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-accurate-institute-of-management-and-technology"
+              },
+              {
+                "name": "AWS Student Builder Group at Adelaide University - Adelaide City Campus East",
+                "location": "Adelaide, Australia",
+                "country": "Australia",
+                "region": "oceania",
+                "url": "https://www.meetup.com/aws-sbg-at-adelaide-university-adelaide-city-campus-east"
+              },
+              {
+                "name": "AWS Student Builder Group at Adichunchanagiri Institute of Technology",
+                "location": "Chikkamagaluru, India",
+                "country": "India",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-adichunchanagiri-institute-of-technology"
+              },
+              {
+                "name": "AWS Student Builder Group at Aditya University",
+                "location": "Surampalem, India",
+                "country": "India",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-aditya-university"
+              },
+              {
+                "name": "AWS Student Builder Group at Administrative Management College",
+                "location": "Bengaluru, India",
+                "country": "India",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-administrative-management-college"
+              },
+              {
+                "name": "AWS Student Builder Group at Admiralty University of Nigeria - Ibusa Campus",
+                "location": "Ibusa, Nigeria",
+                "country": "Nigeria",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-sbg-at-admiralty-university-of-nigeria-ibusa-campus"
+              },
+              {
+                "name": "AWS Student Builder Group at Adventist University of Central Africa - Masoro Campus",
+                "location": "Kigali City, Rwanda",
+                "country": "Rwanda",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-sbg-at-adventist-uni-of-central-africa-masoro-campus"
+              },
+              {
+                "name": "AWS Student Builder Group at Africa University - Mutare Main Campus",
+                "location": "Mutare, Zimbabwe",
+                "country": "Zimbabwe",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-sbg-at-africa-university-mutare-main-campus"
+              },
+              {
+                "name": "AWS Student Builder Group at African Institute of Computer Science",
+                "location": "Yaounde, Cameroon",
+                "country": "Cameroon",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-sbg-at-african-institute-of-computer-science"
+              },
+              {
+                "name": "AWS Student Builder Group at African Institute of Mathematical Sciences Rwanda - Kigali Campus",
+                "location": "Kigali, Rwanda",
+                "country": "Rwanda",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-sbg-at-african-inst-of-mathematical-sci-rwanda-kigali"
+              },
+              {
+                "name": "AWS Student Builder Group at African Schools of Economics - Benin Republic Campus",
+                "location": "Abomey-Calavi, Benin",
+                "country": "Benin",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-sbg-at-african-schools-of-economics-benin-republic"
+              },
+              {
+                "name": "AWS Student Builder Group at Ahmadu Bello University - Samaru Campus",
+                "location": "Zaria, Nigeria",
+                "country": "Nigeria",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-sbg-at-ahmadu-bello-university-samaru-campus"
+              },
+              {
+                "name": "AWS Student Builder Group at Ahsanullah University of Science and Technology",
+                "location": "Dhaka, Bangladesh",
+                "country": "Bangladesh",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-ahsanullah-university-of-science-and-technology"
+              },
+              {
+                "name": "AWS Student Builder Group at Air University - Multan Campus",
+                "location": "Multan, Pakistan",
+                "country": "Pakistan",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-air-university-multan-campus"
+              },
+              {
+                "name": "AWS Student Builder Group at Ajeenkya DY Patil University",
+                "location": "Pune, India",
+                "country": "India",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-ajeenkya-dy-patil-university"
+              },
+              {
+                "name": "AWS Student Builder Group at Al-Hussein Bin Talal University",
+                "location": "Maan, Jordan",
+                "country": "Jordan",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-al-hussein-bin-talal-university"
+              },
+              {
+                "name": "AWS Student Builder Group at Alioune Diop University of Bambey",
+                "location": "Bambey, Senegal",
+                "country": "Senegal",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-sbg-at-alioune-diop-university-of-bambey"
+              },
+              {
+                "name": "AWS Student Builder Group at Amar Telidji University of Laghouat",
+                "location": "Laghouat, Algeria",
+                "country": "Algeria",
+                "region": "africa",
+                "url": "https://www.meetup.com/aws-sbg-at-amar-telidji-university-of-laghouat"
+              },
+              {
+                "name": "AWS Student Builder Group at Amazonas State University",
+                "location": "Manaus, Brazil",
+                "country": "Brazil",
+                "region": "south-america",
+                "url": "https://www.meetup.com/aws-sbg-at-amazonas-state-university"
+              },
+              {
+                "name": "AWS Student Builder Group at Ambalika Institute of Management and Technology",
+                "location": "Lucknow, India",
+                "country": "India",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-ambalika-institute-of-management-and-technology"
+              },
+              {
+                "name": "AWS Student Builder Group at American International University-Bangladesh",
+                "location": "Dhaka, Bangladesh",
+                "country": "Bangladesh",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-american-international-university-bangladesh"
+              },
+              {
+                "name": "AWS Student Builder Group at American University Nicaragua",
+                "location": "Managua, Nicaragua",
+                "country": "Nicaragua",
+                "region": "north-america",
+                "url": "https://www.meetup.com/aws-sbg-at-american-university-nicaragua"
+              },
+              {
+                "name": "AWS Student Builder Group at American University of Bahrain",
+                "location": "Riffa, Bahrain",
+                "country": "Bahrain",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-american-university-of-bahrain"
+              },
+              {
+                "name": "AWS Student Builder Group at American University of Beirut - Beirut Campus",
+                "location": "Beirut, Lebanon",
+                "country": "Lebanon",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-american-university-of-beirut-beirut-campus"
+              },
+              {
+                "name": "AWS Student Builder Group at Amity University - Chhattisgarh Campus",
+                "location": "Raipur, India",
+                "country": "India",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-amity-university-chhattisgarh-campus/"
+              },
+              {
+                "name": "AWS Student Builder Group at Amity University Mumbai",
+                "location": "Mumbai, India",
+                "country": "India",
+                "region": "asia",
+                "url": "https://www.meetup.com/aws-sbg-at-amity-university-mumbai"
+              }
+            ],
+            "removedItems": [
+              {
+                "name": "AWS Student Builder Group at Johns Hopkins University - Homewood Campus",
+                "location": "Baltimore, United States",
+                "country": "United States",
+                "region": "north-america",
+                "url": "https://www.meetup.com/aws-sbg-at-johns-hopkins-university-homewood-campus/"
+              }
+            ],
+            "quality": {
+              "confidence": "low",
+              "comparable": false,
+              "reasons": [
+                "Directory size changed 39%; this may reflect a source or scraper discontinuity."
+              ]
+            }
+          }
+        },
+        "kiro-events": {
+          "total": 8,
+          "classified": 1,
+          "unclassified": 7,
+          "coveragePercent": 12.5,
+          "regions": {
+            "north-america": 1,
+            "south-america": 0,
+            "europe": 0,
+            "asia": 0,
+            "africa": 0,
+            "oceania": 0
+          },
+          "changes": {
+            "added": 0,
+            "removed": 0,
+            "net": 0,
+            "retained": 8,
+            "addedByRegion": {
+              "north-america": 0,
+              "south-america": 0,
+              "europe": 0,
+              "asia": 0,
+              "africa": 0,
+              "oceania": 0
+            },
+            "removedByRegion": {
+              "north-america": 0,
+              "south-america": 0,
+              "europe": 0,
+              "asia": 0,
+              "africa": 0,
+              "oceania": 0
+            },
+            "addedUnclassified": 0,
+            "removedUnclassified": 0,
+            "addedItems": [],
+            "removedItems": [],
+            "quality": {
+              "confidence": "high",
+              "comparable": true,
+              "reasons": [
+                "Event catalogs naturally add upcoming items and remove completed events."
+              ]
+            }
+          }
+        },
+        "community-days": {
+          "total": 38,
+          "classified": 38,
+          "unclassified": 0,
+          "coveragePercent": 100,
+          "regions": {
+            "north-america": 5,
+            "south-america": 9,
+            "europe": 9,
+            "asia": 10,
+            "africa": 3,
+            "oceania": 2
+          },
+          "changes": {
+            "added": 0,
+            "removed": 0,
+            "net": 0,
+            "retained": 38,
+            "addedByRegion": {
+              "north-america": 0,
+              "south-america": 0,
+              "europe": 0,
+              "asia": 0,
+              "africa": 0,
+              "oceania": 0
+            },
+            "removedByRegion": {
+              "north-america": 0,
+              "south-america": 0,
+              "europe": 0,
+              "asia": 0,
+              "africa": 0,
+              "oceania": 0
+            },
+            "addedUnclassified": 0,
+            "removedUnclassified": 0,
+            "addedItems": [],
+            "removedItems": [],
+            "quality": {
+              "confidence": "high",
+              "comparable": true,
+              "reasons": [
+                "Event catalogs naturally add upcoming items and remove completed events."
+              ]
+            }
+          }
+        }
+      }
     }
   ],
   "analytics": {
     "period": {
       "startDate": "2026-03-29",
-      "endDate": "2026-12-01",
-      "daysCovered": 247
+      "endDate": "2027-01-01",
+      "daysCovered": 278
     },
     "global": {
-      "totalRecords": 5597,
-      "classifiedRecords": 5551,
+      "totalRecords": 6225,
+      "classifiedRecords": 6177,
       "coveragePercent": 99.2,
-      "snapshots": 41
+      "snapshots": 42
     },
     "categories": {
       "heroes": {
         "baselineDate": "2026-03-29",
-        "currentDate": "2026-12-01",
+        "currentDate": "2027-01-01",
         "baselineTotal": 262,
         "currentTotal": 259,
         "currentCoveragePercent": 98.8,
@@ -17469,6 +18018,13 @@
               "url": "https://builder.aws.com/community/@maxjp"
             },
             {
+              "name": "Kristi Coulter",
+              "location": "United Kingdom",
+              "country": "United Kingdom",
+              "region": "europe",
+              "url": "https://builder.aws.com/community/@kristiperreault"
+            },
+            {
               "name": "Matias Kreder",
               "location": "Argentina",
               "country": "Argentina",
@@ -17537,13 +18093,6 @@
               "country": "Canada",
               "region": "north-america",
               "url": "https://builder.aws.com/community/@vivekv"
-            },
-            {
-              "name": "Vlad Ionescu (he/him)",
-              "location": "Romania",
-              "country": "Romania",
-              "region": "europe",
-              "url": "https://builder.aws.com/community/@vlaaaaaaad"
             }
           ],
           "removedItems": [
@@ -17695,6 +18244,13 @@
               "url": "https://builder.aws.com/community/@juliafmorgado"
             },
             {
+              "name": "Kristi Perreault",
+              "location": "United Kingdom",
+              "country": "United Kingdom",
+              "region": "europe",
+              "url": "https://builder.aws.com/community/@kristiperreault"
+            },
+            {
               "name": "Michael Ezzell",
               "location": "KY, United States",
               "country": "United States",
@@ -17749,22 +18305,15 @@
               "country": "China",
               "region": "asia",
               "url": "https://builder.aws.com/community/@malphi"
-            },
-            {
-              "name": "Sang Chris Park",
-              "location": "Korea",
-              "country": "Korea",
-              "region": null,
-              "url": "https://builder.aws.com/community/@serverless"
             }
           ]
         },
         "regionGrowth": {
           "north-america": {
             "start": 54,
-            "current": 54,
-            "net": 0,
-            "growthPercent": 0
+            "current": 53,
+            "net": -1,
+            "growthPercent": -1.9
           },
           "south-america": {
             "start": 10,
@@ -17774,9 +18323,9 @@
           },
           "europe": {
             "start": 86,
-            "current": 78,
-            "net": -8,
-            "growthPercent": -9.3
+            "current": 79,
+            "net": -7,
+            "growthPercent": -8.1
           },
           "asia": {
             "start": 77,
@@ -17813,24 +18362,24 @@
           "total": 263
         },
         "latestMovement": {
-          "date": "2026-12-01",
-          "added": 7,
-          "removed": 3,
-          "net": 4,
-          "retained": 252,
+          "date": "2027-01-01",
+          "added": 2,
+          "removed": 2,
+          "net": 0,
+          "retained": 257,
           "addedByRegion": {
-            "north-america": 1,
-            "south-america": 3,
-            "europe": 0,
-            "asia": 2,
+            "north-america": 0,
+            "south-america": 0,
+            "europe": 2,
+            "asia": 0,
             "africa": 0,
-            "oceania": 1
+            "oceania": 0
           },
           "removedByRegion": {
             "north-america": 0,
-            "south-america": 2,
-            "europe": 0,
-            "asia": 1,
+            "south-america": 0,
+            "europe": 2,
+            "asia": 0,
             "africa": 0,
             "oceania": 0
           },
@@ -17838,76 +18387,34 @@
           "removedUnclassified": 0,
           "addedItems": [
             {
-              "name": "Andres Moreno",
-              "location": "TX, United States",
-              "country": "United States",
-              "region": "north-america",
-              "url": "https://builder.aws.com/community/@andmoredev"
+              "name": "Kristi Coulter",
+              "location": "United Kingdom",
+              "country": "United Kingdom",
+              "region": "europe",
+              "url": "https://builder.aws.com/community/@kristiperreault"
             },
             {
-              "name": "Geethika Guruge",
-              "location": "New Zealand",
-              "country": "New Zealand",
-              "region": "oceania",
-              "url": "https://builder.aws.com/community/@geethika"
-            },
-            {
-              "name": "Gerardo Enrique Paul Castro Arica",
-              "location": "Peru",
-              "country": "Peru",
-              "region": "south-america",
-              "url": "https://builder.aws.com/community/@gerardokaztro"
-            },
-            {
-              "name": "Jéssica Coelho",
-              "location": "Brazil",
-              "country": "Brazil",
-              "region": "south-america",
-              "url": "https://builder.aws.com/community/@jesscoelho"
-            },
-            {
-              "name": "Kazuho Cryer-Shinozuka",
-              "location": "Japan",
-              "country": "Japan",
-              "region": "asia",
-              "url": "https://builder.aws.com/community/@cryer"
-            },
-            {
-              "name": "Matias Kreder",
-              "location": "Argentina",
-              "country": "Argentina",
-              "region": "south-america",
-              "url": "https://builder.aws.com/community/@mkreder"
-            },
-            {
-              "name": "Mikey Fan",
-              "location": "Beijing, China",
-              "country": "China",
-              "region": "asia",
-              "url": "https://builder.aws.com/community/@mikeyfan"
+              "name": "Vlad Ionescu",
+              "location": "Romania",
+              "country": "Romania",
+              "region": "europe",
+              "url": "https://builder.aws.com/community/@vlaaaaaaad"
             }
           ],
           "removedItems": [
             {
-              "name": "FAN GUIJU",
-              "location": "Beijing, China",
-              "country": "China",
-              "region": "asia",
-              "url": "https://builder.aws.com/community/@mikeyfan"
+              "name": "Kristi Perreault",
+              "location": "United Kingdom",
+              "country": "United Kingdom",
+              "region": "europe",
+              "url": "https://builder.aws.com/community/@kristiperreault"
             },
             {
-              "name": "Gerardo Castro Arica",
-              "location": "Peru",
-              "country": "Peru",
-              "region": "south-america",
-              "url": "https://builder.aws.com/community/@gerardokaztro"
-            },
-            {
-              "name": "Matias Kreder [AWS Hero]",
-              "location": "Argentina",
-              "country": "Argentina",
-              "region": "south-america",
-              "url": "https://builder.aws.com/community/@mkreder"
+              "name": "Vlad Ionescu (he/him)",
+              "location": "Romania",
+              "country": "Romania",
+              "region": "europe",
+              "url": "https://builder.aws.com/community/@vlaaaaaaad"
             }
           ],
           "quality": {
@@ -17921,22 +18428,22 @@
       },
       "community-builders": {
         "baselineDate": "2026-03-29",
-        "currentDate": "2026-12-01",
+        "currentDate": "2027-01-01",
         "baselineTotal": 2494,
-        "currentTotal": 3042,
+        "currentTotal": 3043,
         "currentCoveragePercent": 99.3,
         "periodChange": {
-          "added": 1113,
+          "added": 1114,
           "removed": 565,
-          "net": 548,
+          "net": 549,
           "retained": 1929,
           "retentionPercent": 77.3,
           "addedByRegion": {
             "north-america": 178,
             "south-america": 141,
-            "europe": 171,
-            "asia": 461,
-            "africa": 126,
+            "europe": 172,
+            "asia": 462,
+            "africa": 125,
             "oceania": 36
           },
           "removedByRegion": {
@@ -18040,7 +18547,7 @@
               "url": "https://builder.aws.com/community/@abhishekgujjar"
             },
             {
-              "name": "Abhishek Joshi [Alumni Advisor]",
+              "name": "Abhishek Joshi",
               "location": "Gujarat, India",
               "country": "India",
               "region": "asia",
@@ -18103,13 +18610,6 @@
               "url": "https://builder.aws.com/community/@adriandsouza"
             },
             {
-              "name": "Adrian Fernando Acarapi Roca",
-              "location": "Bolivia",
-              "country": "Bolivia",
-              "region": "south-america",
-              "url": "https://builder.aws.com/community/@ferfisx"
-            },
-            {
               "name": "Afu Tse",
               "location": "Bolivia",
               "country": "Bolivia",
@@ -18157,6 +18657,13 @@
               "country": "United States",
               "region": "north-america",
               "url": "https://builder.aws.com/community/@ajwill"
+            },
+            {
+              "name": "Ajay kumar",
+              "location": "India",
+              "country": "India",
+              "region": "asia",
+              "url": "https://builder.aws.com/community/@extraordinarytechy"
             }
           ],
           "removedItems": [
@@ -18387,21 +18894,21 @@
           },
           "europe": {
             "start": 563,
-            "current": 625,
-            "net": 62,
-            "growthPercent": 11
+            "current": 626,
+            "net": 63,
+            "growthPercent": 11.2
           },
           "asia": {
             "start": 1048,
-            "current": 1263,
-            "net": 215,
-            "growthPercent": 20.5
+            "current": 1264,
+            "net": 216,
+            "growthPercent": 20.6
           },
           "africa": {
             "start": 224,
-            "current": 274,
-            "net": 50,
-            "growthPercent": 22.3
+            "current": 273,
+            "net": 49,
+            "growthPercent": 21.9
           },
           "oceania": {
             "start": 82,
@@ -18413,30 +18920,30 @@
         "growthLeader": {
           "region": "asia",
           "start": 1048,
-          "current": 1263,
-          "net": 215,
-          "growthPercent": 20.5
+          "current": 1264,
+          "net": 216,
+          "growthPercent": 20.6
         },
         "mostRepresented": {
           "region": "asia",
-          "total": 1263
+          "total": 1264
         },
         "peak": {
           "date": "2026-05-07",
           "total": 3546
         },
         "latestMovement": {
-          "date": "2026-12-01",
+          "date": "2027-01-01",
           "added": 1,
           "removed": 0,
           "net": 1,
-          "retained": 3041,
+          "retained": 3042,
           "addedByRegion": {
-            "north-america": 0,
+            "north-america": 1,
             "south-america": 0,
             "europe": 0,
             "asia": 0,
-            "africa": 1,
+            "africa": 0,
             "oceania": 0
           },
           "removedByRegion": {
@@ -18451,11 +18958,11 @@
           "removedUnclassified": 0,
           "addedItems": [
             {
-              "name": "Olaleye Aanuoluwapo Kayode",
-              "location": "Nigeria",
-              "country": "Nigeria",
-              "region": "africa",
-              "url": "https://builder.aws.com/community/@dgreatoak"
+              "name": "Brianna Smith",
+              "location": "United States",
+              "country": "United States",
+              "region": "north-america",
+              "url": "https://builder.aws.com/community/@thetechbaddie"
             }
           ],
           "removedItems": [],
@@ -18470,7 +18977,7 @@
       },
       "user-groups": {
         "baselineDate": "2026-03-29",
-        "currentDate": "2026-12-01",
+        "currentDate": "2027-01-01",
         "baselineTotal": 608,
         "currentTotal": 624,
         "currentCoveragePercent": 99.8,
@@ -19146,30 +19653,30 @@
       },
       "cloud-clubs": {
         "baselineDate": "2026-03-29",
-        "currentDate": "2026-12-01",
+        "currentDate": "2027-01-01",
         "baselineTotal": 623,
-        "currentTotal": 1626,
-        "currentCoveragePercent": 99.1,
+        "currentTotal": 2253,
+        "currentCoveragePercent": 99.2,
         "periodChange": {
-          "added": 1401,
-          "removed": 398,
-          "net": 1003,
-          "retained": 225,
-          "retentionPercent": 36.1,
+          "added": 2020,
+          "removed": 390,
+          "net": 1630,
+          "retained": 233,
+          "retentionPercent": 37.4,
           "addedByRegion": {
-            "north-america": 161,
-            "south-america": 184,
-            "europe": 50,
-            "asia": 862,
-            "africa": 123,
-            "oceania": 11
+            "north-america": 223,
+            "south-america": 266,
+            "europe": 77,
+            "asia": 1236,
+            "africa": 192,
+            "oceania": 16
           },
           "removedByRegion": {
-            "north-america": 69,
+            "north-america": 68,
             "south-america": 52,
-            "europe": 26,
-            "asia": 196,
-            "africa": 38,
+            "europe": 24,
+            "asia": 195,
+            "africa": 36,
             "oceania": 5
           },
           "addedItems": [
@@ -19195,6 +19702,13 @@
               "url": "https://www.meetup.com/aws-sbg-at-42-sao-paulo/"
             },
             {
+              "name": "AWS Student Builder Group at A.G.M. Rural College of Engineering and Technology",
+              "location": "Hubballi, India",
+              "country": "India",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-agm-rural-college-of-engineering-and-technology"
+            },
+            {
               "name": "AWS Student Builder Group at Aalim Muhammed Salegh College of Engineering",
               "location": "Chennai, India",
               "country": "India",
@@ -19214,6 +19728,13 @@
               "country": "Pakistan",
               "region": "asia",
               "url": "https://www.meetup.com/aws-sbg-at-abasyn-university-islamabad-campus"
+            },
+            {
+              "name": "AWS Student Builder Group at Abbottabad University of Science and Technology - Havelian Campus",
+              "location": "Havelian, Pakistan",
+              "country": "Pakistan",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-abbottabad-uni-of-sci-and-tech-havelian-campus"
             },
             {
               "name": "AWS Student Builder Group at Abdul Wali Khan University Mardan - Sheikh Maltoon Campus",
@@ -19237,6 +19758,13 @@
               "url": "https://www.meetup.com/aws-sbg-at-abes-engineering-college/"
             },
             {
+              "name": "AWS Student Builder Group at Academic City University",
+              "location": "Accra, Ghana",
+              "country": "Ghana",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-sbg-at-academic-city-university"
+            },
+            {
               "name": "AWS Student Builder Group at Academy of Technology - Adisaptagram",
               "location": "Adisaptagram, India",
               "country": "India",
@@ -19249,6 +19777,20 @@
               "country": "Brazil",
               "region": "south-america",
               "url": "https://www.meetup.com/aws-sbg-at-acarau-valley-state-university-campus-da-cidao"
+            },
+            {
+              "name": "AWS Student Builder Group at Accra Technical University - Kinbu Campus",
+              "location": "Accra, Ghana",
+              "country": "Ghana",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-sbg-at-accra-technical-university-kinbu-campus"
+            },
+            {
+              "name": "AWS Student Builder Group at Accurate Institute of Management and Technology",
+              "location": "Greater Noida, India",
+              "country": "India",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-accurate-institute-of-management-and-technology"
             },
             {
               "name": "AWS Student Builder Group at ACE Engineering College",
@@ -19286,11 +19828,25 @@
               "url": "https://www.meetup.com/aws-sbg-at-addis-ababa-univ-college-of-tech-built-env/"
             },
             {
+              "name": "AWS Student Builder Group at Adelaide University - Adelaide City Campus East",
+              "location": "Adelaide, Australia",
+              "country": "Australia",
+              "region": "oceania",
+              "url": "https://www.meetup.com/aws-sbg-at-adelaide-university-adelaide-city-campus-east"
+            },
+            {
               "name": "AWS Student Builder Group at Adi Shankara Institute of Engineering and Technology",
               "location": "Kalady, India",
               "country": "India",
               "region": "asia",
               "url": "https://www.meetup.com/aws-sbg-at-adi-shankara-inst-of-engineering-and-technology"
+            },
+            {
+              "name": "AWS Student Builder Group at Adichunchanagiri Institute of Technology",
+              "location": "Chikkamagaluru, India",
+              "country": "India",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-adichunchanagiri-institute-of-technology"
             },
             {
               "name": "AWS Student Builder Group at Adithya Institute of Technology",
@@ -19307,81 +19863,32 @@
               "url": "https://www.meetup.com/aws-sbg-at-aditya-degree-pg-colleges-ayodhya-nagar-campus/"
             },
             {
+              "name": "AWS Student Builder Group at Aditya University",
+              "location": "Surampalem, India",
+              "country": "India",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-aditya-university"
+            },
+            {
+              "name": "AWS Student Builder Group at Administrative Management College",
+              "location": "Bengaluru, India",
+              "country": "India",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-administrative-management-college"
+            },
+            {
+              "name": "AWS Student Builder Group at Admiralty University of Nigeria - Ibusa Campus",
+              "location": "Ibusa, Nigeria",
+              "country": "Nigeria",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-sbg-at-admiralty-university-of-nigeria-ibusa-campus"
+            },
+            {
               "name": "AWS Student Builder Group at Adnan Menderes University",
               "location": "Aydin, Turkiye",
               "country": "Turkiye",
               "region": "asia",
               "url": "https://www.meetup.com/aws-sbg-at-adnan-menderes-university/"
-            },
-            {
-              "name": "AWS Student Builder Group at Advanced College of Engineering and Management",
-              "location": "Kathmandu, Nepal",
-              "country": "Nepal",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-advanced-college-engineering-management/"
-            },
-            {
-              "name": "AWS Student Builder Group at Advanced Technological Institute Jaffna",
-              "location": "Jaffna, Sri Lanka",
-              "country": "Sri Lanka",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-advanced-technological-institute-jaffna"
-            },
-            {
-              "name": "AWS Student Builder Group at Adventist University Center of Sao Paulo - Hortolandia Campus",
-              "location": "Hortolandia, Brazil",
-              "country": "Brazil",
-              "region": "south-america",
-              "url": "https://www.meetup.com/aws-sbg-at-adventist-univ-center-of-sao-paulo-hortolandia"
-            },
-            {
-              "name": "AWS Student Builder Group at African Leadership College of Higher Education - Mauritius Campus",
-              "location": "Pamplemousses, Mauritius",
-              "country": "Mauritius",
-              "region": "africa",
-              "url": "https://www.meetup.com/aws-sbg-african-leadership-coll-of-higher-edu-mauritius/"
-            },
-            {
-              "name": "AWS Student Builder Group at African Leadership University - Rwanda Campus",
-              "location": "Kigali, Rwanda",
-              "country": "Rwanda",
-              "region": "africa",
-              "url": "https://www.meetup.com/aws-sbg-at-african-leadership-university-rwanda-campus/"
-            },
-            {
-              "name": "AWS Student Builder Group at Afya Maceio University Center",
-              "location": "Maceio, Brazil",
-              "country": "Brazil",
-              "region": "south-america",
-              "url": "https://www.meetup.com/aws-sbg-at-afya-maceio-university-center"
-            },
-            {
-              "name": "AWS Student Builder Group at Agrarian University of Ecuador - Guayaquil Campus",
-              "location": "Guayaquil, Ecuador",
-              "country": "Ecuador",
-              "region": "south-america",
-              "url": "https://www.meetup.com/aws-sbg-at-agrarian-university-of-ecuador-guayaquil-campus"
-            },
-            {
-              "name": "AWS Student Builder Group at Agrawan Heritage University - Sikhobad Campus",
-              "location": "Agra, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-agrawan-heritage-university-sikhobad-campus"
-            },
-            {
-              "name": "AWS Student Builder Group at Ahram Canadian University",
-              "location": "6th of October City, Egypt",
-              "country": "Egypt",
-              "region": "africa",
-              "url": "https://www.meetup.com/aws-sbg-at-ahram-canadian-university"
-            },
-            {
-              "name": "AWS Student Builder Group at Air University - E-9 Campus Islamabad",
-              "location": "Islamabad, Pakistan",
-              "country": "Pakistan",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-air-university-e9-campus-islamabad/"
             }
           ],
           "removedItems": [
@@ -19600,74 +20107,74 @@
         "regionGrowth": {
           "north-america": {
             "start": 95,
-            "current": 187,
-            "net": 92,
-            "growthPercent": 96.8
+            "current": 250,
+            "net": 155,
+            "growthPercent": 163.2
           },
           "south-america": {
             "start": 55,
-            "current": 187,
-            "net": 132,
-            "growthPercent": 240
+            "current": 269,
+            "net": 214,
+            "growthPercent": 389.1
           },
           "europe": {
             "start": 37,
-            "current": 61,
-            "net": 24,
-            "growthPercent": 64.9
+            "current": 90,
+            "net": 53,
+            "growthPercent": 143.2
           },
           "asia": {
             "start": 353,
-            "current": 1019,
-            "net": 666,
-            "growthPercent": 188.7
+            "current": 1394,
+            "net": 1041,
+            "growthPercent": 294.9
           },
           "africa": {
             "start": 61,
-            "current": 146,
-            "net": 85,
-            "growthPercent": 139.3
+            "current": 217,
+            "net": 156,
+            "growthPercent": 255.7
           },
           "oceania": {
             "start": 5,
-            "current": 11,
-            "net": 6,
-            "growthPercent": 120
+            "current": 16,
+            "net": 11,
+            "growthPercent": 220
           }
         },
         "growthLeader": {
           "region": "asia",
           "start": 353,
-          "current": 1019,
-          "net": 666,
-          "growthPercent": 188.7
+          "current": 1394,
+          "net": 1041,
+          "growthPercent": 294.9
         },
         "mostRepresented": {
           "region": "asia",
-          "total": 1019
+          "total": 1394
         },
         "peak": {
-          "date": "2026-11-01",
-          "total": 1626
+          "date": "2027-01-01",
+          "total": 2253
         },
         "latestMovement": {
-          "date": "2026-11-01",
-          "added": 604,
+          "date": "2027-01-01",
+          "added": 628,
           "removed": 1,
-          "net": 603,
-          "retained": 1022,
+          "net": 627,
+          "retained": 1625,
           "addedByRegion": {
-            "north-america": 51,
-            "south-america": 69,
-            "europe": 32,
-            "asia": 386,
-            "africa": 58,
-            "oceania": 6
+            "north-america": 64,
+            "south-america": 82,
+            "europe": 29,
+            "asia": 375,
+            "africa": 71,
+            "oceania": 5
           },
           "removedByRegion": {
-            "north-america": 0,
+            "north-america": 1,
             "south-america": 0,
-            "europe": 1,
+            "europe": 0,
             "asia": 0,
             "africa": 0,
             "oceania": 0
@@ -19676,238 +20183,237 @@
           "removedUnclassified": 0,
           "addedItems": [
             {
-              "name": "AWS Student Builder Group at 42 Sao Paulo - Sao Paulo Campus",
-              "location": "Sao Paulo, Brazil",
-              "country": "Brazil",
-              "region": "south-america",
-              "url": "https://www.meetup.com/aws-sbg-at-42-sao-paulo/"
-            },
-            {
-              "name": "AWS Student Builder Group at Aalim Muhammed Salegh College of Engineering",
-              "location": "Chennai, India",
+              "name": "AWS Student Builder Group at A.G.M. Rural College of Engineering and Technology",
+              "location": "Hubballi, India",
               "country": "India",
               "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-aalim-muhammed-salegh-college-of-engineering"
+              "url": "https://www.meetup.com/aws-sbg-at-agm-rural-college-of-engineering-and-technology"
             },
             {
-              "name": "AWS Student Builder Group at Abasyn University - Islamabad Campus",
-              "location": "Islamabad, Pakistan",
+              "name": "AWS Student Builder Group at Abbottabad University of Science and Technology - Havelian Campus",
+              "location": "Havelian, Pakistan",
               "country": "Pakistan",
               "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-abasyn-university-islamabad-campus"
+              "url": "https://www.meetup.com/aws-sbg-at-abbottabad-uni-of-sci-and-tech-havelian-campus"
             },
             {
-              "name": "AWS Student Builder Group at Acarau Valley State University - Campus da CIDAO",
-              "location": "Sobral, Brazil",
-              "country": "Brazil",
-              "region": "south-america",
-              "url": "https://www.meetup.com/aws-sbg-at-acarau-valley-state-university-campus-da-cidao"
-            },
-            {
-              "name": "AWS Student Builder Group at ACE Engineering College",
-              "location": "Hyderabad, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-ace-engineering-college"
-            },
-            {
-              "name": "AWS Student Builder Group at Adamas University",
-              "location": "Kolkata, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-adamas-university"
-            },
-            {
-              "name": "AWS Student Builder Group at Adi Shankara Institute of Engineering and Technology",
-              "location": "Kalady, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-adi-shankara-inst-of-engineering-and-technology"
-            },
-            {
-              "name": "AWS Student Builder Group at Aditya Degree and PG Colleges - Ayodhya Nagar Campus",
-              "location": "Kakinada, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-aditya-degree-pg-colleges-ayodhya-nagar-campus/"
-            },
-            {
-              "name": "AWS Student Builder Group at Advanced Technological Institute Jaffna",
-              "location": "Jaffna, Sri Lanka",
-              "country": "Sri Lanka",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-advanced-technological-institute-jaffna"
-            },
-            {
-              "name": "AWS Student Builder Group at Adventist University Center of Sao Paulo - Hortolandia Campus",
-              "location": "Hortolandia, Brazil",
-              "country": "Brazil",
-              "region": "south-america",
-              "url": "https://www.meetup.com/aws-sbg-at-adventist-univ-center-of-sao-paulo-hortolandia"
-            },
-            {
-              "name": "AWS Student Builder Group at Afya Maceio University Center",
-              "location": "Maceio, Brazil",
-              "country": "Brazil",
-              "region": "south-america",
-              "url": "https://www.meetup.com/aws-sbg-at-afya-maceio-university-center"
-            },
-            {
-              "name": "AWS Student Builder Group at Agrarian University of Ecuador - Guayaquil Campus",
-              "location": "Guayaquil, Ecuador",
-              "country": "Ecuador",
-              "region": "south-america",
-              "url": "https://www.meetup.com/aws-sbg-at-agrarian-university-of-ecuador-guayaquil-campus"
-            },
-            {
-              "name": "AWS Student Builder Group at Agrawan Heritage University - Sikhobad Campus",
-              "location": "Agra, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-agrawan-heritage-university-sikhobad-campus"
-            },
-            {
-              "name": "AWS Student Builder Group at Ahram Canadian University",
-              "location": "6th of October City, Egypt",
-              "country": "Egypt",
+              "name": "AWS Student Builder Group at Academic City University",
+              "location": "Accra, Ghana",
+              "country": "Ghana",
               "region": "africa",
-              "url": "https://www.meetup.com/aws-sbg-at-ahram-canadian-university"
+              "url": "https://www.meetup.com/aws-sbg-at-academic-city-university"
             },
             {
-              "name": "AWS Student Builder Group at Akdeniz University",
-              "location": "Antalya, Turkey",
-              "country": "Turkey",
+              "name": "AWS Student Builder Group at Accra Technical University - Kinbu Campus",
+              "location": "Accra, Ghana",
+              "country": "Ghana",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-sbg-at-accra-technical-university-kinbu-campus"
+            },
+            {
+              "name": "AWS Student Builder Group at Accurate Institute of Management and Technology",
+              "location": "Greater Noida, India",
+              "country": "India",
               "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-akdeniz-university"
+              "url": "https://www.meetup.com/aws-sbg-at-accurate-institute-of-management-and-technology"
             },
             {
-              "name": "AWS Student Builder Group at Alard University (NIAT)",
+              "name": "AWS Student Builder Group at Adelaide University - Adelaide City Campus East",
+              "location": "Adelaide, Australia",
+              "country": "Australia",
+              "region": "oceania",
+              "url": "https://www.meetup.com/aws-sbg-at-adelaide-university-adelaide-city-campus-east"
+            },
+            {
+              "name": "AWS Student Builder Group at Adichunchanagiri Institute of Technology",
+              "location": "Chikkamagaluru, India",
+              "country": "India",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-adichunchanagiri-institute-of-technology"
+            },
+            {
+              "name": "AWS Student Builder Group at Aditya University",
+              "location": "Surampalem, India",
+              "country": "India",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-aditya-university"
+            },
+            {
+              "name": "AWS Student Builder Group at Administrative Management College",
+              "location": "Bengaluru, India",
+              "country": "India",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-administrative-management-college"
+            },
+            {
+              "name": "AWS Student Builder Group at Admiralty University of Nigeria - Ibusa Campus",
+              "location": "Ibusa, Nigeria",
+              "country": "Nigeria",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-sbg-at-admiralty-university-of-nigeria-ibusa-campus"
+            },
+            {
+              "name": "AWS Student Builder Group at Adventist University of Central Africa - Masoro Campus",
+              "location": "Kigali City, Rwanda",
+              "country": "Rwanda",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-sbg-at-adventist-uni-of-central-africa-masoro-campus"
+            },
+            {
+              "name": "AWS Student Builder Group at Africa University - Mutare Main Campus",
+              "location": "Mutare, Zimbabwe",
+              "country": "Zimbabwe",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-sbg-at-africa-university-mutare-main-campus"
+            },
+            {
+              "name": "AWS Student Builder Group at African Institute of Computer Science",
+              "location": "Yaounde, Cameroon",
+              "country": "Cameroon",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-sbg-at-african-institute-of-computer-science"
+            },
+            {
+              "name": "AWS Student Builder Group at African Institute of Mathematical Sciences Rwanda - Kigali Campus",
+              "location": "Kigali, Rwanda",
+              "country": "Rwanda",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-sbg-at-african-inst-of-mathematical-sci-rwanda-kigali"
+            },
+            {
+              "name": "AWS Student Builder Group at African Schools of Economics - Benin Republic Campus",
+              "location": "Abomey-Calavi, Benin",
+              "country": "Benin",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-sbg-at-african-schools-of-economics-benin-republic"
+            },
+            {
+              "name": "AWS Student Builder Group at Ahmadu Bello University - Samaru Campus",
+              "location": "Zaria, Nigeria",
+              "country": "Nigeria",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-sbg-at-ahmadu-bello-university-samaru-campus"
+            },
+            {
+              "name": "AWS Student Builder Group at Ahsanullah University of Science and Technology",
+              "location": "Dhaka, Bangladesh",
+              "country": "Bangladesh",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-ahsanullah-university-of-science-and-technology"
+            },
+            {
+              "name": "AWS Student Builder Group at Air University - Multan Campus",
+              "location": "Multan, Pakistan",
+              "country": "Pakistan",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-air-university-multan-campus"
+            },
+            {
+              "name": "AWS Student Builder Group at Ajeenkya DY Patil University",
               "location": "Pune, India",
               "country": "India",
               "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-alard-university-niat"
+              "url": "https://www.meetup.com/aws-sbg-at-ajeenkya-dy-patil-university"
             },
             {
-              "name": "AWS Student Builder Group at Albukhary International University",
-              "location": "Alor Setar, Malaysia",
-              "country": "Malaysia",
+              "name": "AWS Student Builder Group at Al-Hussein Bin Talal University",
+              "location": "Maan, Jordan",
+              "country": "Jordan",
               "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-albukhary-international-university"
+              "url": "https://www.meetup.com/aws-sbg-at-al-hussein-bin-talal-university"
             },
             {
-              "name": "AWS Student Builder Group at Aliah University - New Town Campus",
-              "location": "Kolkata, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-aliah-university-new-town-campus"
-            },
-            {
-              "name": "AWS Student Builder Group at Alipurduar Government Engineering and Management College",
-              "location": "Alipurduar, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-alipurduar-government-engineering-mgmt-college"
-            },
-            {
-              "name": "AWS Student Builder Group at Ambrose Alli University",
-              "location": "Ekpoma, Nigeria",
-              "country": "Nigeria",
+              "name": "AWS Student Builder Group at Alioune Diop University of Bambey",
+              "location": "Bambey, Senegal",
+              "country": "Senegal",
               "region": "africa",
-              "url": "https://www.meetup.com/aws-sbg-at-ambrose-alli-university"
+              "url": "https://www.meetup.com/aws-sbg-at-alioune-diop-university-of-bambey"
             },
             {
-              "name": "AWS Student Builder Group at American University of Ras Al Khaimah",
-              "location": "Ras Al Khaimah, United Arab Emirates",
-              "country": "United Arab Emirates",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-american-university-of-ras-al-khaimah"
+              "name": "AWS Student Builder Group at Amar Telidji University of Laghouat",
+              "location": "Laghouat, Algeria",
+              "country": "Algeria",
+              "region": "africa",
+              "url": "https://www.meetup.com/aws-sbg-at-amar-telidji-university-of-laghouat"
             },
             {
-              "name": "AWS Student Builder Group at Amity University - Gurugram Campus",
-              "location": "Gurugram, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-amity-university-gurugram-campus"
-            },
-            {
-              "name": "AWS Student Builder Group at Amity University - Jharkhand Campus",
-              "location": "Ranchi, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-amity-university-jharkhand-campus"
-            },
-            {
-              "name": "AWS Student Builder Group at Amrapali University",
-              "location": "Haldwani, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-amrapali-university"
-            },
-            {
-              "name": "AWS Student Builder Group at Amrita Vishwa Vidyapeetham - Amaravati Campus",
-              "location": "Amaravati, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-amrita-vishwa-vidyapeetham-amaravati-campus"
-            },
-            {
-              "name": "AWS Student Builder Group at Amrita Vishwa Vidyapeetham - Faridabad Campus",
-              "location": "Faridabad, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-amrita-vishwa-vidyapeetham-faridabad-campus"
-            },
-            {
-              "name": "AWS Student Builder Group at An-Najah National University - New Campus",
-              "location": "Nablus, Palestine",
-              "country": "Palestine",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-an-najah-national-university-new-campus"
-            },
-            {
-              "name": "AWS Student Builder Group at Anand International College of Engineering",
-              "location": "Jaipur, India",
-              "country": "India",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-anand-international-college-of-engineering"
-            },
-            {
-              "name": "AWS Student Builder Group at Angeles University Foundation - Angeles Main Campus",
-              "location": "Angeles City, Philippines",
-              "country": "Philippines",
-              "region": "asia",
-              "url": "https://www.meetup.com/aws-sbg-at-angeles-university-foundation-main-campus"
-            },
-            {
-              "name": "AWS Student Builder Group at Anhanguera Uniderp University - Betim Campus",
-              "location": "Betim, Brazil",
+              "name": "AWS Student Builder Group at Amazonas State University",
+              "location": "Manaus, Brazil",
               "country": "Brazil",
               "region": "south-america",
-              "url": "https://www.meetup.com/aws-sbg-at-anhanguera-university-betim-campus"
+              "url": "https://www.meetup.com/aws-sbg-at-amazonas-state-university"
+            },
+            {
+              "name": "AWS Student Builder Group at Ambalika Institute of Management and Technology",
+              "location": "Lucknow, India",
+              "country": "India",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-ambalika-institute-of-management-and-technology"
+            },
+            {
+              "name": "AWS Student Builder Group at American International University-Bangladesh",
+              "location": "Dhaka, Bangladesh",
+              "country": "Bangladesh",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-american-international-university-bangladesh"
+            },
+            {
+              "name": "AWS Student Builder Group at American University Nicaragua",
+              "location": "Managua, Nicaragua",
+              "country": "Nicaragua",
+              "region": "north-america",
+              "url": "https://www.meetup.com/aws-sbg-at-american-university-nicaragua"
+            },
+            {
+              "name": "AWS Student Builder Group at American University of Bahrain",
+              "location": "Riffa, Bahrain",
+              "country": "Bahrain",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-american-university-of-bahrain"
+            },
+            {
+              "name": "AWS Student Builder Group at American University of Beirut - Beirut Campus",
+              "location": "Beirut, Lebanon",
+              "country": "Lebanon",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-american-university-of-beirut-beirut-campus"
+            },
+            {
+              "name": "AWS Student Builder Group at Amity University - Chhattisgarh Campus",
+              "location": "Raipur, India",
+              "country": "India",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-amity-university-chhattisgarh-campus/"
+            },
+            {
+              "name": "AWS Student Builder Group at Amity University Mumbai",
+              "location": "Mumbai, India",
+              "country": "India",
+              "region": "asia",
+              "url": "https://www.meetup.com/aws-sbg-at-amity-university-mumbai"
             }
           ],
           "removedItems": [
             {
-              "name": "AWS Student Builder Group at Brunel University London",
-              "location": "London, United Kingdom",
-              "country": "United Kingdom",
-              "region": "europe",
-              "url": "https://www.meetup.com/aws-sbg-at-the-brunel-university-london"
+              "name": "AWS Student Builder Group at Johns Hopkins University - Homewood Campus",
+              "location": "Baltimore, United States",
+              "country": "United States",
+              "region": "north-america",
+              "url": "https://www.meetup.com/aws-sbg-at-johns-hopkins-university-homewood-campus/"
             }
           ],
           "quality": {
             "confidence": "low",
             "comparable": false,
             "reasons": [
-              "Directory size changed 59%; this may reflect a source or scraper discontinuity.",
-              "Observed identity turnover was 37%; treat additions and removals cautiously."
+              "Directory size changed 39%; this may reflect a source or scraper discontinuity."
             ]
           }
         }
       },
       "kiro-events": {
         "baselineDate": "2026-06-04",
-        "currentDate": "2026-12-01",
+        "currentDate": "2027-01-01",
         "baselineTotal": 17,
         "currentTotal": 8,
         "currentCoveragePercent": 12.5,
@@ -20211,7 +20717,7 @@
       },
       "community-days": {
         "baselineDate": "2026-07-18",
-        "currentDate": "2026-12-01",
+        "currentDate": "2027-01-01",
         "baselineTotal": 38,
         "currentTotal": 38,
         "currentCoveragePercent": 100,
@@ -20541,8 +21047,8 @@
       }
     },
     "upcoming": {
-      "total": 3,
-      "next30Days": 2,
+      "total": 1,
+      "next30Days": 1,
       "byRegion": {
         "north-america": 1,
         "south-america": 0,
@@ -20552,24 +21058,6 @@
         "oceania": 0
       },
       "items": [
-        {
-          "name": "Kiro Office Hours",
-          "location": "Online",
-          "country": "Online",
-          "region": null,
-          "url": "https://discord.gg/kirodotdev?event=1427356508974485664",
-          "category": "kiro-events",
-          "date": "2026-12-14T17:30:00.000Z"
-        },
-        {
-          "name": "Kiro Office Hours",
-          "location": "Online",
-          "country": "Online",
-          "region": null,
-          "url": "https://discord.gg/kirodotdev?event=1427356508974485664",
-          "category": "kiro-events",
-          "date": "2026-12-28T17:30:00.000Z"
-        },
         {
           "name": "CUSEC 2027",
           "location": "Canada",
@@ -20663,6 +21151,14 @@
         "reasons": [
           "Directory size changed 59%; this may reflect a source or scraper discontinuity.",
           "Observed identity turnover was 37%; treat additions and removals cautiously."
+        ]
+      },
+      {
+        "date": "2027-01-01",
+        "category": "cloud-clubs",
+        "confidence": "low",
+        "reasons": [
+          "Directory size changed 39%; this may reflect a source or scraper discontinuity."
         ]
       }
     ]

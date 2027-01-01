@@ -96,14 +96,14 @@ Desktop offers Earth, Minimal, Map, Gallery, and Directory. Mobile offers Minima
 
 ## Current data snapshot
 
-The checked-in data as reviewed on **6 November 2026** contains:
+The community counts reflect the **1 January 2027** refresh. Event, news, and workshop counts are from the **6 November 2026** review.
 
 | Dataset | Records |
 | --- | ---: |
-| AWS Heroes | 255 |
-| AWS Community Builders | 3,041 |
-| AWS User Groups | 609 |
-| AWS Student Builder Groups | 1,626 |
+| AWS Heroes | 259 |
+| AWS Community Builders | 3,043 |
+| AWS User Groups | 624 |
+| AWS Student Builder Groups | 2,253 |
 | Kiro Ambassadors | 7 |
 | Golden Jackets | 68 |
 | Ambassadors | 360 |
@@ -115,13 +115,13 @@ The checked-in data as reviewed on **6 November 2026** contains:
 | Workshops | 208 |
 | Workshop services and features | 265, including 235 products |
 
-The seven community categories contain **5,966 records** in total. People can appear in more than one category, so this is not a count of unique people. The workshop catalog spans 25 categories and nine languages.
+The seven community categories contain **6,614 directory entries**. People can appear in more than one category. The workshop catalog spans 25 categories and nine languages.
 
 Golden Jackets currently has 64 mapped profiles across five countries and includes two labeled alumni. Ambassadors has 134 mapped profiles across 18 countries. For these two categories, the globe counts mapped profiles; Directory and Gallery include profiles without confirmed locations. Golden Jacket recognition does not assert that every certification remains current.
 
 Counts reflect the checked-in JSON files and change as refresh scripts are run.
 
-The [1 December 2026 refresh](docs/monthly-community-refresh-2026-12-01.md) added four Heroes, one Community Builder, and 15 User Groups. New records have a `NEW` badge over their marker or portrait, including in grouped markers, Minimal, Gallery, Directory, and profile details. The badge means new in that directory; existing Builders newly recognized as Heroes are not counted as new people in the community.
+The [1 January 2027 refresh](docs/monthly-community-refresh-2027-01-01.md) added one Community Builder and 627 Student Builder Groups. New records have a `NEW` badge over their marker or portrait, including in grouped markers, Minimal, Gallery, Directory, and profile details. The badge marks entries first seen in that directory during the monthly refresh.
 
 ## Tech stack
 

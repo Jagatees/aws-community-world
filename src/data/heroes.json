@@ -85,7 +85,7 @@
     "name": "Ahmed Samir",
     "hero_type": "Community Hero",
     "location": "Saudi Arabia",
-    "image_url": "https://avatars.builderprofile.aws.dev/3AqKXU4wNbHRlBhRODIVsRube6O.webp",
+    "image_url": "https://avatars.builderprofile.aws.dev/3OCgwFDgq9PmJRqbIQUbh1i3314.webp",
     "hero_page_url": "https://builder.aws.com/community/heroes/AhmedSamir",
     "lat": 25.6242618,
     "lng": 42.3528328,
@@ -302,7 +302,7 @@
     "builderProfileUrl": "https://builder.aws.com/community/@andmoredev",
     "lat": 31.2638905,
     "lng": -98.5456116,
-    "isNew": true,
+    "isNew": false,
     "socialLinks": {
       "linkedin": "https://www.linkedin.com/in/andmoredev",
       "github": "https://github.com/andmoredev",
@@ -317,7 +317,7 @@
     "name": "Angela",
     "hero_type": "Serverless Hero",
     "location": "Denmark",
-    "image_url": "https://avatars.builderprofile.aws.dev/31vLMTV67Sqn3729MyETixnKQKE.webp",
+    "image_url": "https://avatars.builderprofile.aws.dev/3N8tangDjqZhVKbC3hyZqkdPpQU.webp",
     "hero_page_url": "https://builder.aws.com/community/heroes/Angela",
     "lat": 55.670249,
     "lng": 10.3333283,
@@ -1350,7 +1350,7 @@
     "name": "Filipe Barretto",
     "hero_type": "Community Hero",
     "location": "RJ, Brazil",
-    "image_url": "/assets/default-avatar-kernel-koN8LDNO.svg",
+    "image_url": "https://avatars.builderprofile.aws.dev/3MsPsAAzAaurBSe94n2BsEtLYBr.webp",
     "hero_page_url": "https://builder.aws.com/community/heroes/FilipeBarretto",
     "lat": -22.2752762,
     "lng": -42.419415,
@@ -1390,7 +1390,7 @@
     "builderProfileUrl": "https://builder.aws.com/community/@geethika",
     "lat": -41.5000831,
     "lng": 172.8344077,
-    "isNew": true,
+    "isNew": false,
     "socialLinks": {
       "linkedin": "https://www.linkedin.com/in/geethika-guruge/",
       "github": "https://github.com/geethika-guruge",
@@ -1455,11 +1455,11 @@
     "id": "bf084907-0b2f-6fc8-8801-682af93a747a",
     "name": "Goran Opacic",
     "hero_type": "Data Hero",
-    "location": "United States",
+    "location": "Serbia",
     "image_url": "https://avatars.builderprofile.aws.dev/31vKNF529hOCSxIaWGni5VIJQo1.webp",
     "hero_page_url": "https://builder.aws.com/community/heroes/GoranOpacic",
-    "lat": 39.7837304,
-    "lng": -100.445882,
+    "lat": 44.0243229,
+    "lng": 21.0765743,
     "isNew": false,
     "builderProfileUrl": "https://builder.aws.com/community/@goran",
     "socialLinks": {
@@ -1750,7 +1750,7 @@
     "builderProfileUrl": "https://builder.aws.com/community/@jesscoelho",
     "lat": -10.3333333,
     "lng": -53.2,
-    "isNew": true,
+    "isNew": false,
     "socialLinks": {
       "linkedin": "https://www.linkedin.com/in/jessicaccoelho",
       "youtube": "https://www.youtube.com/@datatalksbrasil5955",
@@ -1971,7 +1971,7 @@
     "builderProfileUrl": "https://builder.aws.com/community/@cryer",
     "lat": 36.5748441,
     "lng": 139.2394179,
-    "isNew": true,
+    "isNew": false,
     "socialLinks": {
       "linkedin": "https://www.linkedin.com/in/cryershinozukakazuho/",
       "github": "https://github.com/badmintoncryer",
@@ -2027,18 +2027,6 @@
       "devto": "https://dev.to/metaskills",
       "blog": "https://www.unremarkable.ai/"
     }
-  },
-  {
-    "id": "11d12b7a-1048-2577-4624-0310f4413b32",
-    "name": "Kenneth Attard",
-    "hero_type": "Community Hero",
-    "location": "Malta",
-    "image_url": "https://avatars.builderprofile.aws.dev/2xzRgZ8PhQIAoYMZqNpFYZfT2Mf.webp",
-    "hero_page_url": "https://builder.aws.com/community/heroes/KennethAttard",
-    "lat": 35.9311442,
-    "lng": 14.3951627,
-    "isNew": false,
-    "builderProfileUrl": "https://builder.aws.com/community/@kattard"
   },
   {
     "id": "88411ced-57b6-d25c-d519-1777b3929dd5",
@@ -2125,7 +2113,7 @@
   },
   {
     "id": "2f63a06b-ee89-1499-0398-ee3c5c3e7477",
-    "name": "Kristi Perreault",
+    "name": "Kristi Coulter",
     "hero_type": "Serverless Hero",
     "location": "United Kingdom",
     "image_url": "https://avatars.builderprofile.aws.dev/2onYmIS5jsnKD5t2xRjteQrMpgF.webp",
@@ -2622,7 +2610,7 @@
   {
     "id": "7df61867-8284-29f6-9e5b-a793893b27be",
     "name": "Matthew Bonig",
-    "hero_type": "DevTools Hero",
+    "hero_type": "Serverless Hero",
     "location": "United States",
     "image_url": "https://avatars.builderprofile.aws.dev/3EPPYdmKHUW9imCtAHjuw2xWDiI.webp",
     "hero_page_url": "https://builder.aws.com/community/heroes/MatthewBonig",
@@ -4223,7 +4211,7 @@
   },
   {
     "id": "5148b497-b982-fe42-c842-65b68841756c",
-    "name": "Vlad Ionescu (he/him)",
+    "name": "Vlad Ionescu",
     "hero_type": "Container Hero",
     "location": "Romania",
     "image_url": "https://avatars.builderprofile.aws.dev/2tpY13mtbdTSchAQ7yPzXt06FZH.webp",
@@ -4395,6 +4383,18 @@
     "socialLinks": {
       "linkedin": "https://www.linkedin.com/in/zainab-maleki"
     }
+  },
+  {
+    "id": "11d12b7a-1048-2577-4624-0310f4413b32",
+    "name": "Kenneth Attard",
+    "hero_type": "Community Hero",
+    "location": "Malta",
+    "image_url": "https://avatars.builderprofile.aws.dev/2xzRgZ8PhQIAoYMZqNpFYZfT2Mf.webp",
+    "hero_page_url": "https://builder.aws.com/community/heroes/KennethAttard",
+    "lat": 35.9311442,
+    "lng": 14.3951627,
+    "isNew": false,
+    "builderProfileUrl": "https://builder.aws.com/community/@kattard"
   },
   {
     "id": "22731f5f-c25a-715e-778a-9b0e6b6c7eb5",
