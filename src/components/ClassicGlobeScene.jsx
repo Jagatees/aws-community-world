@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useMemo, useState } from 'react';
 import Globe from 'globe.gl';
+import { mountEarthEffects } from '../utils/earthEffects';
+import './EarthScene.css';
 import { useAutoRotate } from '../hooks/useAutoRotate';
 import { getPortraitGroupCount, PORTRAIT_GROUP_CATEGORIES } from '../utils/portraitGroupMarker';
 import { globeKeyboardControls, handleGlobeKey, useGlobeFocus, useGlobeZoom } from '../hooks/useGlobeControls';
@@ -28,6 +30,7 @@ const motionDuration = (ms) => (window.matchMedia('(prefers-reduced-motion: redu
 
 export default function ClassicGlobeScene({ category, members, onMarkerClick, cardOpen, darkMode, flyToTarget, zoomCommand, onRendererError }) {
   const containerRef = useRef(null);
+  const entranceRef = useRef(0);
   const globeRef = useRef(null);
   const cameraRef = useRef(null);
   const onMarkerClickRef = useRef(onMarkerClick);
@@ -69,14 +72,15 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
     container.style.overscrollBehavior = 'none';
     container.style.setProperty('--portrait-separation', '0');
 
-    const globe = new Globe(container, { animateIn: motionDuration(1) > 0 });
+    entranceRef.current = performance.now();
+    const globe = new Globe(container, { animateIn: false });
     globe
       .width(Math.max(1, container.clientWidth))
       .height(Math.max(1, container.clientHeight))
       .backgroundColor('rgba(0,0,0,0)')
       .showAtmosphere(true)
-      .atmosphereColor('#4a90d9')
-      .atmosphereAltitude(0.15)
+      .atmosphereColor('#369aff')
+      .atmosphereAltitude(0.21)
       .showGraticules(false)
       .enablePointerInteraction(false)
       .pointOfView(OVERVIEW);
@@ -153,6 +157,11 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
     const frame = requestAnimationFrame(onControlChange);
     return () => { cancelAnimationFrame(frame); controls.removeEventListener('change', onControlChange); };
   }, [category]);
+
+  useLayoutEffect(() => {
+    if (!globeRef.current) return undefined;
+    return mountEarthEffects(globeRef.current, clusterLevels[0], entranceRef.current);
+  }, [clusterLevels, onRendererError]);
 
   useGlobeFocus(category, flyToTarget, target => {
     cameraRef.current?.flyTo(target ? { ...target, altitude: 1.5 } : OVERVIEW, target ? 900 : 500);
@@ -266,6 +275,9 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
             onMarkerClickRef.current(markerClickSelection(cluster, event));
           },
         });
+        const elapsed = performance.now() - entranceRef.current;
+        const phase = Math.abs(point.lat * 13 + point.lng * 7) % 1;
+        el.style.setProperty('--arrival-delay', (650 + phase * 750 - elapsed) + 'ms');
         el.style.opacity = String(point.alpha);
         setMarkerAccessibility(point, el, point.exiting || accessibilityPending);
         markerElements.set(point, el);
@@ -390,7 +402,7 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
         pan, zoom, reset: () => cameraRef.current.flyTo(isValidCoordinate(flyToTarget)
           ? { lat: flyToTarget.lat, lng: flyToTarget.lng, altitude: 1.5 } : OVERVIEW, 0),
       })}
-      className={`relative w-full h-full overflow-hidden ${darkMode ? 'aws-globe-bg-dark' : 'aws-globe-bg-light'}`}
+      className={`earth-scene relative w-full h-full overflow-hidden ${darkMode ? 'aws-globe-bg-dark' : 'aws-globe-bg-light'}`}
       onPointerDown={onPointerEvent}
       onPointerMove={onPointerEvent}
       onFocus={event => { if (event.target !== event.currentTarget || event.target.matches(':focus-visible')) pause(); }}
