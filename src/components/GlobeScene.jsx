@@ -8,6 +8,7 @@ import { buildMinimalClusterLevels, getGlobeClusterLevel } from '../utils/globeC
 import { isValidCoordinate } from '../utils/mapCoordinates';
 import { markerSelection } from '../utils/markerSelection';
 import { hasGlobeClusterTransitions, reconcileGlobeClusters, sampleGlobeClusters } from '../utils/globeClusterTransitions';
+import { createMinimalEffects, drawMinimalLight, minimalTint, mixRgb } from '../utils/minimalEffects';
 import './GlobeScene.css';
 
 const AUTO_ROTATE_RADIANS_PER_SECOND = 0.045;
@@ -182,12 +183,13 @@ function createMarkerSprite(radius, color, pixelRatio) {
   return sprite;
 }
 
-function drawMarkers(canvas, markers, markerRgb, pixelRatio, spriteCache) {
+function drawMarkers(canvas, markers, markerRgb, pixelRatio, spriteCache, state, wave, pointer) {
   const context = canvas?.getContext('2d');
   if (!context) return;
 
   context.clearRect(0, 0, canvas.width, canvas.height);
 
+  drawMinimalLight(context, state, wave, markerRgb);
   const [red, green, blue] = markerRgb.map((channel) => Math.round(channel * 255));
   const color = `${red}, ${green}, ${blue}`;
 
@@ -204,8 +206,23 @@ function drawMarkers(canvas, markers, markerRgb, pixelRatio, spriteCache) {
       sprite = createMarkerSprite(radius, color, pixelRatio);
       spriteCache.set(key, sprite);
     }
-    context.globalAlpha = edgeFade * (marker.alpha ?? 1);
-    context.drawImage(sprite, marker.x - sprite.width / 2, marker.y - sprite.height / 2);
+    context.globalAlpha = edgeFade * (marker.alpha ?? 1) * marker.reveal;
+    const dx = pointer ? pointer.x - marker.x : 0;
+    const dy = pointer ? pointer.y - marker.y : 0;
+    const proximity = pointer ? Math.max(0, 1 - Math.hypot(dx, dy) / (110 * pixelRatio)) : 0;
+    const x = marker.x + dx * proximity * 0.14;
+    const y = marker.y + dy * proximity * 0.14;
+    if (proximity > 0) {
+      const glow = context.createRadialGradient(x, y, 0, x, y, 42 * pixelRatio);
+      glow.addColorStop(0, 'rgba(' + color + ',' + proximity * 0.9 + ')');
+      glow.addColorStop(1, 'transparent');
+      context.fillStyle = glow;
+      context.beginPath();
+      context.arc(x, y, 42 * pixelRatio, 0, Math.PI * 2);
+      context.fill();
+    }
+    const size = sprite.width * (1 + proximity * 0.38);
+    context.drawImage(sprite, x - size / 2, y - size / 2, size, size);
     if (marker.hasNewMember) {
       const width = 30 * pixelRatio;
       const height = 16 * pixelRatio;
@@ -269,6 +286,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
   const idleTimerRef = useRef(null);
   const autoRotateEnabledRef = useRef(true);
   const labelFocusedRef = useRef(false);
+  const hoverPointRef = useRef(null);
   const isHoveringMarkerRef = useRef(false);
   const pauseRotationRef = useRef(cardOpen);
   const pointerStateRef = useRef({
@@ -313,6 +331,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
   useEffect(() => {
     clusterLevelsRef.current = clusterLevels;
     projectedMarkersRef.current = [];
+    hoverPointRef.current = null;
     isHoveringMarkerRef.current = false;
     wakeRendererRef.current();
   }, [clusterLevels]);
@@ -405,6 +424,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
     let previousLevels = null;
     let previousClusters = null;
     let clusterRecords = [];
+    const sampleEffects = createMinimalEffects();
     const spriteCache = new Map();
     const shouldAutoRotate = () => autoRotateEnabledRef.current
       && !prefersReducedMotionRef.current
@@ -461,8 +481,13 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
       const state = {};
       const levels = clusterLevelsRef.current;
       const currentClusters = levels[getMinimalClusterLevel(scaleRef.current)];
-      const theme = themeRef.current;
       const renderTime = performance.now();
+      const reduced = prefersReducedMotionRef.current;
+      const effects = sampleEffects(renderTime, themeRef.current.markerRgb, reduced,
+        !autoRotateEnabledRef.current || scaleRef.current !== BASE_SCALE || !!animationRef.current || labelFocusedRef.current);
+      const theme = { darkMode: themeRef.current.darkMode, markerRgb: effects.rgb };
+      const tint = minimalTint(effects.rgb);
+      const pointer = reduced ? null : hoverPointRef.current;
       if (previousClusters !== currentClusters) {
         clusterRecords = reconcileGlobeClusters(clusterRecords, currentClusters, renderTime,
           previousLevels === levels && !prefersReducedMotionRef.current);
@@ -500,24 +525,38 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
       state.theta = thetaRef.current;
       state.dark = theme.darkMode ? 1 : 0;
       state.diffuse = theme.darkMode ? 1.1 : 1.35;
-      state.mapBrightness = theme.darkMode ? 5 : 6;
-      state.mapBaseBrightness = theme.darkMode ? 0.05 : 0.18;
-      state.baseColor = theme.darkMode ? [0.06, 0.1, 0.16] : [0.33, 0.42, 0.5];
+      state.mapBrightness = theme.darkMode ? 7.2 : 6;
+      state.mapBaseBrightness = theme.darkMode ? 0.105 : 0.18;
+      state.baseColor = theme.darkMode ? mixRgb([0.09, 0.17, 0.26], tint, 0.08) : [0.33, 0.42, 0.5];
       state.scale = getResponsiveScale(scaleRef.current, sizeRef.current.width, sizeRef.current.height);
       state.markerColor = theme.markerRgb;
-      state.glowColor = theme.darkMode ? [0.29, 0.56, 0.85] : [0.67, 0.82, 0.94];
+      state.glowColor = mixRgb(theme.darkMode ? [0.25, 0.48, 0.8] : [0.67, 0.82, 0.94],
+        tint, theme.darkMode ? 0.38 : 0.24);
 
       // Always draw the final pose before sleeping. Drags and resizes wake
       // the same single frame loop, even under reduced motion.
-      if (animationRef.current || shouldAutoRotate() || clusterAnimating) wakeRenderer();
+      if (animationRef.current || shouldAutoRotate() || clusterAnimating || effects.animating) wakeRenderer();
       else lastRenderTimeRef.current = null;
-      if (previousFrame?.phi === state.phi && previousFrame.theta === state.theta
+      const sameGlobe = previousFrame?.phi === state.phi && previousFrame.theta === state.theta
         && previousFrame.scale === state.scale && previousFrame.width === state.width
         && previousFrame.height === state.height && previousFrame.clusters === currentClusters
         && previousFrame.dark === state.dark
-        && previousFrame.markerRgb === theme.markerRgb && !clusterAnimating && !previousFrame.clusterAnimating) return;
-      globe.update(state);
-      previousFrame = { phi: state.phi, theta: state.theta, scale: state.scale, dark: state.dark,
+        && previousFrame.markerRgb === theme.markerRgb && !clusterAnimating && !previousFrame.clusterAnimating;
+      if (sameGlobe && previousFrame.wave === effects.wave && previousFrame.pointer === pointer) return;
+      if (!sameGlobe) globe.update(state);
+      if (previousFrame?.markerRgb !== effects.rgb) {
+        spriteCache.clear();
+        const channels = effects.rgb.map(channel => Math.round(channel * 255));
+        containerRef.current.style.setProperty('--minimal-marker-color', 'rgb(' + channels.join(',') + ')');
+      }
+      const radius = 0.4 * state.height * state.scale;
+      const front = state.width / 2 + radius * (effects.wave - 0.5) * 2.7;
+      if (previousFrame?.wave !== effects.wave || previousFrame.width !== state.width) {
+        const edge = front / pixelRatioRef.current;
+        globeHostRef.current.style.maskImage = effects.wave === 1 ? ''
+          : 'linear-gradient(to right, black ' + (edge - 40) + 'px, transparent ' + (edge + 40) + 'px)';
+      }
+      previousFrame = { wave: effects.wave, pointer, phi: state.phi, theta: state.theta, scale: state.scale, dark: state.dark,
         width: state.width, height: state.height, clusters: currentClusters, markerRgb: theme.markerRgb, clusterAnimating };
 
       const rotation = { cosPhi: Math.cos(state.phi), sinPhi: Math.sin(state.phi),
@@ -530,17 +569,20 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
           record.vectorLng = record.lng;
         }
         const marker = projectMarker(record, rotation, state.width, state.height, state.scale);
-        if (marker) projected.push(marker);
+        if (marker) {
+          marker.reveal = effects.wave === 1 ? 1 : clamp((front - marker.x) / (radius * 0.24), 0, 1);
+          projected.push(marker);
+        }
       }
       projected.sort((a, b) => b.z - a.z);
-      projectedMarkersRef.current = projected.filter(marker => !marker.exiting);
+      projectedMarkersRef.current = projected.filter(marker => !marker.exiting && marker.reveal > 0.55);
 
       drawMarkers(
         markerCanvasRef.current,
         projected,
         theme.markerRgb,
         pixelRatioRef.current,
-        spriteCache
+        spriteCache, state, effects.wave, pointer
       );
 
       const pixelRatio = pixelRatioRef.current;
@@ -605,7 +647,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
         element.style.setProperty('--minimal-label-x', `${x}px`);
         element.style.setProperty('--minimal-label-y', `${labelBottom}px`);
         element.style.setProperty('--minimal-label-scale', String(0.92 + focus * 0.08));
-        const opacity = focus * marker.alpha;
+        const opacity = focus * marker.alpha * marker.reveal;
         element.style.opacity = String(opacity);
         const isVisible = opacity > 0.04;
         const isInteractive = opacity > 0.55;
@@ -646,6 +688,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
       activePointersRef.current.clear();
       pointerStateRef.current.active = false;
       pointerStateRef.current.pointerId = null;
+      hoverPointRef.current = null;
       isHoveringMarkerRef.current = false;
       if (containerRef.current) containerRef.current.style.cursor = 'grab';
       wakeRenderer();
@@ -661,6 +704,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
     const handleReducedMotionChange = (event) => {
       prefersReducedMotionRef.current = event.matches;
       if (event.matches) {
+        hoverPointRef.current = null;
         if (animationRef.current) {
           phiRef.current = animationRef.current.targetPhi;
           thetaRef.current = animationRef.current.targetTheta;
@@ -766,6 +810,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
   function handlePointerDown(event) {
     if (event.button !== 0 || activePointersRef.current.size >= 2) return;
     event.preventDefault();
+    hoverPointRef.current = null;
     isHoveringMarkerRef.current = false;
     activePointersRef.current.set(event.pointerId, {
       clientX: event.clientX,
@@ -804,7 +849,16 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
   function handlePointerMove(event) {
     if (!pointerStateRef.current.active) {
       if (event.pointerType !== 'mouse') return;
-      const hovering = Boolean(findHitMarker(event));
+      const hit = findHitMarker(event);
+      const hovering = Boolean(hit);
+      if (!prefersReducedMotionRef.current) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        hoverPointRef.current = hit ? { x: hit.x, y: hit.y } : {
+          x: (event.clientX - rect.left) * sizeRef.current.width / rect.width,
+          y: (event.clientY - rect.top) * sizeRef.current.height / rect.height,
+        };
+        wakeRendererRef.current();
+      }
       event.currentTarget.style.cursor = hovering ? 'pointer' : 'grab';
       if (isHoveringMarkerRef.current !== hovering) {
         isHoveringMarkerRef.current = hovering;
@@ -891,6 +945,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
 
   function handlePointerCancel(event) {
     finishPointerInteraction(event, { allowClick: false });
+    hoverPointRef.current = null;
     isHoveringMarkerRef.current = false;
     event.currentTarget.style.cursor = 'grab';
     wakeRendererRef.current();
@@ -899,6 +954,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
   function handlePointerLeave(event) {
     if (pointerStateRef.current.active) return;
     activePointersRef.current.delete(event.pointerId);
+    hoverPointRef.current = null;
     isHoveringMarkerRef.current = false;
     event.currentTarget.style.cursor = 'grab';
     wakeRendererRef.current();
@@ -951,7 +1007,6 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
             }}
             type="button"
             className={`minimal-marker-label ${darkMode ? 'minimal-marker-label--dark' : 'minimal-marker-label--light'}`}
-            style={{ '--minimal-marker-color': markerColor }}
             aria-hidden="true"
             tabIndex={-1}
             onClick={(event) => {
