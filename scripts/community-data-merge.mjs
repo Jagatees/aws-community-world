@@ -6,7 +6,9 @@ export function mergeHeroDirectoryFields(hero, previous) {
 }
 
 export function mergeStudentLeaders(currentLeaders = [], previousLeaders = []) {
-  if (!currentLeaders.length) return previousLeaders;
+  // AWS sometimes renders a missing leader as a linked em dash (/@%E2%80%94).
+  const listed = currentLeaders.filter((leader) => !/^[—–-]$/.test(leader.name?.trim()));
+  if (!listed.length) return previousLeaders;
 
   const normalize = (value) => String(value ?? '').trim().toLowerCase();
   const previousByProfileUrl = new Map(
@@ -14,7 +16,7 @@ export function mergeStudentLeaders(currentLeaders = [], previousLeaders = []) {
       .map((leader) => [normalize(leader.profileUrl), leader]),
   );
 
-  return currentLeaders.map((leader) => {
+  return listed.map((leader) => {
     // A position on the card can change owners. Only reuse metadata for the
     // same profile, or an unambiguous name when a profile URL is missing.
     const sameName = previousLeaders.filter((previous) => (
@@ -28,8 +30,21 @@ export function mergeStudentLeaders(currentLeaders = [], previousLeaders = []) {
       ...previous,
       ...leader,
       name: previous?.name || leader.name,
-      imageUrl: previous?.imageUrl || leader.imageUrl,
+      imageUrl: previous?.imageUrl || (leader.imageUrl?.startsWith('/assets/default-avatar-') ? '' : leader.imageUrl),
       ...(profileUrl ? { profileUrl } : {}),
     };
   });
+}
+
+export function enrichStudentLeader(leader, basicInfo) {
+  // The directory card may only list an alias. Keep curated names and portraits.
+  const alias = basicInfo?.alias;
+  if (!alias || leader.profileUrl !== `https://builder.aws.com/community/@${alias}`) return leader;
+  const updated = { ...leader };
+  if (leader.name === alias && basicInfo.name?.trim()) updated.name = basicInfo.name.trim();
+  if ((!leader.imageUrl || leader.imageUrl.startsWith('/assets/default-avatar-'))
+    && basicInfo.avatar?.startsWith('https://avatars.builderprofile.aws.dev/')) {
+    updated.imageUrl = basicInfo.avatar;
+  }
+  return updated;
 }

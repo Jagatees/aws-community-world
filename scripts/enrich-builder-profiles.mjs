@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { enrichStudentLeader } from './community-data-merge.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_PATHS = {
@@ -177,6 +178,7 @@ async function main() {
     : aliases;
   const requestedAliases = LIMIT > 0 ? selectedAliases.slice(0, LIMIT) : selectedAliases;
   const socialsByAlias = new Map();
+  const basicInfoByAlias = new Map();
   const stats = {
     processed: 0,
     withSocials: 0,
@@ -193,6 +195,7 @@ async function main() {
 
       try {
         const profile = await fetchProfile(alias);
+        if (profile.basicInfo?.alias === alias) basicInfoByAlias.set(alias, profile.basicInfo);
         const socialLinks = normalizeSocials(profile.socials);
         socialsByAlias.set(alias, socialLinks);
         stats.processed += 1;
@@ -227,7 +230,10 @@ async function main() {
   const updatedStudentGroups = studentGroups.map((group) => ({
     ...group,
     ledBy: (group.ledBy ?? []).map((leader) => (
-      applySocialLinks(leader, leader.profileUrl, socialsByAlias)
+      enrichStudentLeader(
+        applySocialLinks(leader, leader.profileUrl, socialsByAlias),
+        basicInfoByAlias.get(getAlias(leader.profileUrl)),
+      )
     )),
   }));
 

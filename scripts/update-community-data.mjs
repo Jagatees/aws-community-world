@@ -912,6 +912,7 @@ async function scrapeStudentBuilderGroups(page) {
     scrapedGroups,
     readJson(join(DATA_DIR, 'student-builder-group-additions.json')),
   );
+  console.log(`Student Builder Groups: ${scrapedGroups.length} from AWS, ${rawGroups.length - scrapedGroups.length} from the verified supplement`);
   const existing = readBaselineJson('cloud-clubs.json');
   const previousByGroup = matchStudentGroups(rawGroups, existing);
   const previousByJoinUrl = new Map(

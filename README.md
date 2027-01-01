@@ -96,7 +96,7 @@ Desktop offers Earth, Minimal, Map, Gallery, and Directory. Mobile offers Minima
 
 ## Current data snapshot
 
-The community counts reflect the **1 January 2027** refresh. Event, news, and workshop counts are from the **6 November 2026** review.
+The community counts reflect the **2 January 2027** refresh. Event, news, and workshop counts are from the **6 November 2026** review.
 
 | Dataset | Records |
 | --- | ---: |
@@ -121,7 +121,7 @@ Golden Jackets currently has 64 mapped profiles across five countries and includ
 
 Counts reflect the checked-in JSON files and change as refresh scripts are run.
 
-The [1 January 2027 refresh](docs/monthly-community-refresh-2027-01-01.md) added one Community Builder and 627 Student Builder Groups. New records have a `NEW` badge over their marker or portrait, including in grouped markers, Minimal, Gallery, Directory, and profile details. The badge marks entries first seen in that directory during the monthly refresh.
+The [January 2027 refresh](docs/monthly-community-refresh-2027-01-01.md) added one Community Builder and 627 Student Builder Groups. New records have a `NEW` badge over their marker or portrait, including in grouped markers, Minimal, Gallery, Directory, and profile details. The badge marks entries first seen in that directory during the monthly refresh.
 
 ## Tech stack
 
