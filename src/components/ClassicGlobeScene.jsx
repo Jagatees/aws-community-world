@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useMemo, useState } from 'react';
+import { mountDaylight } from '../utils/earthDaylight';
 import Globe from 'globe.gl';
 import { mountEarthEffects } from '../utils/earthEffects';
 import './EarthScene.css';
@@ -86,6 +87,14 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
       .pointOfView(OVERVIEW);
     const releaseTexture = loadEarthTexture(globe, onRendererError);
 
+    const releaseDaylight = mountDaylight(globe);
+    const credit = document.createElement('a');
+    credit.className = 'earth-credits';
+    credit.href = '/textures/credits.txt';
+    credit.textContent = 'Textures ? Solar System Scope';
+    credit.target = '_blank';
+    credit.rel = 'noreferrer';
+    container.append(credit);
     const pixelRatio = Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 767px)').matches ? 1.25 : 1.5);
     globe.renderer().setPixelRatio(pixelRatio);
     globe.postProcessingComposer().setPixelRatio(pixelRatio);
@@ -128,6 +137,7 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
       controls?.removeEventListener('end', onInteractionEnd);
       cameraRef.current.destroy();
       cameraRef.current = null;
+      releaseDaylight();
       releaseTexture();
       disposeEarthGlobe(globe);
       container.replaceChildren();
@@ -201,6 +211,46 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
     const markerPositions = new WeakMap();
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let visibleClusters = [];
+    let highlighted = null;
+    const constellation = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    constellation.classList.add('earth-constellation');
+    constellation.setAttribute('aria-hidden', 'true');
+    constellation.style.display = 'none';
+    container.append(constellation);
+    const links = Array.from({ length: 4 }, () => {
+      const line = document.createElementNS(constellation.namespaceURI, 'line');
+      constellation.append(line);
+      return line;
+    });
+    const highlight = point => {
+      highlighted = point;
+      onPointerEvent();
+      scheduleVisibleMarkers();
+    };
+    function drawLinks(points) {
+      if (!highlighted || !points.includes(highlighted) || highlighted.exiting) {
+        highlighted = null;
+        constellation.style.display = 'none';
+        return;
+      }
+      const start = markerPositions.get(highlighted);
+      // All marker vectors have the same radius. A larger dot product
+      // means a shorter great-circle distance.
+      const nearby = points.filter(p => p !== highlighted && !p.exiting && markerPositions.get(p).onScreen)
+        .map(p => markerPositions.get(p))
+        .sort((a, b) => start.position.x * (b.position.x - a.position.x)
+          + start.position.y * (b.position.y - a.position.y) + start.position.z * (b.position.z - a.position.z));
+      constellation.style.display = 'block';
+      links.forEach((link, index) => {
+        const end = nearby[index];
+        link.style.display = end ? 'block' : 'none';
+        if (!end) return;
+        link.setAttribute('x1', start.x);
+        link.setAttribute('y1', start.y);
+        link.setAttribute('x2', end.x);
+        link.setAttribute('y2', end.y);
+      });
+    }
     let visibilityFrame = null;
     let accessibilityPending = false;
 
@@ -280,6 +330,10 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
         el.style.setProperty('--arrival-delay', (650 + phase * 750 - elapsed) + 'ms');
         el.style.opacity = String(point.alpha);
         setMarkerAccessibility(point, el, point.exiting || accessibilityPending);
+        el.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') highlight(point); });
+        el.addEventListener('pointerleave', () => { if (highlighted === point) highlight(null); });
+        el.addEventListener('focus', () => highlight(point));
+        el.addEventListener('blur', () => highlight(null));
         markerElements.set(point, el);
         return el;
       });
@@ -324,6 +378,8 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
         if (dot / (markerRadius * camDist) < horizon - 0.000001) continue;
         const screen = globe.getScreenCoords(point.lat, point.lng, MARKER_ALTITUDE);
         if (!markerInViewport(screen.x, screen.y, width, height, MARKER_VIEWPORT_PADDING)) continue;
+        cached.x = screen.x;
+        cached.y = screen.y;
         const onScreen = markerInViewport(screen.x, screen.y, width, height);
         if (cached.onScreen !== onScreen) {
           cached.onScreen = onScreen;
@@ -339,6 +395,7 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
         });
       }
 
+      drawLinks(nextVisible);
       const changed = nextVisible.length !== visibleClusters.length || nextVisible.some((p, i) => p !== visibleClusters[i]);
       if (changed) {
         accessibilityPending ||= nextVisible.some((p) => {
@@ -368,6 +425,7 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
 
     return () => {
       if (visibilityFrame !== null) cancelAnimationFrame(visibilityFrame);
+      constellation.remove();
       markerObserver.disconnect();
       controls?.removeEventListener('change', scheduleVisibleMarkers);
       document.removeEventListener('visibilitychange', scheduleVisibleMarkers);

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { MapboxBorders, MapLayerCanvas, MapLayerControls } from './MapLayers';
 import { getMemberCountry } from '../utils/memberMarkers';
 import { getMapboxPortraitSeparation, getPortraitGroupCount, PORTRAIT_GROUP_CATEGORIES } from '../utils/portraitGroupMarker';
 import { useGlobeFocus, useGlobeZoom } from '../hooks/useGlobeControls';
@@ -132,6 +133,7 @@ export default function MapboxGlobeScene({
   const countrySpotlightRef = useRef([]);
   const [mapInstance, setMapInstance] = useState(null);
 
+  const [layer, setLayer] = useState(null);
   const flatMode = variant === 'flat';
   const geoLibreMode = variant === 'geolibre';
   const globeMode = !flatMode;
@@ -265,10 +267,12 @@ export default function MapboxGlobeScene({
           const groupZoomLimit = flatMode ? 2.4 : 2.8;
           const groupCount = getPortraitGroupCount(cluster);
           if (groupCount > 1 && map.getZoom() < groupZoomLimit) {
-            map.easeTo({ center: [cluster.lng, cluster.lat], zoom: Math.min(map.getZoom() + (flatMode ? 0.9 : 1.1), 4.2), duration: 650 });
+            const camera = { center: [cluster.lng, cluster.lat], zoom: Math.min(map.getZoom() + (flatMode ? 0.9 : 1.1), 4.2) };
+            if (flatMode) map.flyTo({ ...camera, duration: 1150, curve: 1.5 });
+            else map.easeTo({ ...camera, duration: 650 });
             return;
           }
-          map.flyTo({ center: [cluster.lng, cluster.lat], zoom: Math.max(map.getZoom(), flatMode ? 2.8 : 3.2), duration: 850 });
+          map.flyTo({ center: [cluster.lng, cluster.lat], zoom: Math.max(map.getZoom(), flatMode ? 3.8 : 3.2), duration: flatMode ? 1350 : 850 });
           onMarkerClickRef.current(markerClickSelection(cluster, event));
         },
       });
@@ -448,8 +452,8 @@ export default function MapboxGlobeScene({
   useGlobeFocus(category, flyToTarget, target => {
     mapInstance.flyTo({
       center: target ? [target.lng, target.lat] : mapOptions.center,
-      zoom: target ? (flatMode ? 2.4 : 2.8) : mapOptions.zoom,
-      duration: 900,
+      zoom: target ? (flatMode ? 3.8 : 2.8) : mapOptions.zoom,
+      duration: flatMode ? 1450 : 900,
     });
   }, mapInstance && !countrySpotlightActive);
 
@@ -470,13 +474,13 @@ export default function MapboxGlobeScene({
       ) : (
         <>
           <div ref={containerRef} className="absolute inset-0 z-10 h-full w-full" style={{ touchAction: 'none', overscrollBehavior: 'none' }} />
-          <div ref={overlayRef} className="pointer-events-none absolute inset-0 z-20" />
+          {flatMode && <>
+            <MapLayerCanvas map={mapInstance} layer={layer} locations={sourceLocations} />
+            <MapboxBorders map={mapInstance} />
+            <MapLayerControls layer={layer} onChange={setLayer} />
+          </>}
+          <div hidden={layer === 'Heatmap'} ref={overlayRef} className="pointer-events-none absolute inset-0 z-20" />
         </>
-      )}
-      {flatMode && (
-        <div className={`pointer-events-none absolute left-5 top-5 z-30 rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.18em] uppercase backdrop-blur-md ${darkMode ? 'border border-[#3e5f7b]/42 bg-[#071019]/62 text-[#A7BDCF]' : 'border border-[#96b3cd]/70 bg-white/74 text-[#537190]'}`}>
-          Flat
-        </div>
       )}
     </div>
   );

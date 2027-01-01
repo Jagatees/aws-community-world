@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { sunPosition } from '../src/utils/sunPosition.js';
 import { buildProjection, changeView, focusMarker, initialView, MAP_HEIGHT, MAP_WIDTH, MAX_ZOOM } from '../src/utils/flatMapCamera.js';
 import { buildEarthClusterLevels, buildMinimalClusterLevels } from '../src/utils/globeClusters.js';
 import { builderLocationKey, clusterMembersByCoordinates, getLocationCenter, hasMappedLocation, isValidCoordinate } from '../src/utils/mapCoordinates.js';
@@ -194,4 +195,15 @@ test('pinch keeps the location under the fingers while their midpoint moves', ()
   const view = changeView(initialView(), 3, from, to);
   assert.equal(from.x * view.zoom + view.x, to.x);
   assert.equal(from.y * view.zoom + view.y, to.y);
+});
+
+test('Earth daylight follows UTC longitude, the seasons and the date line', () => {
+  const noon = sunPosition(new Date('2026-03-20T12:00:00Z'));
+  const midnight = sunPosition(new Date('2026-03-20T00:00:00Z'));
+  assert.ok(noon[2] > 0.99 && midnight[2] < -0.99);
+  assert.ok(sunPosition(new Date('2026-03-20T06:00:00Z'))[0] > 0.99);
+  assert.ok(sunPosition(new Date('2026-06-21T12:00:00Z'))[1] > 0.39);
+  assert.ok(sunPosition(new Date('2026-12-21T12:00:00Z'))[1] < -0.39);
+  const before = sunPosition(new Date('2026-03-19T23:59:00Z'));
+  assert.ok(Math.hypot(...before.map((v, i) => v - midnight[i])) < 0.005);
 });

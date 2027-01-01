@@ -271,13 +271,14 @@ function rectanglesOverlap(first, second) {
   );
 }
 
-export default function GlobeScene({ category, members, onMarkerClick, cardOpen, darkMode, flyToTarget, zoomCommand }) {
+export default function GlobeScene({ homePose, category, members, onMarkerClick, cardOpen, darkMode, flyToTarget, zoomCommand }) {
   const containerRef = useRef(null);
   const globeHostRef = useRef(null);
   const markerCanvasRef = useRef(null);
   const sizeRef = useRef({ width: 1, height: 1 });
-  const phiRef = useRef(0);
-  const thetaRef = useRef(0);
+  const initialPose = useRef(homePose);
+  const phiRef = useRef(homePose?.phi ?? 0);
+  const thetaRef = useRef(homePose?.theta ?? 0);
   const scaleRef = useRef(BASE_SCALE);
   const animationRef = useRef(null);
   const projectedMarkersRef = useRef([]);
@@ -456,6 +457,17 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
     };
 
     updateSize();
+    const pose = initialPose.current;
+    if (pose && !reducedMotionQuery.matches) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const radius = rect.height * .4 * getResponsiveScale(BASE_SCALE, rect.width, rect.height);
+      const offsetX = pose.centerX - rect.left - rect.width / 2;
+      const offsetY = pose.centerY - rect.top - rect.height / 2;
+      if (radius > 0) containerRef.current.animate([
+        { transform: 'translate(' + offsetX + 'px,' + offsetY + 'px) scale(' + pose.radius / radius + ')' },
+        { transform: 'none' },
+      ], { duration: 680, easing: 'cubic-bezier(.32,.74,.24,1)' });
+    }
 
     globe = mountCobeGlobe(globeHostRef.current, {
       width: sizeRef.current.width,
@@ -484,7 +496,7 @@ export default function GlobeScene({ category, members, onMarkerClick, cardOpen,
       const renderTime = performance.now();
       const reduced = prefersReducedMotionRef.current;
       const effects = sampleEffects(renderTime, themeRef.current.markerRgb, reduced,
-        !autoRotateEnabledRef.current || scaleRef.current !== BASE_SCALE || !!animationRef.current || labelFocusedRef.current);
+        !!pose || !autoRotateEnabledRef.current || scaleRef.current !== BASE_SCALE || !!animationRef.current || labelFocusedRef.current);
       const theme = { darkMode: themeRef.current.darkMode, markerRgb: effects.rgb };
       const tint = minimalTint(effects.rgb);
       const pointer = reduced ? null : hoverPointRef.current;

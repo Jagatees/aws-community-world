@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import MobileHomeGlobe from './MobileHomeGlobe';
 import HomeSectionCycle from './HomeSectionCycle';
 import HomeSectionPreview from './HomeSectionPreview';
@@ -147,6 +147,31 @@ function AwardBadge({ mobile = false }) {
 }
 
 function MobileSplashHome({ onStart, exiting, activeSection, onSectionChange }) {
+  const pose = useRef(null);
+  const [tilt, setTilt] = useState('off');
+  const [motion, setMotion] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const query = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => { setMotion(!query.matches); setTilt('off'); };
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  async function toggleTilt() {
+    if (tilt === 'on') return setTilt('off');
+    try {
+      const sensor = window.DeviceOrientationEvent;
+      const allowed = !sensor.requestPermission || await sensor.requestPermission() === 'granted';
+      setTilt(allowed ? 'on' : 'denied');
+    } catch { setTilt('denied'); }
+  }
+  function enter() {
+    const rect = pose.current?.element.getBoundingClientRect();
+    const start = rect && pose.current && motion ? {
+      phi: pose.current.phi, theta: pose.current.theta, radius: pose.current.radius,
+      centerX: rect.left + rect.width / 2, centerY: rect.top + pose.current.centerY,
+    } : null;
+    onStart(start);
+  }
   const isEvents = activeSection === 'events';
   const eventMarkers = useMemo(() => isEvents ? getEventMarkers() : [], [isEvents]);
   const content = SECTION_PREVIEWS[activeSection];
@@ -164,7 +189,7 @@ function MobileSplashHome({ onStart, exiting, activeSection, onSectionChange }) 
 
       <main className="mobile-home__main">
         {isGlobe && <div className="mobile-home__globe-stage">
-          <MobileHomeGlobe isEvents={isEvents} eventMarkers={eventMarkers} />
+          <MobileHomeGlobe isEvents={isEvents} eventMarkers={eventMarkers} poseRef={pose} tiltEnabled={motion && tilt === 'on'} />
         </div>}
 
         <div className="mobile-home__copy">
@@ -184,7 +209,12 @@ function MobileSplashHome({ onStart, exiting, activeSection, onSectionChange }) 
           <HomeSectionPreview key={activeSection} section={activeSection} compact stats={COMMUNITY_STATS} />
         </div>}
 
-        <button type="button" className="mobile-home__enter" onClick={onStart}>
+        {isGlobe && motion && window.isSecureContext && window.DeviceOrientationEvent && (
+          <button type="button" className="mobile-home__tilt" aria-pressed={tilt === 'on'} onClick={toggleTilt}>
+            {tilt === 'denied' ? 'Tilt unavailable' : tilt === 'on' ? 'Tilt on' : 'Enable tilt'}
+          </button>
+        )}
+        <button type="button" className="mobile-home__enter" onClick={enter}>
           {content ? content.action : 'Enter the Globe'}
           <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 5l4 4-4 4" /></svg>
         </button>
@@ -234,9 +264,9 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
   const stats = isEvents ? getEventStats() : COMMUNITY_STATS;
   const total = stats.reduce((sum, stat) => sum + (stat.excludeFromTotal ? 0 : stat.count), 0);
 
-  function enterSelectedSection() {
+  function enterSelectedSection(pose) {
     onSectionChange?.(previewSection);
-    onStart();
+    onStart(useMobileHome ? pose : null);
   }
 
   useEffect(() => {
