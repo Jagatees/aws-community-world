@@ -2,6 +2,7 @@
 // location statements are mapped; broad regions never become guessed countries.
 import { readFile, writeFile, rename } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { mergeDirectory, readDirectoryBaseline } from './directory-refresh.mjs';
 
 export const SOURCE_URL = 'https://aws.amazon.com/partners/ambassadors/';
 export const API_URL = 'https://aws.amazon.com/api/dirs/items/search?item.directoryId=partners-cards-interactive-apn-ambassadors-ams&item.locale=en_US&sort_by=item.additionalFields.publishedDate&sort_order=desc&size=1000';
@@ -59,8 +60,9 @@ export function normalizeAmbassadors(payload, verifiedAt) {
     throw new Error('Incomplete AWS directory response; keeping the existing dataset.');
   }
   const records = payload.items.map(({ item, tags = [] }) => {
-    const fields = item.additionalFields;
-    const slug = item.id.split('#').at(-1);
+    const fields = item?.additionalFields;
+    const slug = item?.id?.split('#').at(-1)?.trim();
+    if (!slug || !fields) throw new Error('Invalid Ambassador card; keeping existing data.');
     const title = plainText(fields.title || fields.heading);
     const parts = title.match(/^(.*?)\s*\((.+)\)\s*$/);
     const bio = plainText(fields.bodyBack);
@@ -91,16 +93,18 @@ export function normalizeAmbassadors(payload, verifiedAt) {
 
 async function main() {
   const inputPath = process.argv[2];
-  const payload = inputPath ? JSON.parse(await readFile(inputPath, 'utf8')) : await fetch(API_URL).then((response) => {
+  const baseline = readDirectoryBaseline('aws-ambassadors');
+  const payload = inputPath ? JSON.parse(await readFile(inputPath, 'utf8')) : await fetch(API_URL, { signal: AbortSignal.timeout(30000) }).then((response) => {
     if (!response.ok) throw new Error(`AWS directory returned ${response.status}`);
     return response.json();
   });
-  const verifiedAt = new Date().toISOString().slice(0, 10);
-  const records = normalizeAmbassadors(payload, verifiedAt);
+  const verifiedAt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore' }).format(new Date());
+  const candidates = normalizeAmbassadors(payload, verifiedAt);
+  const records = mergeDirectory('aws-ambassadors', candidates, baseline);
   const tempUrl = new URL(`${DATA_URL.href}.tmp`);
   await writeFile(tempUrl, `${JSON.stringify(records, null, 2)}\n`);
   await rename(tempUrl, DATA_URL);
-  console.log(`${records.length} Ambassadors; ${records.filter((r) => r.country).length} mapped across ${new Set(records.map((r) => r.country).filter(Boolean)).size} countries. Unlocated profiles remain in Directory and Gallery.`);
+  console.log(`AWS Ambassadors: ${candidates.length} live, ${records.length} saved, ${records.filter((r) => r.isNew).length} new, ${records.filter((r) => r.country).length} mapped across ${new Set(records.map((r) => r.country).filter(Boolean)).size} countries.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

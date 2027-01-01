@@ -104,8 +104,8 @@ The community counts reflect the **2 January 2027** refresh. Event, news, and wo
 | AWS Community Builders | 3,043 |
 | AWS User Groups | 624 |
 | AWS Student Builder Groups | 2,253 |
-| Kiro Ambassadors | 7 |
-| Golden Jackets | 68 |
+| Kiro Ambassadors | 9 |
+| Golden Jackets | 81 |
 | Ambassadors | 360 |
 | AWS Community Days | 38 |
 | Kiro Events | 9 |
@@ -115,13 +115,13 @@ The community counts reflect the **2 January 2027** refresh. Event, news, and wo
 | Workshops | 208 |
 | Workshop services and features | 265, including 235 products |
 
-The seven community categories contain **6,614 directory entries**. People can appear in more than one category. The workshop catalog spans 25 categories and nine languages.
+The seven community categories contain **6,629 directory entries**. People can appear in more than one category. The workshop catalog spans 25 categories and nine languages.
 
-Golden Jackets currently has 64 mapped profiles across five countries and includes two labeled alumni. Ambassadors has 134 mapped profiles across 18 countries. For these two categories, the globe counts mapped profiles; Directory and Gallery include profiles without confirmed locations. Golden Jacket recognition does not assert that every certification remains current.
+Golden Jackets currently has 77 mapped profiles across five countries and includes two labeled alumni. AWS Ambassadors has 134 mapped profiles across 18 countries. Directory and Gallery include profiles without confirmed locations. Golden Jacket recognition does not assert that every certification remains current.
 
 Counts reflect the checked-in JSON files and change as refresh scripts are run.
 
-The [January 2027 refresh](docs/monthly-community-refresh-2027-01-01.md) added one Community Builder and 627 Student Builder Groups. New records have a `NEW` badge over their marker or portrait, including in grouped markers, Minimal, Gallery, Directory, and profile details. The badge marks entries first seen in that directory during the monthly refresh.
+The [January 2027 refresh](docs/monthly-community-refresh-2027-01-01.md) added one Community Builder, 627 Student Builder Groups, 13 Golden Jackets and two Kiro Ambassadors. The `NEW` badge marks entries first seen in each directory during the monthly refresh. Use the new arrivals filter in any of the seven directories to browse them.
 
 ## Tech stack
 
@@ -198,7 +198,12 @@ Do not commit `.env.local`; it is ignored by Git.
 | `npm run test:globe` | Check map coordinates, clusters, summaries, search and directory recovery |
 | `npm run test:globe:browser` | Test the running globe in Playwright, including touch, keyboard, interrupted downloads and WebGL recovery |
 | `npm run scrape` | Run the community scraping entry script |
-| `npm run update:community-data` | Refresh community directories, enrich profiles, geocode new locations, and rebuild Community Builder summaries |
+| `npm run update:community-data` | Refresh all seven directories, enrich profiles, geocode new locations, and rebuild Community Builder summaries |
+| `npm run update:builder-center` | Refresh only Heroes, Community Builders, User Groups and Student Builder Groups |
+| `npm run update:recognition` | Refresh only Kiro Ambassadors, AWS Ambassadors and Golden Jackets |
+| `npm run update:kiro-ambassadors` | Check documented Kiro Ambassadors and discover public role disclosures |
+| `npm run test:recognition` | Verify evidence checks, identities, locations, pagination and badges |
+| `npm run video:community` | Render [monthly video previews](presentation/community-clips/README.md) for X, LinkedIn, YouTube and Shorts after building |
 | `npm run update:builder-profiles` | Refresh optional public social links from Builder profiles |
 | `npm run update:news` | Refresh the Builder Center latest and trending feeds |
 | `npm run update:builder-events` | Refresh published Builder Center events and cache approximate city coordinates |
@@ -229,6 +234,10 @@ node scripts/test-earth-clusters.mjs
 Set `COMMUNITY_TEST_URL` to use a different local server. Additional dataset-specific checks are described below and in [`scripts`](scripts).
 
 ## Data pipeline
+
+For monthly runs, start with a clean worktree. In PowerShell, set `$env:COMMUNITY_DATA_BASELINE_REF = git rev-parse HEAD` once before the first update. Keep that value through retries so the same arrivals receive badges. Run `npm run update:community-data`, `npm run test:recognition`, `npm run test:globe` and `npm run build`. Run `node scripts/test-recognition-arrivals-ui.mjs` against a Vite dev server to exercise desktop and mobile filters.
+
+Kiro coverage is partial. The updater checks [Kiro’s launch article](https://kiro.dev/blog/introducing-kiro-ambassadors/), pages through AWS Builder Center profile search and checks explicit first-person role disclosures. It keeps previous verified profiles when they disappear from search. Each new listing links to the source of its recognition. A missing location stays off the map.
 
 Community directory pins can be approximate city or country centers. The coordinate cache includes city matches from [GeoNames](https://www.geonames.org/), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Entries with a `geonameId` use the corresponding city center or an existing local geocode checked against that city. The cache also includes country centers calculated from [World Atlas](https://github.com/topojson/world-atlas). See [map verification](docs/sbg-map-performance.md) for the offline refresh and browser checks.
 
@@ -263,7 +272,7 @@ Identity comparisons use stable public IDs where available and normalized names 
 
 The [Update Community Feeds workflow](.github/workflows/update-builder-news.yml) runs daily at **01:00 UTC (09:00 Singapore time)** and can also be triggered manually. It refreshes Builder Center news, Kiro events and Insights history, Builder Center events, and the workshop catalog. It validates the production build before committing and pushing changed feed data and associated caches.
 
-Community directories, Ambassadors, Golden Jackets, and learning paths are refreshed manually with their respective commands. Builder Lofts is a curated dataset.
+The monthly directory refresh runs through a local Codex automation. It prepares a review branch and local video exports. Learning paths have a separate manual command. Builder Lofts is a curated dataset.
 
 ## Project structure
 

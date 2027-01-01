@@ -1,68 +1,5 @@
 [
   {
-    "id": "kiro-ambassador-eric-gozippy",
-    "name": "Eric (GoZippy)",
-    "avatarUrl": "/ambassadors/eric-gozippy.jpg",
-    "profileUrl": "https://www.linkedin.com/in/gozippy/",
-    "location": "Wichita, Kansas, United States",
-    "lat": 37.6872,
-    "lng": -97.3301
-  },
-  {
-    "id": "kiro-ambassador-james-gabriele-torzar",
-    "name": "James Gabriele Torzar",
-    "avatarUrl": "",
-    "profileUrl": "https://www.linkedin.com/in/4regab",
-    "location": "Philippines",
-    "lat": 12.8797,
-    "lng": 121.774
-  },
-  {
-    "avatarUrl": "",
-    "id": "kiro-ambassador-asad-mohiuddin",
-    "name": "Asad Mohiuddin",
-    "profileUrl": "https://www.linkedin.com/in/asadmohiuddin99/",
-    "location": "United Kingdom",
-    "country": "United Kingdom",
-    "lat": 55.3781,
-    "lng": -3.436,
-    "coordinatePrecision": "country",
-    "sourceUrl": "https://kiro.dev/blog/introducing-kiro-ambassadors/",
-    "locationSourceUrl": "https://uk.linkedin.com/in/asadmohiuddin99",
-    "verifiedAt": "2026-09-06"
-  },
-  {
-    "avatarUrl": "",
-    "id": "kiro-ambassador-gilang-ilsan-tama-lubis",
-    "name": "Gilang Ilsan Tama Lubis",
-    "profileUrl": "https://www.linkedin.com/in/gilang-ilsan-tama-lubis-39a24a122/",
-    "location": "South Tangerang, Indonesia",
-    "country": "Indonesia",
-    "lat": -6.2886,
-    "lng": 106.7179,
-    "coordinatePrecision": "city",
-    "sourceUrl": "https://id.linkedin.com/in/gilang-ilsan-tama-lubis-39a24a122",
-    "locationSourceUrl": "https://id.linkedin.com/in/gilang-ilsan-tama-lubis-39a24a122",
-    "socialLinks": {
-      "github": "https://github.com/AlleyBo55"
-    },
-    "verifiedAt": "2026-09-06"
-  },
-  {
-    "avatarUrl": "",
-    "id": "kiro-ambassador-sergio-dennis-rodriguez-inclan",
-    "name": "Sergio Dennis Rodríguez Inclán",
-    "profileUrl": "https://www.linkedin.com/in/srinclan/",
-    "location": "Bolivia",
-    "country": "Bolivia",
-    "lat": -16.2902,
-    "lng": -63.5887,
-    "coordinatePrecision": "country",
-    "sourceUrl": "https://www.linkedin.com/posts/srinclan_buildwithkiro-kiroambassador-aws-activity-7485706754438189056-a4GV",
-    "locationSourceUrl": "https://www.linkedin.com/posts/srinclan_buildwithkiro-kiroambassador-aws-activity-7485706754438189056-a4GV",
-    "verifiedAt": "2026-09-06"
-  },
-  {
     "avatarUrl": "https://avatars.builderprofile.aws.dev/2ad9bDW6QZ8TPINtJeYCJ9OrAVl.webp",
     "id": "kiro-ambassador-alejandro-lazaro-chueca",
     "name": "Alejandro Lázaro Chueca",
@@ -81,10 +18,96 @@
       "devto": "https://dev.to/alazaroc",
       "blog": "https://www.playingaws.com/"
     },
-    "verifiedAt": "2026-09-06"
+    "verifiedAt": "2026-09-06",
+    "isNew": false
+  },
+  {
+    "avatarUrl": "https://avatars.builderprofile.aws.dev/3NsNpRB5yaMq3nbdZiWHtgpM5EW.webp",
+    "id": "kiro-ambassador-asad-mohiuddin",
+    "name": "Asad Mohiuddin",
+    "profileUrl": "https://www.linkedin.com/in/asadmohiuddin99/",
+    "location": "United Kingdom",
+    "country": "United Kingdom",
+    "lat": 55.3781,
+    "lng": -3.436,
+    "coordinatePrecision": "country",
+    "sourceUrl": "https://kiro.dev/blog/introducing-kiro-ambassadors/",
+    "locationSourceUrl": "https://uk.linkedin.com/in/asadmohiuddin99",
+    "verifiedAt": "2027-01-02",
+    "builderProfileUrl": "https://builder.aws.com/community/@asadmohiuddin",
+    "sourceLabel": "Kiro launch article",
+    "isNew": false
+  },
+  {
+    "id": "kiro-ambassador-eric-gozippy",
+    "name": "Eric (GoZippy)",
+    "avatarUrl": "/ambassadors/eric-gozippy.jpg",
+    "profileUrl": "https://www.linkedin.com/in/gozippy/",
+    "location": "Wichita, Kansas, United States",
+    "lat": 37.6872,
+    "lng": -97.3301,
+    "isNew": false
   },
   {
     "avatarUrl": "",
+    "id": "kiro-ambassador-gilang-ilsan-tama-lubis",
+    "name": "Gilang Ilsan Tama Lubis",
+    "profileUrl": "https://www.linkedin.com/in/gilang-ilsan-tama-lubis-39a24a122/",
+    "location": "South Tangerang, Indonesia",
+    "country": "Indonesia",
+    "lat": -6.2886,
+    "lng": 106.7179,
+    "coordinatePrecision": "city",
+    "sourceUrl": "https://id.linkedin.com/in/gilang-ilsan-tama-lubis-39a24a122",
+    "locationSourceUrl": "https://id.linkedin.com/in/gilang-ilsan-tama-lubis-39a24a122",
+    "socialLinks": {
+      "github": "https://github.com/AlleyBo55"
+    },
+    "verifiedAt": "2026-09-06",
+    "isNew": false
+  },
+  {
+    "id": "kiro-ambassador-james-gabriele-torzar",
+    "name": "James Gabriele Torzar",
+    "avatarUrl": "https://avatars.builderprofile.aws.dev/3OFBhTwZ4QfRX8X6XD4IejRMRAe.webp",
+    "profileUrl": "https://www.linkedin.com/in/4regab",
+    "location": "Philippines",
+    "lat": 12.8797,
+    "lng": 121.774,
+    "builderProfileUrl": "https://builder.aws.com/community/@jamesgabriele",
+    "socialLinks": {
+      "linkedin": "https://www.linkedin.com/in/4regab/"
+    },
+    "country": "Philippines",
+    "coordinatePrecision": "country",
+    "locationSourceUrl": "https://builder.aws.com/community/@jamesgabriele",
+    "sourceUrl": "https://kiro.dev/blog/introducing-kiro-ambassadors/",
+    "sourceLabel": "Kiro launch article",
+    "verifiedAt": "2027-01-02",
+    "isNew": false
+  },
+  {
+    "id": "kiro-ambassador-builder-paolol",
+    "name": "Paolo Latella",
+    "avatarUrl": "https://avatars.builderprofile.aws.dev/2dSS3lr28x30VWIjlVxuZ3qvXZj.webp",
+    "profileUrl": "https://www.linkedin.com/in/paololatella/",
+    "builderProfileUrl": "https://builder.aws.com/community/@paolol",
+    "socialLinks": {
+      "linkedin": "https://www.linkedin.com/in/paololatella/"
+    },
+    "country": "Italy",
+    "location": "Italy",
+    "lat": 42.6384261,
+    "lng": 12.674297,
+    "coordinatePrecision": "country",
+    "locationSourceUrl": "https://builder.aws.com/community/@paolol",
+    "sourceUrl": "https://builder.aws.com/community/@paolol",
+    "sourceLabel": "AWS Builder Center profile",
+    "verifiedAt": "2027-01-02",
+    "isNew": true
+  },
+  {
+    "avatarUrl": "https://avatars.builderprofile.aws.dev/3D4ggCPpfr9XqbMdvHfIhKVMObN.webp",
     "id": "kiro-ambassador-ricardo-gulias",
     "name": "Ricardo Gulias",
     "profileUrl": "https://www.linkedin.com/in/gulias/",
@@ -93,8 +116,51 @@
     "lat": -23.5505,
     "lng": -46.6333,
     "coordinatePrecision": "city",
-    "sourceUrl": "https://builder.aws.com/content/3D6DxKr47HkYZkCY7d2efzYTu1B/no-more-surprise-bills-what-cloudfronts-flatrate-pricing-really-changes",
+    "sourceUrl": "https://builder.aws.com/community/@gulias",
     "locationSourceUrl": "https://br.linkedin.com/in/gulias",
-    "verifiedAt": "2026-09-06"
+    "verifiedAt": "2027-01-02",
+    "builderProfileUrl": "https://builder.aws.com/community/@gulias",
+    "socialLinks": {
+      "linkedin": "https://www.linkedin.com/in/gulias"
+    },
+    "sourceLabel": "AWS Builder Center profile",
+    "isNew": false,
+    "previousSourceUrls": [
+      "https://builder.aws.com/content/3D6DxKr47HkYZkCY7d2efzYTu1B/no-more-surprise-bills-what-cloudfronts-flatrate-pricing-really-changes"
+    ]
+  },
+  {
+    "id": "kiro-ambassador-dev-3201672",
+    "name": "Robert Willson",
+    "avatarUrl": "",
+    "profileUrl": "https://dev.to/robert_willson",
+    "location": "Tokyo, Japan",
+    "country": "Japan",
+    "coordinatePrecision": "city",
+    "lat": 35.6768601,
+    "lng": 139.7638947,
+    "locationSourceUrl": "https://jp.linkedin.com/in/robertwillson",
+    "socialLinks": {
+      "linkedin": "https://www.linkedin.com/in/robertwillson/"
+    },
+    "sourceUrl": "https://dev.to/robert_willson/stop-babysitting-your-agents-run-a-team-with-kiro-crew-13bm",
+    "sourceLabel": "Author disclosure on DEV",
+    "verifiedAt": "2027-01-02",
+    "isNew": true
+  },
+  {
+    "avatarUrl": "",
+    "id": "kiro-ambassador-sergio-dennis-rodriguez-inclan",
+    "name": "Sergio Dennis Rodríguez Inclán",
+    "profileUrl": "https://www.linkedin.com/in/srinclan/",
+    "location": "Bolivia",
+    "country": "Bolivia",
+    "lat": -16.2902,
+    "lng": -63.5887,
+    "coordinatePrecision": "country",
+    "sourceUrl": "https://www.linkedin.com/posts/srinclan_buildwithkiro-kiroambassador-aws-activity-7485706754438189056-a4GV",
+    "locationSourceUrl": "https://www.linkedin.com/posts/srinclan_buildwithkiro-kiroambassador-aws-activity-7485706754438189056-a4GV",
+    "verifiedAt": "2026-09-06",
+    "isNew": false
   }
 ]

@@ -34,4 +34,14 @@ export const ICON_VIEW_CATEGORIES = new Set(['heroes', 'community-builders', 'us
 export const EVENT_CATEGORIES = new Set(['builder-events', 'kiro-events', 'community-days', 'builder-lofts', 'news']);
 export const TIMED_EVENT_CATEGORIES = new Set(['builder-events', 'kiro-events', 'community-days']);
 export const EVENT_TOOLBAR_CATEGORIES = new Set(['builder-events', 'kiro-events']);
-export const NEW_ARRIVAL_CATEGORIES = new Set(['heroes', 'community-builders', 'user-groups', 'cloud-clubs']);
+// Spell out both ambassador programs in the arrivals panel and screen reader controls.
+export const NEW_ARRIVAL_LABELS = {
+  heroes: 'AWS Heroes',
+  'community-builders': CATEGORY_LABELS['community-builders'],
+  'user-groups': CATEGORY_LABELS['user-groups'],
+  'cloud-clubs': CATEGORY_LABELS['cloud-clubs'],
+  'kiro-ambassadors': 'Kiro Ambassadors',
+  'golden-jackets': CATEGORY_LABELS['golden-jackets'],
+  'aws-ambassadors': 'AWS Ambassadors',
+};
+export const NEW_ARRIVAL_CATEGORIES = new Set(Object.keys(NEW_ARRIVAL_LABELS));

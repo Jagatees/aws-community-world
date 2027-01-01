@@ -360,13 +360,13 @@ export default function MobileNavigation({
                   </button>
 
                   {canShowNewArrivals && (
-                    <button type="button" onClick={onNewOnlyToggle} aria-pressed={newOnly}>
+                    <button type="button" onClick={() => { onNewOnlyToggle(); setOpenPanel(null); }} aria-pressed={newOnly}>
                       <span className="mobile-preference-icon">
                         <SparkleIcon size={20} weight="fill" aria-hidden="true" />
                       </span>
                       <span>
                         <strong>{newOnly ? 'Show everyone' : `Show new arrivals (${newMemberCount})`}</strong>
-                        <small>{newOnly ? 'Remove the new-arrivals filter' : 'See who recently joined'}</small>
+                        <small>{newOnly ? 'Remove the new-arrivals filter' : 'See entries added to this directory'}</small>
                       </span>
                       {newOnly && <CheckIcon size={18} weight="bold" aria-hidden="true" />}
                     </button>

@@ -48,7 +48,7 @@ function DirectoryCard({ item, category, darkMode, onSelect }) {
     ? item.authorName || 'AWS Builder Center'
     : item.heroType || item.builderType || item.tag || CATEGORY_LABELS[item.category] || CATEGORY_LABELS[category];
   const leaders = (item.ledBy ?? []).map((leader) => leader?.name).filter(Boolean);
-  const secondary = leaders.length > 0 ? `Led by ${leaders.join(', ')}` : item.location || (['aws-ambassadors', 'golden-jackets'].includes(category) ? 'Country not confirmed' : '');
+  const secondary = leaders.length > 0 ? `Led by ${leaders.join(', ')}` : item.location || (['kiro-ambassadors', 'aws-ambassadors', 'golden-jackets'].includes(category) ? 'Country not confirmed' : '');
   const cardBg = darkMode ? 'rgba(12, 21, 31, 0.76)' : 'rgba(255, 255, 255, 0.9)';
   const border = darkMode ? 'rgba(62, 95, 123, 0.38)' : 'rgba(160, 187, 212, 0.62)';
   const heading = darkMode ? '#FFFFFF' : '#0F1923';

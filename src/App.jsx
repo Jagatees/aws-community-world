@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useCallback, useEffect, useMemo, useDeferredValue, useRef } from 'react';
-import { CATEGORY_COLORS, CATEGORY_LABELS, VALID_CATEGORIES, ICON_VIEW_CATEGORIES, EVENT_CATEGORIES, TIMED_EVENT_CATEGORIES, EVENT_TOOLBAR_CATEGORIES, NEW_ARRIVAL_CATEGORIES } from './utils/categoryMeta';
+import { CATEGORY_COLORS, CATEGORY_LABELS, VALID_CATEGORIES, ICON_VIEW_CATEGORIES, EVENT_CATEGORIES, TIMED_EVENT_CATEGORIES, EVENT_TOOLBAR_CATEGORIES, NEW_ARRIVAL_CATEGORIES, NEW_ARRIVAL_LABELS } from './utils/categoryMeta';
 import LoadingState from './components/LoadingState';
 import { SparkleIcon } from '@phosphor-icons/react';
 import Header from './components/Header';
@@ -502,6 +502,8 @@ export default function App() {
   const resolvedFlyToTarget = nearMeTarget ?? flyToTarget;
 
   const displayedMembers = isListView || isCalendarView || isIconView ? directoryMembers : filteredMembers;
+  const showMappedCount = activeCategory === 'aws-ambassadors' || activeCategory === 'golden-jackets'
+    || (activeCategory === 'kiro-ambassadors' && directoryMembers.length !== filteredMembers.length);
   const newMemberCount = isCommunityBuilderView && !loadFullCommunityBuilders
     ? (communityBuilderMeta.newTotal ?? 0)
     : members.filter((member) => member.isNew).length;
@@ -1417,10 +1419,10 @@ export default function App() {
                 </div>
               )}
 
-              {['aws-ambassadors', 'golden-jackets'].includes(activeCategory) && !isListView && !isIconView && !loading && (
+              {showMappedCount && !isListView && !isIconView && !loading && (
                 <div className="absolute left-4 top-4 z-10 max-w-[min(280px,calc(100%-2rem))] rounded-xl border p-3 text-xs leading-5" style={{ background: viewControlBg, borderColor: viewControlBorder, color: styleControlText }}>
                   <strong>{CATEGORY_LABELS[activeCategory]} · {filteredMembers.length} mapped / {directoryMembers.length} profiles</strong>
-                  <p>{activeCategory === 'golden-jackets' ? 'A growing directory of documented recipients. Pins show approximate locations; all profiles are in the directory.' : 'Pins show approximate countries. Profiles without confirmed locations are in the directory.'}</p>
+                  <p>{activeCategory === 'golden-jackets' ? 'A growing directory of documented recipients. Pins show approximate locations; all profiles are in the directory.' : 'Pins show approximate locations. Profiles without confirmed locations are in the directory.'}</p>
                   <button type="button" className="mt-1 font-semibold underline underline-offset-2" onClick={() => handleDesignChange('list')}>Open directory</button>
                 </div>
               )}
@@ -1443,7 +1445,7 @@ export default function App() {
                 </div>
               )}
 
-              {!isExperimentalView && !['aws-ambassadors', 'golden-jackets'].includes(activeCategory) && <div
+              {!isExperimentalView && !showMappedCount && <div
                 className={`${isListView || isIconView ? 'hidden' : ''} absolute top-4 left-4 z-20 pointer-events-none`}
                 style={{
                   background: darkMode ? 'rgba(8, 16, 24, 0.78)' : 'rgba(255, 255, 255, 0.86)',
@@ -1641,7 +1643,7 @@ export default function App() {
                             touchAction: 'manipulation',
                             whiteSpace: 'nowrap',
                           }}
-                          aria-label={`${newOnly ? 'Show all' : 'Show'} new ${CATEGORY_LABELS[activeCategory] ?? 'community members'}`}
+                          aria-label={`${newOnly ? 'Show all' : 'Show new'} ${NEW_ARRIVAL_LABELS[activeCategory]}`}
                           aria-pressed={newOnly}
                         >
                           <SparkleIcon size={14} weight="fill" aria-hidden="true" />

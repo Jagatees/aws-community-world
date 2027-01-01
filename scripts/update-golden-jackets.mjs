@@ -3,13 +3,14 @@ import { readFile, writeFile, rename } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { API_URL, normalizeAmbassadors } from './update-aws-ambassadors.mjs';
+import { mergeDirectory, readDirectoryBaseline } from './directory-refresh.mjs';
 
 const COMMUNITY_URL = 'https://goldenjacketsbrazil.com/';
 const DATA_URL = new URL('../src/data/golden-jackets.json', import.meta.url);
 
 // Reviewed, explicit recipient statements from AWS's Ambassador biographies.
 // Certification counts alone, aspirations and mentions of other recipients do
-// not qualify. Changed text removes the record until it can be reviewed again.
+// not qualify. Flag changed text for review without dropping prior recognition.
 const AWS_RECIPIENTS = {
   'donghee-kim': 'AWS 13x Certified professional (Golden Jacket)',
   'prabhu-jayaseelan': 'recipient of the AWS Golden Jacket',
@@ -41,26 +42,41 @@ export async function parseCommunityDirectory(html) {
     // Parse inert HTML: no remote scripts, forms, or media are executed.
     return await page.evaluate((source) => {
       const doc = new DOMParser().parseFromString(source, 'text/html');
+      // The page has stale pre-rendered totals. Check the numbered cards in
+      // each directory independently, excluding challengers and rising members.
+      for (const section of ['members', 'alumni']) {
+        const cards = [...doc.querySelectorAll(`#${section} .member-card`)];
+        const numbers = cards.map((card) => card.querySelector('.card-number')?.textContent.trim());
+        if (!cards.length || (numbers.some(Boolean) && numbers.some((label, index) => label !== `#${index + 1}`))) {
+          throw new Error(`Incomplete Golden Jackets Brazil ${section} directory`);
+        }
+      }
       return [...doc.querySelectorAll('#members .member-card, #alumni .member-card')].map((card) => ({
         name: card.querySelector('h3')?.textContent.trim(),
         location: card.querySelector('.location')?.textContent.trim(),
         avatar: card.querySelector('img.photo')?.getAttribute('src'),
         profile: card.querySelector('.socials a')?.getAttribute('href'),
-        alumni: card.closest('section')?.id === 'alumni',
+        alumni: Boolean(card.closest('#alumni')),
         tags: [...card.querySelectorAll('.tag')].map((tag) => tag.textContent.trim()),
       }));
     }, html);
   } finally { await browser.close(); }
 }
 
-export function buildGoldenJackets(awsPayload, communityRows, geoCache, checkedAt) {
+export function buildGoldenJackets(awsPayload, communityRows, geoCache, checkedAt, flagBiography) {
   const ambassadors = normalizeAmbassadors(awsPayload, checkedAt);
   const byId = new Map(ambassadors.map((record) => [record.id.replace('aws-ambassadors-', ''), record]));
   const records = new Map();
   for (const { item } of awsPayload.items) {
     const slug = item.id.split('#').at(-1);
     const evidence = AWS_RECIPIENTS[slug];
-    if (!evidence || !plainText(item.additionalFields.bodyBack).includes(evidence)) continue;
+    const biography = plainText(item.additionalFields.bodyBack);
+    if (!evidence || !biography.includes(evidence)) {
+      if (evidence || /\bgold(?:en)?[ -]jacket\b/i.test(biography)) {
+        flagBiography?.(slug);
+      }
+      continue;
+    }
     const ambassador = byId.get(slug);
     records.set(identity(ambassador.name), {
       ...ambassador, id: `golden-jackets-${slug}`, relatedProfileId: ambassador.id,
@@ -120,16 +136,21 @@ async function fetchText(url) {
 }
 async function main() {
   const [awsPath, communityPath] = process.argv.slice(2);
+  const baseline = readDirectoryBaseline('golden-jackets');
   const [awsText, communityHtml, geoText] = await Promise.all([
     awsPath ? readFile(awsPath, 'utf8') : fetchText(API_URL),
     communityPath ? readFile(communityPath, 'utf8') : fetchText(COMMUNITY_URL),
     readFile(new URL('./.geo-cache.json', import.meta.url), 'utf8'),
   ]);
   const rows = await parseCommunityDirectory(communityHtml);
-  const records = buildGoldenJackets(JSON.parse(awsText), rows, JSON.parse(geoText), new Date().toISOString().slice(0, 10));
+  const checkedAt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore' }).format(new Date());
+  const candidates = buildGoldenJackets(JSON.parse(awsText), rows, JSON.parse(geoText), checkedAt, (slug) => {
+    console.warn(`Review Golden Jacket evidence for ${slug} before accepting a new biography statement.`);
+  });
+  const records = mergeDirectory('golden-jackets', candidates, baseline);
   const tempUrl = new URL(`${DATA_URL.href}.tmp`);
   await writeFile(tempUrl, `${JSON.stringify(records, null, 2)}\n`);
   await rename(tempUrl, DATA_URL);
-  console.log(`${records.length} documented Golden Jacket recipients; ${records.filter((r) => r.country).length} mapped across ${new Set(records.map((r) => r.country).filter(Boolean)).size} countries; ${records.filter((r) => r.recognitionStatus === 'alumni').length} alumni. This is a growing directory, not a global census.`);
+  console.log(`Golden Jackets: ${candidates.length} live, ${records.length} saved, ${records.filter((r) => r.isNew).length} new, ${records.filter((r) => r.country).length} mapped across ${new Set(records.map((r) => r.country).filter(Boolean)).size} countries, ${records.filter((r) => r.recognitionStatus === 'alumni').length} alumni.`);
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

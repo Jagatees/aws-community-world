@@ -1,18 +1,12 @@
 import { useState } from 'react';
 import { hasMappedLocation } from '../utils/mapCoordinates';
+import { NEW_ARRIVAL_LABELS } from '../utils/categoryMeta';
 import { MapPinIcon, SparkleIcon, XIcon } from '@phosphor-icons/react';
 import {
   getMemberBadgeLabel,
   getMemberCountryFlagUrl,
   getMemberImage,
 } from '../utils/memberMarkers';
-
-const CATEGORY_LABELS = {
-  heroes: 'AWS Heroes',
-  'community-builders': 'Community Builders',
-  'user-groups': 'User Groups',
-  'cloud-clubs': 'Student Builder Groups',
-};
 
 function ArrivalAvatar({ member, darkMode }) {
   const [failed, setFailed] = useState(false);
@@ -61,7 +55,7 @@ export default function NewArrivalsPanel({
       className="new-arrivals-panel"
       style={{ background: surface, borderColor: border, color: text }}
       role="region"
-      aria-label={`New ${CATEGORY_LABELS[category] ?? 'community members'}`}
+      aria-label={`New ${NEW_ARRIVAL_LABELS[category] ?? 'community members'}`}
     >
       <header className="new-arrivals-header">
         <div className="new-arrivals-heading-icon" aria-hidden="true">
@@ -69,7 +63,7 @@ export default function NewArrivalsPanel({
         </div>
         <div className="min-w-0 flex-1">
           <h2>New this month</h2>
-          <p>{CATEGORY_LABELS[category] ?? 'Community'} · {loading ? 'Loading' : `${members.length} found`}</p>
+          <p>{NEW_ARRIVAL_LABELS[category] ?? 'Community'} · {loading ? 'Loading' : `${members.length} found`}</p>
         </div>
         <button
           type="button"
@@ -97,7 +91,7 @@ export default function NewArrivalsPanel({
             <span>Try another community category.</span>
           </div>
         ) : members.map((member) => {
-            const canLocate = hasMappedLocation(member);
+          const canLocate = hasMappedLocation(member);
 
           return (
             <article
