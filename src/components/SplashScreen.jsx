@@ -1,3 +1,4 @@
+import RecapButton from './RecapButton';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import MobileHomeGlobe from './MobileHomeGlobe';
 import HomeSectionCycle from './HomeSectionCycle';
@@ -146,7 +147,7 @@ function AwardBadge({ mobile = false }) {
   );
 }
 
-function MobileSplashHome({ onStart, exiting, activeSection, onSectionChange }) {
+function MobileSplashHome({ onRecap, onStart, exiting, activeSection, onSectionChange }) {
   const pose = useRef(null);
   const [tilt, setTilt] = useState('off');
   const [motion, setMotion] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -194,7 +195,10 @@ function MobileSplashHome({ onStart, exiting, activeSection, onSectionChange }) 
 
         <div className="mobile-home__copy">
           <AwardBadge mobile />
-          <span className="mobile-home__eyebrow">AWS</span>
+          <div className="mobile-recap-row">
+            <span className="mobile-home__eyebrow">AWS</span>
+            <RecapButton onOpen={onRecap} />
+          </div>
           <h1 id="mobile-home-title">
             <HomeSectionCycle mobile activeSection={activeSection} onChange={onSectionChange} />
             <span> Globe</span>
@@ -254,7 +258,7 @@ function MobileSplashHome({ onStart, exiting, activeSection, onSectionChange }) 
   );
 }
 
-export default function SplashScreen({ onStart, exiting, activeSection = 'community', onSectionChange }) {
+export default function SplashScreen({ onRecap, onStart, exiting, activeSection = 'community', onSectionChange }) {
   const [previewSection, setPreviewSection] = useState(activeSection);
   const [showGlobe, setShowGlobe] = useState(false);
   const [useMobileHome, setUseMobileHome] = useState(() => window.matchMedia(MOBILE_HOME_QUERY).matches);
@@ -303,6 +307,7 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
   if (useMobileHome) {
     return (
       <MobileSplashHome
+        onRecap={onRecap}
         onStart={enterSelectedSection}
         exiting={exiting}
         activeSection={previewSection}
@@ -330,6 +335,7 @@ export default function SplashScreen({ onStart, exiting, activeSection = 'commun
         }}
       />
 
+      <RecapButton onOpen={onRecap} />
       {/* Left panel */}
       <div
         className="splash-summary relative z-10 flex flex-col px-10 lg:px-16 xl:px-20"

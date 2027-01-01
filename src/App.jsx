@@ -204,6 +204,8 @@ function getWebGlVersion() {
   }
 }
 
+const Recap2026 = lazy(() => import('./components/Recap2026'));
+const recapHash = '#recap-2026';
 const loadCobeGlobeScene = () => import('./components/GlobeScene');
 const CobeGlobeScene = lazy(loadCobeGlobeScene);
 const ClassicGlobeScene = lazy(() => import('./components/ClassicGlobeScene'));
@@ -218,6 +220,21 @@ const GeoLibreScene = lazy(() => import('./components/GeoLibreScene'));
 
 export default function App() {
   const [routeState] = useState(() => getRouteStateFromUrl());
+  const [showRecap, setShowRecap] = useState(() => window.location.hash === recapHash);
+  useEffect(() => {
+    const sync = () => setShowRecap(window.location.hash === recapHash);
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+  function openRecap() {
+    setShowRecap(true);
+  }
+  function closeRecap() {
+    setShowRecap(false);
+    if (window.location.hash === recapHash) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
+  }
   const [showSplash, setShowSplash] = useState(!routeState.hasShareState);
   const [homePose, setHomePose] = useState(null);
   const [splashExiting, setSplashExiting] = useState(false);
@@ -938,6 +955,7 @@ export default function App() {
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
         <Header
+          onRecap={showSplash ? undefined : openRecap}
           darkMode={isScrapbookView ? true : darkMode}
           activeSection={activeSection}
           onSectionChange={handleSectionChange}
@@ -1722,10 +1740,17 @@ export default function App() {
       </div>
     </div>
 
+    {showRecap && (
+      <LoadablePanel label="the 2026 recap" onClose={closeRecap} closeLabel="Close recap"
+        pending={<LoadingState message="Opening the 2026 recap..." />}>
+        <Recap2026 onClose={closeRecap} />
+      </LoadablePanel>
+    )}
     {showSplash && (
       <LoadablePanel label="the introduction" onClose={handleSplashStart} closeLabel="Enter the globe"
         pending={<LoadingState message="Opening AWS Community World..." />}>
         <SplashScreen
+          onRecap={openRecap}
           onStart={handleSplashStart}
           exiting={splashExiting}
           activeSection={activeSection}

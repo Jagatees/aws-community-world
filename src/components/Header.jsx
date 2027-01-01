@@ -1,15 +1,17 @@
+import RecapButton from './RecapButton';
 import { useEffect, useRef, useState } from 'react';
 import { GLOBE_MODES } from '../config/sections';
 import './Header.css';
 
 /**
  * @param {{
+ *   onRecap?: () => void,
  *   darkMode: boolean,
  *   activeSection: 'community' | 'events' | 'workshops' | 'scrapbook' | 'insights' | 'experimental',
  *   onSectionChange: (section: 'community' | 'events' | 'workshops' | 'scrapbook' | 'insights' | 'experimental') => void,
  * }} props
  */
-export default function Header({ darkMode, activeSection, onSectionChange }) {
+export default function Header({ onRecap, darkMode, activeSection, onSectionChange }) {
   const [repoStats, setRepoStats] = useState({ stars: 6, forks: 3 });
   const [modeMenuOpen, setModeMenuOpen] = useState(false);
   const modeMenuRef = useRef(null);
@@ -122,6 +124,8 @@ export default function Header({ darkMode, activeSection, onSectionChange }) {
       </span>
 
       <div className="header-spacer flex-1" />
+
+      {onRecap && <RecapButton onOpen={onRecap} />}
 
       {/* Pluro.live workshop tool link */}
       <a
