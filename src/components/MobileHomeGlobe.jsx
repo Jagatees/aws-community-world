@@ -63,7 +63,7 @@ function getResponsiveGlobeScale(width, height, centered) {
   return Math.min(MAX_GLOBE_SCALE, scaleForWidth);
 }
 
-function projectMarker([latitude, longitude], phi, width, height, globeScale, offsetRatio) {
+function projectMarker([latitude, longitude], phi, width, height, globeScale, offsetRatio, theta) {
   const latitudeRadians = latitude * Math.PI / 180;
   const longitudeRadians = longitude * Math.PI / 180;
   const cosLatitude = Math.cos(latitudeRadians);
@@ -72,8 +72,8 @@ function projectMarker([latitude, longitude], phi, width, height, globeScale, of
   const worldZ = -cosLatitude * Math.sin(longitudeRadians);
   const cosPhi = Math.cos(phi);
   const sinPhi = Math.sin(phi);
-  const cosTheta = Math.cos(GLOBE_THETA);
-  const sinTheta = Math.sin(GLOBE_THETA);
+  const cosTheta = Math.cos(theta);
+  const sinTheta = Math.sin(theta);
 
   const viewX = worldX * cosPhi + worldZ * sinPhi;
   const viewY = worldX * sinPhi * sinTheta + worldY * cosTheta - worldZ * cosPhi * sinTheta;
@@ -87,10 +87,31 @@ function projectMarker([latitude, longitude], phi, width, height, globeScale, of
   };
 }
 
-export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT_MARKERS, centered = false }) {
+export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT_MARKERS, centered = false, tiltEnabled = false, poseRef }) {
   const containerRef = useRef(null);
   const globeHostRef = useRef(null);
   const labelRefs = useRef([]);
+  const tilt = useRef({ x: 0, y: 0 });
+  useEffect(() => {
+    if (!tiltEnabled) return;
+    let origin;
+    const update = event => {
+      if (!Number.isFinite(event.gamma) || !Number.isFinite(event.beta)) return;
+      origin ??= { x: event.gamma, y: event.beta };
+      const angle = (window.screen.orientation?.angle ?? 0) * Math.PI / 180;
+      const dx = event.gamma - origin.x;
+      const dy = event.beta - origin.y;
+      const limit = value => Math.max(-.36, Math.min(.36, value * .014));
+      tilt.current.x = limit(dx * Math.cos(angle) + dy * Math.sin(angle));
+      tilt.current.y = limit(dy * Math.cos(angle) - dx * Math.sin(angle));
+    };
+    window.addEventListener('deviceorientation', update);
+    return () => {
+      window.removeEventListener('deviceorientation', update);
+      tilt.current = { x: 0, y: 0 };
+    };
+  }, [tiltEnabled]);
+
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -104,7 +125,10 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
     const home = container.closest('.mobile-home__main');
     const copy = home?.querySelector('.mobile-home__copy');
     const enter = home?.querySelector('.mobile-home__enter');
-    let phi = -0.35;
+    let rotation = -0.35;
+    let phi = rotation;
+    let theta = GLOBE_THETA;
+    let horizontalTilt = 0;
     let globeScale = MAX_GLOBE_SCALE;
     let offsetRatio = 0;
     let minLabelY = 0;
@@ -135,7 +159,7 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
 
       const projected = HOME_COMMUNITY_MARKERS.map((marker, index) => ({
         index,
-        ...projectMarker([marker.lat, marker.lng], phi, cssSize.width, cssSize.height, globeScale, offsetRatio),
+        ...projectMarker([marker.lat, marker.lng], phi, cssSize.width, cssSize.height, globeScale, offsetRatio, theta),
       }));
       const visibleMarkers = projected
         .filter(({ x, y, depth }) => (
@@ -177,12 +201,18 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
       frame = null;
       if (!reducedMotionQuery.matches) {
         const elapsed = Math.min(0.05, (time - (previousTime ?? time)) / 1000);
-        phi += (isEvents ? EVENT_ROTATION_SPEED : HOME_ROTATION_SPEED) * elapsed;
+        rotation += (isEvents ? EVENT_ROTATION_SPEED : HOME_ROTATION_SPEED) * elapsed;
         requestRender();
       }
+      const smoothing = reducedMotionQuery.matches ? 1 : .12;
+      horizontalTilt += ((reducedMotionQuery.matches ? 0 : tilt.current.x) - horizontalTilt) * smoothing;
+      theta += (GLOBE_THETA + (reducedMotionQuery.matches ? 0 : tilt.current.y) - theta) * smoothing;
+      phi = rotation + horizontalTilt;
+      if (poseRef) poseRef.current = { element: container, phi, theta, radius: cssSize.height * globeScale * .4,
+        centerY: cssSize.height * (1 + globeScale * offsetRatio) / 2 };
       previousTime = time;
       globe.update({
-        ...size, phi, scale: globeScale,
+        ...size, phi, theta, scale: globeScale,
         offset: [0, Math.round(size.height * offsetRatio)],
       });
       positionLabels();
@@ -232,6 +262,7 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
           markerElevation: 0,
           opacity: 1,
         });
+        container.classList.add('mobile-home-globe--ready');
         syncRendererVisibility();
       })
       .catch((error) => {
@@ -241,6 +272,8 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
 
     return () => {
       cancelled = true;
+      if (poseRef) poseRef.current = null;
+      container.classList.remove('mobile-home-globe--ready');
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
@@ -249,7 +282,7 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
       globeHost.removeEventListener('webglcontextlost', onContextLost, true);
       globe?.destroy();
     };
-  }, [isEvents, eventMarkers, failed, centered]);
+  }, [isEvents, eventMarkers, failed, centered, poseRef]);
 
   return (
     <div

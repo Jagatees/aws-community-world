@@ -1,0 +1,47 @@
+@media (prefers-reduced-motion: no-preference) {
+  .earth-scene canvas {
+    animation: earth-dawn 1.35s ease-out both;
+  }
+
+  .earth-scene [data-globe-marker] > div:first-child {
+    animation: earth-arrival .52s ease-out var(--arrival-delay, 0s) backwards;
+  }
+}
+
+@keyframes earth-dawn {
+  from { opacity: 0; transform: scale(.91); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes earth-arrival {
+  from { opacity: 0; scale: .45; }
+  to { opacity: 1; scale: 1; }
+}
+
+.earth-constellation {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: #83e6ff;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 4px #13baff);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .earth-constellation line { animation: constellation-in .36s ease-out; }
+}
+@keyframes constellation-in { from { opacity: 0; } to { opacity: .94; } }
+.earth-credits {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  bottom: 10px;
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 10px;
+  color: #d4e4f7;
+  background: #06121edb;
+}
+.earth-credits:hover, .earth-credits:focus-visible { text-decoration: underline; }
+@media (max-width: 950px) { .earth-credits { bottom: 74px; } }

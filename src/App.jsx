@@ -219,6 +219,7 @@ const GeoLibreScene = lazy(() => import('./components/GeoLibreScene'));
 export default function App() {
   const [routeState] = useState(() => getRouteStateFromUrl());
   const [showSplash, setShowSplash] = useState(!routeState.hasShareState);
+  const [homePose, setHomePose] = useState(null);
   const [splashExiting, setSplashExiting] = useState(false);
   const [activeCategory, setActiveCategory] = useState(routeState.activeCategory);
   const [selectedMember, setSelectedMember] = useState(null);
@@ -279,7 +280,7 @@ export default function App() {
       : globeDesign === 'scrapbook'
         ? 'scrapbook'
       : EVENT_CATEGORIES.has(activeCategory) ? 'events' : 'community';
-  const globeReady = !showSplash;
+  const globeReady = !showSplash || !!homePose;
 
   const isCommunityBuilderView = activeCategory === 'community-builders';
   const isListView = globeDesign === 'list';
@@ -299,7 +300,7 @@ export default function App() {
     isListView || isIconView || newOnly || Boolean(searchQuery || selectedTag || selectedRegions.length || selectedCountries.length)
   );
   const loadFullStudentGroups = activeCategory === 'cloud-clubs' && (isListView || isIconView || newOnly || Boolean(searchQuery));
-  const { error, members, loading, requiresReload, retry: retryCategory } = useCategory(showSplash || isInsightsView || isWorkshopsView || isScrapbookView ? null : activeCategory, loadFullCommunityBuilders || loadFullStudentGroups);
+  const { error, members, loading, requiresReload, retry: retryCategory } = useCategory(!globeReady || isInsightsView || isWorkshopsView || isScrapbookView ? null : activeCategory, loadFullCommunityBuilders || loadFullStudentGroups);
   const isKiroView = activeCategory === 'kiro-ambassadors' && members.length === 0 && !loading && !error && !isListView;
   const isAwsAmbassadorView = activeCategory === 'aws-ambassadors' && members.length === 0 && !loading && !error && !isListView;
   const { news, loading: newsLoading, error: newsError } = useNews(isNewsView);
@@ -361,7 +362,7 @@ export default function App() {
       <LoadErrorBoundary label="the map" resetKey={resetKey}>
         {Scene === SvgFlatMapScene ? flatMap : (
           <GlobeErrorBoundary watchContext={Scene !== ExperimentalGlobeScene} resetKey={resetKey} fallback={flatMap}>
-            {onRendererError => <Scene {...props} webGlVersion={webGlVersion} lightweight={lightweightMap} onRendererError={onRendererError} />}
+            {onRendererError => <Scene {...props} homePose={homePose} webGlVersion={webGlVersion} lightweight={lightweightMap} onRendererError={onRendererError} />}
           </GlobeErrorBoundary>
         )}
       </LoadErrorBoundary>
@@ -616,9 +617,14 @@ export default function App() {
     );
   }
 
-  const handleSplashStart = useCallback(() => {
+  const handleSplashStart = useCallback(pose => {
+    const handoff = Number.isFinite(pose?.phi);
+    if (handoff) setHomePose(pose);
     setSplashExiting(true);
-    setTimeout(() => setShowSplash(false), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
+    setTimeout(() => {
+      setShowSplash(false);
+      setHomePose(null);
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : handoff ? 550 : 180);
   }, []);
 
   const clearLocation = useCallback(() => {

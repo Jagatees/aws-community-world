@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { geoGraticule10, geoPath } from 'd3-geo';
-import { feature } from 'topojson-client';
-import countriesTopo from 'world-atlas/countries-110m.json';
+import { countries as COUNTRY_FEATURES, MapLayerCanvas, MapLayerControls } from './MapLayers';
 import { getMemberBadgeLabel, getMemberCountryFlagUrl, getMemberImage, hasNewMember } from '../utils/memberMarkers';
 import { clusterMembersByCoordinates } from '../utils/mapCoordinates';
 import { clusterScreenLocations, markerInViewport } from '../utils/screenMapClusters';
@@ -29,22 +28,38 @@ const CATEGORY_COLORS = {
 const MAX_CLUSTER_AVATARS = 3;
 const ZOOM_STEP = 1.35;
 const WHEEL_ZOOM_SENSITIVITY = 0.0015;
-const COUNTRY_FEATURES = feature(countriesTopo, countriesTopo.objects.countries).features;
 const GRATICULE = geoGraticule10();
 
 export default function FlatMapScene(props) {
   const { category, flyToTarget } = props;
+  const [layer, setLayer] = useState(null);
   const key = [category, flyToTarget?.lat, flyToTarget?.lng, flyToTarget?.nonce].join(':');
-  return <FlatMap key={key} {...props} />;
+  return <FlatMap key={key} {...props} layer={layer} setLayer={setLayer} />;
 }
 
-function FlatMap({ category, members, onMarkerClick, darkMode, flyToTarget, zoomCommand, hideControls = false, lightweight = false }) {
+function FlatMap({ layer, setLayer, category, members, onMarkerClick, darkMode, flyToTarget, zoomCommand, hideControls = false, lightweight = false }) {
   const [pan, setView] = useState(() => initialView(flyToTarget));
   const manualZoom = pan.zoom;
   const [isDragging, setIsDragging] = useState(false);
   const [svgScale, setSvgScale] = useState(1);
   const surfaceRef = useRef(null);
   const svgRef = useRef(null);
+  const cameraRef = useRef(null);
+  const previousView = useRef(flyToTarget ? initialView() : null);
+  // Project the destination once, then animate from the inverse camera transform.
+  useLayoutEffect(() => {
+    const from = previousView.current;
+    previousView.current = null;
+    if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const scale = from.zoom / pan.zoom;
+    const x = from.x - scale * pan.x + (1 - scale) * MAP_WIDTH / 2;
+    const y = from.y - scale * pan.y + (1 - scale) * MAP_HEIGHT / 2;
+    const flight = cameraRef.current.animate([
+      { transform: 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')' },
+      { transform: 'none' },
+    ], { duration: 850, easing: 'cubic-bezier(.22,.72,.18,1)' });
+    return () => flight.cancel();
+  }, [pan]);
   const pointers = useRef(new Map());
   const suppressClickRef = useRef(false);
   const sourceLocations = useMemo(() => clusterMembersByCoordinates(members), [members]);
@@ -176,6 +191,7 @@ function FlatMap({ category, members, onMarkerClick, darkMode, flyToTarget, zoom
   }
 
   function selectMarker(marker, event) {
+    previousView.current = pan;
     setView(view => focusMarker(view, marker));
     if (marker.isApproximate) {
       if (!event.detail) surfaceRef.current?.focus({ preventScroll: true });
@@ -188,6 +204,7 @@ function FlatMap({ category, members, onMarkerClick, darkMode, flyToTarget, zoom
   return (
     <div className={`relative h-full w-full overflow-hidden ${darkMode ? 'aws-globe-bg-dark' : 'aws-globe-bg-light'}`}>
       <div className="aws-globe-pattern" />
+      {!hideControls && <MapLayerControls layer={layer} onChange={setLayer} />}
 
       <div className="flat-map-layout relative z-10 flex items-center justify-center"
         data-controls={lightweight && !hideControls ? 'below' : 'overlay'}
@@ -239,8 +256,12 @@ function FlatMap({ category, members, onMarkerClick, darkMode, flyToTarget, zoom
 
             <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill={oceanFill} opacity="0.88" />
 
+            <g ref={cameraRef}>
+              {layer === 'Night' && <foreignObject width={MAP_WIDTH} height={MAP_HEIGHT} pointerEvents="none">
+                <MapLayerCanvas pan={pan} layer={layer} locations={sourceLocations} />
+              </foreignObject>}
             <g transform={`translate(${pan.x} ${pan.y})`}>
-              {graticulePath && (
+              {layer !== 'Night' && graticulePath && (
                 <path
                   d={graticulePath}
                   fill="none"
@@ -255,7 +276,10 @@ function FlatMap({ category, members, onMarkerClick, darkMode, flyToTarget, zoom
                   <path
                     key={country.id}
                     d={country.path}
-                    fill={countryFill}
+                    pathLength="1"
+                    className="map-country"
+                    fill={layer === 'Night' ? 'transparent' : countryFill}
+                    strokeOpacity={layer === 'Night' ? .45 : 1}
                     stroke={countryStroke}
                     strokeWidth="0.9"
                     vectorEffect="non-scaling-stroke"
@@ -263,7 +287,10 @@ function FlatMap({ category, members, onMarkerClick, darkMode, flyToTarget, zoom
                 ))}
               </g>
 
-              <g ref={markerLayerRef}>
+              {layer === 'Heatmap' && <foreignObject x={-pan.x} y={-pan.y} width={MAP_WIDTH} height={MAP_HEIGHT} pointerEvents="none">
+                <MapLayerCanvas pan={pan} layer={layer} locations={sourceLocations} />
+              </foreignObject>}
+              <g ref={markerLayerRef} display={layer === 'Heatmap' ? 'none' : undefined}>
               {markers.map((marker) => {
                 const x = marker.x + pan.x;
                 const y = marker.y + pan.y;
@@ -544,6 +571,7 @@ function FlatMap({ category, members, onMarkerClick, darkMode, flyToTarget, zoom
                 );
               })}
               </g>
+            </g>
             </g>
           </svg>
 
