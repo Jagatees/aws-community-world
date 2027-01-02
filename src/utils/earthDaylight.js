@@ -3,8 +3,8 @@ import { sunPosition } from './sunPosition.js';
 
 // Keep the original globe material and bump map. If the night texture
 // fails, the standard blue marble renderer remains available.
-export function mountDaylight(globe) {
-  return mountMaterialDaylight(globe.globeMaterial());
+export function mountDaylight(globe, requestRender) {
+  return mountMaterialDaylight(globe.globeMaterial(), requestRender);
 }
 
 export function mountMaterialDaylight(material, requestRender) {
@@ -30,14 +30,22 @@ export function mountMaterialDaylight(material, requestRender) {
         nightMap: { value: night },
         solarDirection: { value: sun },
       });
+      // SphereGeometry's local normal is the unit surface position. Align
+      // its axes with sunPosition once per vertex instead of reconstructing
+      // latitude and longitude with trigonometry at every fragment.
+      shader.vertexShader = `
+        uniform vec3 solarDirection;
+        varying float solarIncidence;
+      ` + shader.vertexShader.replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        solarIncidence = dot(vec3(-normal.z, normal.y, normal.x), solarDirection);
+      `);
       shader.fragmentShader = `
         uniform sampler2D nightMap;
-        uniform vec3 solarDirection;
+        varying float solarIncidence;
       ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
         #ifdef USE_MAP
-          vec2 angles = (vMapUv - 0.5) * vec2(6.2831853, 3.14159265);
-          vec3 surface = vec3(sin(angles.x)*cos(angles.y), sin(angles.y), cos(angles.x)*cos(angles.y));
-          float daylight = smoothstep(-0.15, 0.18, dot(surface, solarDirection));
+          float daylight = smoothstep(-0.15, 0.18, solarIncidence);
           vec3 lights = texture2D(nightMap, vMapUv).rgb * 1.7 + vec3(.002,.006,.018);
           outgoingLight = mix(lights + outgoingLight * .09, outgoingLight, daylight);
         #endif

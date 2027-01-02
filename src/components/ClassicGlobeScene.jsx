@@ -85,9 +85,9 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
       .showGraticules(false)
       .enablePointerInteraction(false)
       .pointOfView(OVERVIEW);
-    const releaseTexture = loadEarthTexture(globe, onRendererError);
-
-    const releaseDaylight = mountDaylight(globe);
+    const requestRender = () => cameraRef.current?.requestRender();
+    const releaseTexture = loadEarthTexture(globe, onRendererError, requestRender);
+    const releaseDaylight = mountDaylight(globe, requestRender);
     const credit = document.createElement('a');
     credit.className = 'earth-credits';
     credit.href = '/textures/credits.txt';
@@ -110,7 +110,7 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
     }
 
     globeRef.current = globe;
-    cameraRef.current = createEarthCamera(globe);
+    cameraRef.current = createEarthCamera(globe, { sleepWhenStill: true });
     controls?.addEventListener('start', onInteractionStart);
     controls?.addEventListener('end', onInteractionEnd);
     startLoop();
@@ -124,6 +124,7 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
     const resizeObserver = new ResizeObserver(() => {
       if (globeRef.current && containerRef.current) {
         globeRef.current.width(Math.max(1, container.clientWidth)).height(Math.max(1, container.clientHeight));
+        requestRender();
         syncVisibleMarkersRef.current();
       }
     });
@@ -320,9 +321,12 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
               onPointerEvent();
               return;
             }
+            // Resolve stacked pins before a reduced-motion camera move can
+            // reposition their DOM elements underneath the pointer.
+            const selection = markerClickSelection(cluster, event);
             cameraRef.current?.flyTo({ lat: cluster.lat, lng: cluster.lng, altitude: Math.min(globe.pointOfView().altitude, 1.8) }, 800);
             onPointerEvent();
-            onMarkerClickRef.current(markerClickSelection(cluster, event));
+            onMarkerClickRef.current(selection);
           },
         });
         const elapsed = performance.now() - entranceRef.current;
@@ -410,6 +414,7 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
           visibleClusters.forEach((p) => { const el = markerElements.get(p); if (el) setMarkerAccessibility(p, el, p.exiting); });
         }
         globe.htmlElementsData(nextVisible);
+        cameraRef.current?.requestRender();
       } else if (moving) {
         globe.htmlLat((p) => p.lat);
       }

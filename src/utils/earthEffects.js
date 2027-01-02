@@ -19,7 +19,7 @@ function routes(globe, clusters) {
   return pairs;
 }
 
-function connection(a, b, index, time, strength) {
+function connection(a, b, index, strength) {
   const angle = a.angleTo(b);
   const path = Array.from({ length: 33 }, (_, i) => {
     const t = i / 32;
@@ -28,7 +28,7 @@ function connection(a, b, index, time, strength) {
   const geometry = new TubeGeometry(new CatmullRomCurve3(path), 80, 0.52, 8, false);
   const material = new ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { time, strength, offset: { value: index * 0.83 }, blue: { value: index % 2 } },
+    uniforms: { phase: { value: 0 }, strength, blue: { value: index % 2 } },
     vertexShader: `
       varying vec2 vUv;
       void main() {
@@ -36,10 +36,9 @@ function connection(a, b, index, time, strength) {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
       }`,
     fragmentShader: `
-      uniform float time, offset, blue, strength;
+      uniform float phase, blue, strength;
       varying vec2 vUv;
       void main() {
-        float phase = mod(time - offset, 5.4);
         float distanceBehind = phase * .41 - vUv.x;
         float head = 1. - smoothstep(.0, .028, abs(distanceBehind));
         float tail = smoothstep(-.02, .0, distanceBehind) * (1. - smoothstep(.0, .42, distanceBehind));
@@ -54,7 +53,6 @@ function connection(a, b, index, time, strength) {
 export function mountEarthEffects(globe, clusters, start, parent = globe.scene()) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const group = new Group();
-  const time = { value: 0 };
   const strength = { value: 0 };
   const rim = new Mesh(new SphereGeometry(globe.getGlobeRadius() * 1.002, 128, 80),
     new ShaderMaterial({
@@ -73,16 +71,28 @@ export function mountEarthEffects(globe, clusters, start, parent = globe.scene()
         }`,
     }));
   const arcs = new Group();
-  routes(globe, clusters).forEach(([a, b], i) => arcs.add(connection(a, b, i, time, strength)));
+  let initialized = false;
   group.add(rim, arcs);
   const scene = globe.scene();
   const previous = scene.onBeforeRender;
   scene.onBeforeRender = function (...args) {
     previous.apply(this, args);
-    time.value = (performance.now() - start) / 1000 - 1.65;
+    const time = (performance.now() - start) / 1000 - 1.65;
     const zoom = (globe.camera().position.length() / globe.getGlobeRadius() - 3.2) / .3;
-    strength.value = Math.min(1, zoom, time.value * 2);
+    strength.value = Math.min(1, zoom, time * 2);
     arcs.visible = !motion.matches && strength.value > 0;
+    if (!arcs.visible) return;
+    if (!initialized) {
+      routes(globe, clusters).forEach(([a, b], i) => arcs.add(connection(a, b, i, strength)));
+      initialized = true;
+    }
+    // The last 1.8 seconds of each cycle are fully transparent.
+    arcs.children.forEach((arc, i) => {
+      const elapsed = time - i * 0.83;
+      const phase = elapsed - 5.4 * Math.floor(elapsed / 5.4);
+      arc.visible = phase < 3.6;
+      arc.material.uniforms.phase.value = phase;
+    });
   };
   parent.add(group);
   return () => {

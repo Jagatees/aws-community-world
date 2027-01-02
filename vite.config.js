@@ -101,6 +101,13 @@ function homeCommunityCounts() {
 export default defineConfig({
   build: {
     rollupOptions: {
+      // Bundle the shell's static graph together. Keep each renderer and
+      // directory behind its existing dynamic import.
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'shell', test: /[/\\]src[/\\]main\.jsx$/ }],
+        },
+      },
       input: {
         main: 'index.html',
         communityDaySingapore: 'community-day-singapore/index.html',

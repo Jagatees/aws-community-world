@@ -300,10 +300,26 @@ async function checkExperimentRecovery(page) {
 }
 
 async function checkEarth(page) {
+  await page.addInitScript(() => {
+    window.earthDraws = 0;
+    const gl = WebGL2RenderingContext.prototype;
+    const draw = gl.drawElements;
+    gl.drawElements = function (...args) {
+      if (this.canvas.isConnected) window.earthDraws++;
+      return draw.apply(this, args);
+    };
+  });
   await page.goto(url(`view=orbit&q=${search}`));
   const marker = page.locator(earthMarker);
   await marker.waitFor();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(450);
+  const idle = await page.evaluate(() => window.earthDraws);
+  assert.ok(idle > 0, 'Earth should have rendered');
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => window.earthDraws), idle, 'reduced-motion Earth should stop drawing');
   for (let i = 0; i < 14; i++) await button(page, 'Zoom in').click();
+  await page.waitForFunction(before => window.earthDraws > before, idle);
   await page.waitForTimeout(300);
   assert.equal(await marker.count(), 1, 'zoom must never pass through the marker shell');
   assert.equal(await marker.locator('img').count(), 0, 'a failed portrait should leave a badge');
