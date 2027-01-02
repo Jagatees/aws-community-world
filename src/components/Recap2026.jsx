@@ -63,7 +63,19 @@ const land = feature(atlas, atlas.objects.land);
 const grid = geoGraticule10();
 const pad = n => String(n).padStart(2, '0');
 
-function Chart({ caption, rows }) {
+function Chart({ caption, rows, columns }) {
+  if (columns) return <figure className="recap-chart">
+    <table>
+      <caption>{caption}</caption>
+      <thead><tr>{columns.map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+      <tbody>{rows.map(([label, ...values]) => (
+        <tr key={label}>
+          <th scope="row">{label}</th>
+          {values.map((value, i) => <td key={columns[i + 1]}>{typeof value === 'number' ? number(value) : value}</td>)}
+        </tr>
+      ))}</tbody>
+    </table>
+  </figure>;
   const max = Math.max(1, ...rows.map(([, n]) => typeof n === 'number' ? n : 0));
   return <figure className="recap-chart">
     <figcaption>{caption}</figcaption>
@@ -281,12 +293,12 @@ export default function Recap2026({ onClose, initialCountry }) {
         }}>
         <div className="recap-copy" aria-live="polite">
           <p>{chapter.date}</p>
-          <h2><b>{chapter.headline}</b>{chapter.title}</h2>
+          <h2><b data-long={chapter.headline.length > 5}>{chapter.headline}</b>{' '}{chapter.title}</h2>
           <p>{chapter.copy}</p>
           {chapter.note && <small>{chapter.note}</small>}
           {final && !country && <small>Counts reflect directory coverage. A new listing can represent an existing person or group.</small>}
         </div>
-        <div className="recap-art">{chapter.rows ? <Chart caption={chapter.caption} rows={chapter.rows} /> : <Artwork art={chapter.art} paused={stopped} />}</div>
+        <div className="recap-art">{chapter.rows ? <Chart caption={chapter.caption} rows={chapter.rows} columns={chapter.columns} /> : <Artwork art={chapter.art} paused={stopped} />}</div>
       </div>
       <div className="recap-controls">
         <button type="button" aria-label="Previous chapter" disabled={!index} onClick={previous}>←</button>

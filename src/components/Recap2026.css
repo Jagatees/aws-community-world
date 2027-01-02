@@ -174,7 +174,14 @@
   box-shadow: 1.8cqw 1.8cqw 0 var(--pop);
   font-variant-numeric: tabular-nums;
 }
-.recap-chart figcaption { font-size: 5cqw; line-height: 1.06; letter-spacing: -.045em; margin-bottom: 3cqw; }
+.recap-chart table { width: 100%; border-collapse: collapse; font-size: 4.2cqw; color: inherit; }
+.recap-chart :is(th, td) { padding: 1.65cqw 0 1.65cqw 2cqw; text-align: right; }
+.recap-chart th:first-child, .recap-chart caption { text-align: left; padding-left: 0; }
+.recap-chart thead { font-size: 3.9cqw; }
+.recap-chart tbody tr { border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+.recap-chart td { white-space: nowrap; }
+.recap-chart td:last-child { font-size: 4.8cqw; font-weight: 800; }
+.recap-chart caption, .recap-chart figcaption { font-size: 5cqw; line-height: 1.06; letter-spacing: -.045em; margin-bottom: 3cqw; }
 .recap-chart dl { display: grid; gap: 1.7cqw; }
 .recap-chart dl div { position: relative; display: flex; justify-content: space-between; gap: 3cqw; align-items: center; font-size: 4.15cqw; padding-bottom: 1.8cqw; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
 .recap-chart dd { font-size: 5cqw; letter-spacing: -.04em; white-space: nowrap; }
@@ -206,4 +213,8 @@
 }
 @media (max-height: 620px) and (orientation: portrait) {
   .recap-stage[data-chart=true] .recap-art { width: min(95%, 42dvh); }
+}
+.recap-stage[data-chart=true] .recap-copy h2 b[data-long=true] { font-size: min(6.6vw, 12dvh); letter-spacing: -.065em; }
+@media (max-aspect-ratio: 4/5), (max-width: 680px) and (orientation: portrait) {
+  .recap-stage[data-chart=true] .recap-copy h2 b[data-long=true] { font-size: min(15vw, 9dvh); }
 }

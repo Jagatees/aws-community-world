@@ -25,6 +25,17 @@ test('all country stories have chapter navigation, valid numbers and matching to
   for (const [code, name] of regions) {
     const story = buildInsights(code);
     assert.equal(story[0].title, name);
+    const { counts, topics } = countries[code];
+    assert.deepEqual(story[0].rows.map(row => row.slice(1)),
+      counts.map(([h, b, u, s]) => [h + b, u + s, h + b + u + s]));
+    const delta = sum(counts.at(-1)) - sum(counts[0]);
+    assert.equal(story[1].headline, delta === 0 ? 'Same total' : Math.abs(delta) + (delta > 0 ? ' more' : ' fewer'));
+    story[1].rows.forEach(([, start, end], i) => {
+      assert.deepEqual([start, end], [counts[0][i], counts.at(-1)[i]]);
+    });
+    const specialties = story.filter(c => c.columns?.[0] === 'Topic').flatMap(c => c.rows);
+    assert.deepEqual(specialties.map(row => row[1]), topics.map(row => row[1]));
+    assert.equal(sum(specialties.map(row => row[1])), counts.at(-1)[1]);
     assert.equal(story.at(-1).headline, sum(countries[code].counts.at(-1)).toLocaleString('en-US'));
     assert.equal(new Set(story.map(c => c.title)).size, story.length);
     assert.doesNotMatch(JSON.stringify(story), /NaN|undefined|Infinity/);
@@ -39,7 +50,10 @@ test('historical country aliases merge, sparse stories retain coverage, local sp
   assert.equal(countries.UK, undefined);
   assert.equal(countries.GB.counts[0][3], 13);
   assert.equal(buildInsights('QA').find(c => c.title === 'Earlier coverage').headline, '4');
-  const sg = buildInsights('SG').find(c => c.title === 'Builder specialties');
-  assert.equal(sg.headline, '24.2%');
-  assert.match(sg.copy, /AI Engineering.*8 of 33.*414 of 3,042/);
+  const [, change, topic] = buildInsights('SG');
+  assert.equal(change.headline + ' ' + change.title, '1 fewer AWS Hero profile');
+  assert.deepEqual(change.rows[0], ['AWS Heroes', 4, 3]);
+  assert.equal(topic.headline + ' ' + topic.title, '8 of 33 Builders focus on AI Engineering');
+  assert.match(topic.copy, /main topic on each AWS Community Builder profile/);
+  assert.deepEqual(topic.rows[0], ['AI Engineering', 8]);
 });

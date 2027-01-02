@@ -1,0 +1,7 @@
+interface:
+  display_name: "AWS Globe Refresh"
+  short_description: "Refresh and verify all seven AWS Globe directories"
+  default_prompt: "Use $aws-globe-refresh to audit the latest monthly update against its starting commit and the live globe."
+
+policy:
+  allow_implicit_invocation: false
