@@ -4,18 +4,22 @@ import { LOAD_TIMEOUT_MS } from './loadErrors';
 // globe.gl waits indefinitely for globeImageUrl on a failed request. Load
 // the local texture explicitly so a missing image can use the backup map.
 export function loadEarthTexture(globe, onFailure) {
+  const dispose = loadEarthSurface(globe.globeMaterial(), onFailure ?? (() => globe.showGraticules(true)));
+  globe.bumpImageUrl('/textures/earth-topology.png');
+  return dispose;
+}
+
+export function loadEarthSurface(material, onFailure, requestRender) {
   let pending = true;
   const fail = () => {
     if (!pending) return;
     pending = false;
     window.clearTimeout(timeout);
-    if (onFailure) onFailure();
-    else globe.showGraticules(true);
+    onFailure();
   };
   const timeout = window.setTimeout(fail, LOAD_TIMEOUT_MS);
-  const material = globe.globeMaterial();
   material.color.set(0x193952);
-  const texture = new TextureLoader().load('/textures/earth-blue-marble.jpg', image => {
+  const texture = new TextureLoader().load('/textures/earth-blue-marble.avif', image => {
     if (!pending) return;
     pending = false;
     window.clearTimeout(timeout);
@@ -23,8 +27,8 @@ export function loadEarthTexture(globe, onFailure) {
     material.color.set(0xffffff);
     material.map = image;
     material.needsUpdate = true;
+    requestRender?.();
   }, undefined, fail);
-  globe.bumpImageUrl('/textures/earth-topology.png');
   return () => {
     pending = false;
     window.clearTimeout(timeout);

@@ -98,6 +98,12 @@ async function leaveGlobeForDirectory(page) {
 }
 
 async function checkHome(page) {
+  const textureRequests = [];
+  page.on('request', request => {
+    if (/\/textures\/earth-(blue-marble|night)\./.test(request.url())) textureRequests.push(request.url());
+  });
+  const day = page.waitForResponse('**/textures/earth-blue-marble.avif');
+  const night = page.waitForResponse('**/textures/earth-night.avif');
   await page.goto(base.href);
   const home = page.locator('[data-home-section="community"]');
   const enter = button(home, 'Enter the Globe');
@@ -106,6 +112,8 @@ async function checkHome(page) {
   assert.ok(await home.evaluate(el => el.contains(document.activeElement)), 'focus escaped behind the introduction');
   const canvas = home.locator('canvas');
   await canvas.waitFor();
+  for (const response of await Promise.all([day, night])) assert.ok(response.ok());
+  assert.equal(textureRequests.length, 2, 'home must reuse preloaded textures');
   for (const [width, height] of [[667, 375], [320, 568], [390, 844]]) {
     await page.setViewportSize({ width, height });
     await enter.tap({ trial: true });
@@ -116,6 +124,20 @@ async function checkHome(page) {
   await home.locator('.mobile-home-globe--fallback').waitFor();
   await enter.tap();
   await page.locator(label).first().waitFor();
+}
+
+async function checkDesktopHome(page) {
+  await page.goto(base.href);
+  const globe = page.locator('.mobile-home-globe--ready');
+  await globe.locator('canvas').waitFor();
+  await globe.locator('.mobile-home__person-marker:visible').first().waitFor();
+  await button(page, 'Community preview. Switch to Events').click();
+  await globe.locator('canvas').waitFor();
+  assert.equal(await globe.locator('.mobile-home__person-marker').count(), 0);
+  await page.route('**/textures/earth-blue-marble.avif', route => route.abort());
+  await page.reload();
+  await page.locator('.mobile-home-globe--fallback').waitFor();
+  await button(page, 'Explore the Community Globe').click({ trial: true });
 }
 
 async function checkDownloads(page) {
@@ -294,7 +316,7 @@ async function checkEarth(page) {
 
 async function checkStalledTexture(page) {
   await page.clock.install();
-  const texture = '**/textures/earth-blue-marble.jpg';
+  const texture = '**/textures/earth-blue-marble.avif';
   const pending = [];
   await page.route(texture, route => { pending.push(route); });
   await page.goto(url(`view=orbit&q=${search}`), { waitUntil: 'domcontentloaded' });
@@ -325,17 +347,20 @@ async function checkOverlappingPins(page) {
     await surface.locator(selector).first().waitFor();
     await page.waitForTimeout(500);
     // Use the center of a real pin whose hit target is covered by another pin.
-    const covered = await surface.evaluate((surface, selector) => {
+    const covered = await surface.evaluate((surface, { selector, names }) => {
       const bounds = surface.getBoundingClientRect();
       for (const pin of surface.querySelectorAll(selector)) {
+        // A multi-group pin intentionally opens a list even from the keyboard.
+        const label = pin.getAttribute('aria-label');
+        if (!names.some(name => label?.startsWith(name))) continue;
         const rect = pin.getBoundingClientRect();
         const x = rect.left + rect.width / 2;
         const y = rect.top + rect.height / 2;
         if (x < bounds.left || y < bounds.top || x > bounds.right || y > bounds.bottom) continue;
         const top = document.elementFromPoint(x, y)?.closest(selector);
-        if (top && top !== pin) return { x, y, label: pin.getAttribute('aria-label') };
+        if (top && top !== pin) return { x, y, label };
       }
-    }, selector);
+    }, { selector, names: groups.map(group => group.name) });
     assert.ok(covered, 'the dense country fixture should include overlapping pins');
     const group = groups.find(group => covered.label.startsWith(group.name));
     assert.ok(group, covered.label);
@@ -406,6 +431,9 @@ async function checkMinimal(page) {
   const marker = page.locator(label);
   await marker.waitFor();
   await page.waitForTimeout(500);
+  const earthAssets = await page.evaluate(() => performance.getEntriesByType('resource')
+    .filter(entry => entry.name.includes('/textures/earth-')).map(entry => entry.name));
+  assert.deepEqual(earthAssets, [], 'Minimal must not download Earth textures');
   const buffers = await page.locator('canvas').evaluateAll(nodes => nodes.map(canvas => [canvas.width, canvas.height]));
   assert.equal(buffers.length, 2);
   assert.deepEqual(buffers[0], buffers[1], 'WebGL and marker buffers must agree at fractional pixel ratios');
@@ -617,7 +645,7 @@ try {
     await check('Builder summaries sharing a coordinate open exactly their own people', checkBuilders);
     await check('keyboard movement, recentering and country search after extreme zoom', checkNavigation);
     await check('failed Earth texture uses the backup and can be retried', async page => {
-      const texture = '**/textures/earth-blue-marble.jpg';
+      const texture = '**/textures/earth-blue-marble.avif';
       await page.route(texture, route => route.abort());
       await page.goto(url(`view=orbit&q=${search}`));
       await page.locator(map).waitFor();
@@ -635,6 +663,7 @@ try {
     await check('failed panels and views keep the globe accessible', checkPanelDownloads);
     await check('stalled view, data and profile downloads recover when they resume', checkDelayedDownloads);
     await check('news stories reveal their pins and the map reopens the feed', checkNewsPins, { hasTouch: true });
+    await check('desktop home labels, event preview and failed Earth texture', checkDesktopHome);
     await check('home focus, landscape entry and lost graphics context', checkHome,
       { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
     await check('experiment recovery preserves the event selection and tour progress', checkExperimentRecovery,

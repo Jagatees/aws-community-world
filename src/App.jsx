@@ -944,7 +944,7 @@ export default function App() {
 
   return (
     <div style={{ height: '100dvh', overflow: 'hidden', position: 'relative' }}>
-    <div
+    {(!showSplash || splashExiting || homePose) && <div
       inert={showSplash}
       className={`relative flex flex-col ${darkMode || isScrapbookView ? 'aws-shell-bg-dark' : 'aws-shell-bg-light'}`}
       style={{ height: '100dvh', overflow: 'hidden' }}
@@ -1744,7 +1744,7 @@ export default function App() {
           </div>
         )}
       </div>
-    </div>
+    </div>}
 
     {showRecap && (
       <LoadablePanel label="the 2026 recap" onClose={closeRecap} closeLabel="Close recap"

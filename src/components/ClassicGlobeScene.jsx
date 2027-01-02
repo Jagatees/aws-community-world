@@ -338,6 +338,9 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
         return el;
       });
 
+    // Reuse the cached globe coordinates and one projection vector. The
+    // globe.gl helper recomputes the same lat/lng and allocates per marker.
+    const screen = globe.camera().position.clone();
     const updateVisibleMarkers = (now) => {
       visibilityFrame = null;
       if (document.hidden) return;
@@ -366,7 +369,7 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
 
       for (const point of displayedClustersRef.current) {
         const el = markerElements.get(point);
-        if (el) el.style.opacity = String(point.alpha);
+        if (el && el.style.opacity !== String(point.alpha)) el.style.opacity = String(point.alpha);
         let cached = markerPositions.get(point);
         if (!cached || cached.lat !== point.lat || cached.lng !== point.lng) {
           cached = { lat: point.lat, lng: point.lng, position: globe.getCoords(point.lat, point.lng, MARKER_ALTITUDE) };
@@ -376,11 +379,11 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
         const dot = pos.x * camPos.x + pos.y * camPos.y + pos.z * camPos.z;
         if (camDist * camDist - dot <= camera.near * camDist) continue;
         if (dot / (markerRadius * camDist) < horizon - 0.000001) continue;
-        const screen = globe.getScreenCoords(point.lat, point.lng, MARKER_ALTITUDE);
-        if (!markerInViewport(screen.x, screen.y, width, height, MARKER_VIEWPORT_PADDING)) continue;
-        cached.x = screen.x;
-        cached.y = screen.y;
-        const onScreen = markerInViewport(screen.x, screen.y, width, height);
+        screen.copy(pos).project(camera);
+        cached.x = (screen.x + 1) * width / 2;
+        cached.y = (1 - screen.y) * height / 2;
+        if (!markerInViewport(cached.x, cached.y, width, height, MARKER_VIEWPORT_PADDING)) continue;
+        const onScreen = markerInViewport(cached.x, cached.y, width, height);
         if (cached.onScreen !== onScreen) {
           cached.onScreen = onScreen;
           if (el) el.tabIndex = onScreen ? 0 : -1;

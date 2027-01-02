@@ -51,7 +51,7 @@ function connection(a, b, index, time, strength) {
   return new Mesh(geometry, material);
 }
 
-export function mountEarthEffects(globe, clusters, start) {
+export function mountEarthEffects(globe, clusters, start, parent = globe.scene()) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const group = new Group();
   const time = { value: 0 };
@@ -84,7 +84,7 @@ export function mountEarthEffects(globe, clusters, start) {
     strength.value = Math.min(1, zoom, time.value * 2);
     arcs.visible = !motion.matches && strength.value > 0;
   };
-  globe.scene().add(group);
+  parent.add(group);
   return () => {
     scene.onBeforeRender = previous;
     group.removeFromParent();

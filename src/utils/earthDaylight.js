@@ -4,7 +4,10 @@ import { sunPosition } from './sunPosition.js';
 // Keep the original globe material and bump map. If the night texture
 // fails, the standard blue marble renderer remains available.
 export function mountDaylight(globe) {
-  const material = globe.globeMaterial();
+  return mountMaterialDaylight(globe.globeMaterial());
+}
+
+export function mountMaterialDaylight(material, requestRender) {
   const loader = new TextureLoader();
   const previous = material.onBeforeCompile;
   const beforeDraw = material.onBeforeRender;
@@ -42,8 +45,9 @@ export function mountDaylight(globe) {
       `);
     };
     material.needsUpdate = true;
+    requestRender?.();
   }
-  const night = loader.load('/textures/earth-night.jpg', ready);
+  const night = loader.load('/textures/earth-night.avif', ready);
   night.colorSpace = SRGBColorSpace;
   return () => {
     active = false;

@@ -260,7 +260,6 @@ function MobileSplashHome({ onRecap, onStart, exiting, activeSection, onSectionC
 
 export default function SplashScreen({ onRecap, onStart, exiting, activeSection = 'community', onSectionChange }) {
   const [previewSection, setPreviewSection] = useState(activeSection);
-  const [showGlobe, setShowGlobe] = useState(false);
   const [useMobileHome, setUseMobileHome] = useState(() => window.matchMedia(MOBILE_HOME_QUERY).matches);
   const isEvents = previewSection === 'events';
   const eventMarkers = useMemo(() => isEvents ? getEventMarkers() : [], [isEvents]);
@@ -279,30 +278,6 @@ export default function SplashScreen({ onRecap, onStart, exiting, activeSection 
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
   }, []);
-
-  useEffect(() => {
-    if (exiting || useMobileHome) return undefined;
-
-    let cancelled = false;
-    let timeoutId = 0;
-    const show = () => {
-      if (!cancelled) setShowGlobe(true);
-    };
-
-    if ('requestIdleCallback' in window) {
-      const idleId = window.requestIdleCallback(show, { timeout: 1200 });
-      return () => {
-        cancelled = true;
-        window.cancelIdleCallback(idleId);
-      };
-    }
-
-    timeoutId = window.setTimeout(show, 650);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timeoutId);
-    };
-  }, [useMobileHome, exiting]);
 
   if (useMobileHome) {
     return (
@@ -499,7 +474,7 @@ export default function SplashScreen({ onRecap, onStart, exiting, activeSection 
           transform: exiting ? 'scale(1.06)' : 'scale(1)',
         }}
       >
-        {content ? <HomeSectionPreview key={previewSection} section={previewSection} stats={COMMUNITY_STATS} /> : showGlobe && !exiting ? <MobileHomeGlobe centered isEvents={isEvents} eventMarkers={eventMarkers} /> : (
+        {content ? <HomeSectionPreview key={previewSection} section={previewSection} stats={COMMUNITY_STATS} /> : !exiting ? <MobileHomeGlobe centered isEvents={isEvents} eventMarkers={eventMarkers} /> : (
           <div
             aria-hidden="true"
             style={{

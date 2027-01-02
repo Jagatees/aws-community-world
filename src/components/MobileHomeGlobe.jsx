@@ -46,7 +46,6 @@ const EVENT_MARKERS = [
 ];
 
 const MAX_PIXEL_RATIO = 1.25;
-const MAP_SAMPLES = 9000;
 const HOME_ROTATION_SPEED = 0.066;
 const EVENT_ROTATION_SPEED = 0.132;
 const MAX_GLOBE_SCALE = 1.02;
@@ -63,29 +62,15 @@ function getResponsiveGlobeScale(width, height, centered) {
   return Math.min(MAX_GLOBE_SCALE, scaleForWidth);
 }
 
-function projectMarker([latitude, longitude], phi, width, height, globeScale, offsetRatio, theta) {
+const labelPositions = HOME_COMMUNITY_MARKERS.map(({ lat: latitude, lng: longitude }, index) => {
   const latitudeRadians = latitude * Math.PI / 180;
   const longitudeRadians = longitude * Math.PI / 180;
   const cosLatitude = Math.cos(latitudeRadians);
   const worldX = cosLatitude * Math.cos(longitudeRadians);
   const worldY = Math.sin(latitudeRadians);
   const worldZ = -cosLatitude * Math.sin(longitudeRadians);
-  const cosPhi = Math.cos(phi);
-  const sinPhi = Math.sin(phi);
-  const cosTheta = Math.cos(theta);
-  const sinTheta = Math.sin(theta);
-
-  const viewX = worldX * cosPhi + worldZ * sinPhi;
-  const viewY = worldX * sinPhi * sinTheta + worldY * cosTheta - worldZ * cosPhi * sinTheta;
-  const viewZ = -worldX * sinPhi * cosTheta + worldY * sinTheta + worldZ * cosPhi * cosTheta;
-  const radius = globeScale * 0.4 * height;
-
-  return {
-    x: width / 2 + viewX * radius,
-    y: height / 2 - viewY * radius + globeScale * height * offsetRatio / 2,
-    depth: viewZ,
-  };
-}
+  return { index, worldX, worldY, worldZ };
+});
 
 export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT_MARKERS, centered = false, tiltEnabled = false, poseRef }) {
   const containerRef = useRef(null);
@@ -150,45 +135,52 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
       offsetRatio = sideBySide ? 0 : GLOBE_OFFSET_RATIO;
       minLabelY = (sideBySide || !copy ? 0 : copy.offsetTop + copy.offsetHeight) + 52;
       maxLabelY = (sideBySide || !enter ? cssSize.height : enter.offsetTop) - 8;
+      globe?.resize(size, globeScale, offsetRatio);
       requestRender();
     };
     updateSize();
 
+    const projected = labelPositions.map(position => ({ ...position, x: 0, y: 0, depth: 0, visible: null }));
+    const candidates = [];
+    const selected = [];
     const positionLabels = () => {
       if (isEvents) return;
-
-      const projected = HOME_COMMUNITY_MARKERS.map((marker, index) => ({
-        index,
-        ...projectMarker([marker.lat, marker.lng], phi, cssSize.width, cssSize.height, globeScale, offsetRatio, theta),
-      }));
-      const visibleMarkers = projected
-        .filter(({ x, y, depth }) => (
-          depth > 0.28 &&
-          x > LABEL_EDGE_MARGIN &&
-          x < cssSize.width - LABEL_EDGE_MARGIN &&
-          y > minLabelY &&
-          y < maxLabelY
-        ))
-        .sort((first, second) => second.depth - first.depth)
-        .reduce((selected, marker) => {
-          if (selected.length >= MAX_VISIBLE_LABELS) return selected;
-          const overlaps = selected.some((visibleMarker) => (
-            Math.abs(marker.x - visibleMarker.x) < LABEL_COLLISION_WIDTH &&
-            Math.abs(marker.y - visibleMarker.y) < LABEL_COLLISION_HEIGHT
-          ));
-          return overlaps ? selected : [...selected, marker];
-        }, []);
-      const visibleIndexes = new Set(visibleMarkers.map(({ index }) => index));
-
-      projected.forEach(({ index, x, y, depth }) => {
+      const cosPhi = Math.cos(phi), sinPhi = Math.sin(phi);
+      const cosTheta = Math.cos(theta), sinTheta = Math.sin(theta);
+      const radius = globeScale * 0.4 * cssSize.height;
+      const centerY = cssSize.height * (1 + globeScale * offsetRatio) / 2;
+      candidates.length = selected.length = 0;
+      for (const marker of projected) {
+        const { worldX, worldY, worldZ } = marker;
+        const z = worldZ * cosPhi - worldX * sinPhi;
+        marker.depth = worldY * sinTheta + z * cosTheta;
+        if (marker.depth <= 0.28) continue;
+        marker.x = cssSize.width / 2 + (worldX * cosPhi + worldZ * sinPhi) * radius;
+        marker.y = centerY - (worldY * cosTheta - z * sinTheta) * radius;
+        if (marker.x > LABEL_EDGE_MARGIN && marker.x < cssSize.width - LABEL_EDGE_MARGIN &&
+            marker.y > minLabelY && marker.y < maxLabelY) candidates.push(marker);
+      }
+      candidates.sort((a, b) => b.depth - a.depth);
+      for (const marker of candidates) {
+        if (selected.some(other => Math.abs(marker.x - other.x) < LABEL_COLLISION_WIDTH &&
+          Math.abs(marker.y - other.y) < LABEL_COLLISION_HEIGHT)) continue;
+        selected.push(marker);
+        if (selected.length === MAX_VISIBLE_LABELS) break;
+      }
+      for (const marker of projected) {
+        const { index, x, y, depth } = marker;
         const label = labelRefs.current[index];
-        if (!label) return;
-        const visible = visibleIndexes.has(index);
-        const markerScale = 0.92 + Math.max(0, depth) * 0.08;
-        label.style.opacity = visible ? '1' : '0';
-        label.style.visibility = visible ? 'visible' : 'hidden';
+        if (!label) continue;
+        const visible = selected.includes(marker);
+        if (visible !== marker.visible) {
+          label.style.opacity = visible ? '1' : '0';
+          label.style.visibility = visible ? 'visible' : 'hidden';
+          marker.visible = visible;
+        }
+        if (!visible) continue;
+        const markerScale = 0.92 + depth * 0.08;
         label.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, calc(-100% - 0.75rem)) scale(${markerScale})`;
-      });
+      }
     };
 
     function requestRender() {
@@ -211,10 +203,7 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
       if (poseRef) poseRef.current = { element: container, phi, theta, radius: cssSize.height * globeScale * .4,
         centerY: cssSize.height * (1 + globeScale * offsetRatio) / 2 };
       previousTime = time;
-      globe.update({
-        ...size, phi, theta, scale: globeScale,
-        offset: [0, Math.round(size.height * offsetRatio)],
-      });
+      globe.update(phi, theta);
       positionLabels();
     }
 
@@ -240,28 +229,11 @@ export default function MobileHomeGlobe({ isEvents = false, eventMarkers = EVENT
     reducedMotionQuery.addEventListener('change', syncRendererVisibility);
     globeHost.addEventListener('webglcontextlost', onContextLost, true);
 
-    import('../utils/cobeGlobe')
-      .then(({ mountCobeGlobe }) => {
+    import('../utils/homeEarth')
+      .then(({ mountHomeEarth }) => {
         if (cancelled) return;
-        globe = mountCobeGlobe(globeHost, {
-          width: size.width,
-          height: size.height,
-          phi,
-          theta: GLOBE_THETA,
-          dark: 1,
-          diffuse: 1.1,
-          mapSamples: MAP_SAMPLES,
-          mapBrightness: 6,
-          mapBaseBrightness: 0.11,
-          baseColor: [0.08, 0.16, 0.24],
-          markerColor: [1, 0.45, 0],
-          glowColor: [0.2, 0.56, 0.9],
-          scale: globeScale,
-          offset: [0, Math.round(size.height * offsetRatio)],
-          markers: isEvents ? eventMarkers : COMMUNITY_MARKERS,
-          markerElevation: 0,
-          opacity: 1,
-        });
+        globe = mountHomeEarth(globeHost, isEvents ? eventMarkers : COMMUNITY_MARKERS, requestRender, onContextLost);
+        globe.resize(size, globeScale, offsetRatio);
         container.classList.add('mobile-home-globe--ready');
         syncRendererVisibility();
       })

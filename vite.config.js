@@ -6,6 +6,62 @@ import tailwindcss from '@tailwindcss/vite'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
+// Start the matching renderer while the main module downloads. Only hint
+// static dependencies of that renderer, never its optional dynamic imports.
+function globePreloads() {
+  return {
+    name: 'globe-preloads',
+    apply: 'build',
+    transformIndexHtml(html, { path, bundle }) {
+      if (path !== '/index.html' || !bundle) return html
+      const chunks = Object.values(bundle).filter(file => file.type === 'chunk')
+      const filesFor = (...names) => {
+        const files = new Set()
+        function visit(chunk) {
+          if (!chunk || files.has(chunk.fileName)) return
+          files.add(chunk.fileName)
+          chunk.viteMetadata?.importedCss.forEach(css => files.add(css))
+          chunk.imports.forEach(id => visit(bundle[id]))
+        }
+        chunks.filter(chunk => names.includes(chunk.name)).forEach(visit)
+        return [...files].map(file => '/' + file)
+      }
+      const initial = new Set(filesFor('main'))
+      const extra = (...names) => filesFor(...names).filter(file => !initial.has(file))
+      const routes = {
+        home: extra('SplashScreen', 'homeEarth'),
+        orbit: extra('ClassicGlobeScene'),
+        sleek: extra('GlobeScene'),
+      }
+      return [{
+        tag: 'script',
+        injectTo: 'head',
+        children: `(() => {
+          const params = new URLSearchParams(location.search);
+          const view = location.search ? params.get('view') : 'home';
+          const routes = ${JSON.stringify(routes)};
+          if (!Object.hasOwn(routes, view) || location.hash.startsWith('#recap-2026')) return;
+          if (view === 'orbit' && matchMedia('(max-width: 767px), (max-height: 480px) and (max-width: 900px)').matches) return;
+          function hint(href, image) {
+            const link = document.createElement('link');
+            link.rel = image || href.endsWith('.css') ? 'preload' : 'modulepreload';
+            if (link.rel === 'preload') link.as = image ? 'image' : 'style';
+            link.crossOrigin = 'anonymous';
+            link.fetchPriority = 'low';
+            link.href = href;
+            document.head.append(link);
+          }
+          routes[view].forEach(file => hint(file, false));
+          if (view !== 'sleek') {
+            hint('/textures/earth-blue-marble.avif', true);
+            hint('/textures/earth-night.avif', true);
+          }
+        })()`,
+      }]
+    },
+  }
+}
+
 // Send only counts to the homepage, keeping full profiles and news lazy-loaded.
 function homeCommunityCounts() {
   const moduleId = 'virtual:home-community-counts'
@@ -55,6 +111,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    globePreloads(),
     homeCommunityCounts(),
     studentGroupSummaryPlugin(),
     tailwindcss(),

@@ -427,6 +427,7 @@ export default function GlobeScene({ homePose, category, members, onMarkerClick,
     let clusterRecords = [];
     const sampleEffects = createMinimalEffects();
     const spriteCache = new Map();
+    const projected = [];
     const shouldAutoRotate = () => autoRotateEnabledRef.current
       && !prefersReducedMotionRef.current
       && !pauseRotationRef.current
@@ -554,7 +555,16 @@ export default function GlobeScene({ homePose, category, members, onMarkerClick,
         && previousFrame.height === state.height && previousFrame.clusters === currentClusters
         && previousFrame.dark === state.dark
         && previousFrame.markerRgb === theme.markerRgb && !clusterAnimating && !previousFrame.clusterAnimating;
-      if (sameGlobe && previousFrame.wave === effects.wave && previousFrame.pointer === pointer) return;
+      if (sameGlobe && previousFrame.wave === effects.wave) {
+        // Pointer movement changes only the magnetic overlay. Keep the last
+        // projection, hit targets and label layout until the globe moves.
+        if (previousFrame.pointer !== pointer) {
+          previousFrame.pointer = pointer;
+          drawMarkers(markerCanvasRef.current, projected, theme.markerRgb,
+            pixelRatioRef.current, spriteCache, state, effects.wave, pointer);
+        }
+        return;
+      }
       if (!sameGlobe) globe.update(state);
       if (previousFrame?.markerRgb !== effects.rgb) {
         spriteCache.clear();
@@ -573,7 +583,7 @@ export default function GlobeScene({ homePose, category, members, onMarkerClick,
 
       const rotation = { cosPhi: Math.cos(state.phi), sinPhi: Math.sin(state.phi),
         cosTheta: Math.cos(state.theta), sinTheta: Math.sin(state.theta) };
-      const projected = [];
+      projected.length = 0;
       for (const record of clusterRecords) {
         if (record.vectorLat !== record.lat || record.vectorLng !== record.lng) {
           record.vector = latLngToVector(record.lat, record.lng);
