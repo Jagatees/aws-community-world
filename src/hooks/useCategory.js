@@ -94,6 +94,34 @@ function normalizeMembers(raw, category) {
   }));
 }
 
+function requestCategory(category, loadFullMembers, cacheKey) {
+  let request = categoryRequestCache.get(cacheKey);
+  if (!request) {
+    request = loadCategoryData(category, loadFullMembers).then((normalized) => {
+      categoryCache.set(cacheKey, normalized);
+      categoryRequestCache.delete(cacheKey);
+      return normalized;
+    });
+    categoryRequestCache.set(cacheKey, request);
+  }
+  return request;
+}
+
+/**
+ * Warm the cache for a category on tab hover/focus so switching tabs feels instant.
+ *
+ * @param {import('../types').CategoryKey} category
+ * @param {boolean} loadFullMembers
+ */
+export function prefetchCategory(category, loadFullMembers = false) {
+  if (!category || category === 'news' || !DATA_LOADERS[category]) return;
+  const cacheKey = `${category}:${loadFullMembers ? 'full' : 'summary'}`;
+  if (categoryCache.has(cacheKey) || categoryRequestCache.has(cacheKey)) return;
+  requestCategory(category, loadFullMembers, cacheKey).catch(() => {
+    categoryRequestCache.delete(cacheKey);
+  });
+}
+
 async function loadCategoryData(category, loadFullMembers) {
   if (!loadFullMembers && SUMMARY_LOADERS[category]) {
     const raw = await loadDirectoryMapData(SUMMARY_LOADERS[category], DATA_LOADERS[category]);
@@ -133,14 +161,7 @@ export function useCategory(category, loadFullMembers = false) {
     let request = categoryRequestCache.get(cacheKey);
     // A different consumer can finish between this render and its effect.
     if (!request && categoryCache.has(cacheKey)) request = Promise.resolve(categoryCache.get(cacheKey));
-    if (!request) {
-      request = loadCategoryData(category, loadFullMembers).then((normalized) => {
-        categoryCache.set(cacheKey, normalized);
-        categoryRequestCache.delete(cacheKey);
-        return normalized;
-      });
-      categoryRequestCache.set(cacheKey, request);
-    }
+    if (!request) request = requestCategory(category, loadFullMembers, cacheKey);
 
     // This timer belongs to the current consumer, not the shared request.
     // Leave the request alive so a slow import can still populate the pins.

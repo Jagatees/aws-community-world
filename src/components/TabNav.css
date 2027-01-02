@@ -1,0 +1,550 @@
+@property --tab-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --tab-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --tag-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --tag-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.category-nav-shell {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--category-nav-border);
+  background-color: var(--category-nav-surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Row 1: Full-width category tab bar */
+.category-tab-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: 44px;
+  padding-inline: 0.35rem;
+}
+
+.category-tab-viewport {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-width: 0;
+}
+
+.category-tab-list {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  --fade-size: 2.75rem;
+  --fade-dir: right;
+  --fade-start-pos: 0;
+  --fade-end-pos: 100%;
+  scroll-padding-inline: var(--fade-size);
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--tab-fade-start) 100% no-repeat no-clip,
+    linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--tab-fade-end) 100% no-repeat no-clip;
+  animation-name: tab-reveal-fade-start, tab-hide-fade-end;
+  animation-duration: auto, auto;
+  animation-timing-function: linear, linear;
+  animation-fill-mode: both, both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0px var(--fade-size), calc(100% - var(--fade-size)) 100%;
+}
+
+.category-tab-list:dir(rtl) {
+  --fade-dir: left;
+  --fade-start-pos: 100%;
+  --fade-end-pos: 0;
+}
+
+.category-tab-list::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes tab-reveal-fade-start {
+  from {
+    --tab-fade-start: 0px;
+  }
+  to {
+    --tab-fade-start: var(--fade-size);
+  }
+}
+
+@keyframes tab-hide-fade-end {
+  from {
+    --tab-fade-end: var(--fade-size);
+  }
+  to {
+    --tab-fade-end: 0px;
+  }
+}
+
+/* Fallback for browsers without scroll-driven animations */
+@supports not (animation-timeline: scroll()) {
+  .category-tab-list {
+    animation: none;
+    transition: --tab-fade-start 200ms ease, --tab-fade-end 200ms ease;
+  }
+
+  .category-tab-list.more-start {
+    --tab-fade-start: var(--fade-size);
+  }
+
+  .category-tab-list.more-end {
+    --tab-fade-end: var(--fade-size);
+  }
+}
+
+/* Smooth anchored underline indicator */
+.category-tab-list::before {
+  content: "";
+  position: absolute;
+  position-anchor: --active-category-tab;
+  inset-block-end: 0;
+  inset-inline-start: anchor(self-start);
+  inset-inline-end: anchor(self-end);
+  block-size: 3px;
+  border-radius: 3px 3px 0 0;
+  background-color: var(--category-accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--category-accent) 72%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .category-tab-list::before {
+    transition:
+      inset 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 280ms ease,
+      box-shadow 280ms ease;
+  }
+}
+
+@media (forced-colors: active) {
+  .category-tab-list::before {
+    background-color: CanvasText;
+    box-shadow: none;
+  }
+}
+
+@supports not (position-anchor: --active-category-tab) {
+  .category-tab-list::before {
+    content: none;
+  }
+
+  .category-tab-button[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid var(--category-accent);
+  }
+}
+
+.category-tab-button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  flex: none;
+  padding: 0.72rem 0.88rem;
+  border: 0;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: transparent;
+  color: var(--category-inactive-text);
+  font-size: 0.83rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  scroll-snap-align: start;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 200ms ease,
+    background-color 200ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.category-tab-button:hover:not([aria-selected="true"]) {
+  color: var(--category-hover-text);
+  background-color: var(--category-hover-bg);
+}
+
+.category-tab-button[aria-selected="true"] {
+  anchor-name: --active-category-tab;
+  color: var(--category-active-text);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--tab-accent) 13%, transparent) 0%,
+    transparent 82%
+  );
+}
+
+.category-tab-button:active {
+  transform: scale(0.975);
+}
+
+.category-tab-button:focus-visible {
+  outline: 2px solid var(--category-accent);
+  outline-offset: -3px;
+}
+
+/* Reserve exact bold width at all times without duplicating DOM textContent */
+.category-tab-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 500;
+}
+
+.category-tab-button[aria-selected="true"] .category-tab-label {
+  font-weight: 600;
+}
+
+.category-tab-label::after {
+  content: attr(data-label);
+  content: attr(data-label) / "";
+  height: 0;
+  font-weight: 600;
+  visibility: hidden;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+}
+
+.category-tab-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  flex: none;
+  background-color: var(--tab-accent);
+  opacity: 0.46;
+  transform: scale(0.86);
+  transition:
+    opacity 220ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease;
+}
+
+.category-tab-button:hover .category-tab-dot {
+  opacity: 0.85;
+  transform: scale(1);
+}
+
+.category-tab-button[aria-selected="true"] .category-tab-dot {
+  opacity: 1;
+  transform: scale(1.08);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--tab-accent) 78%, transparent);
+}
+
+/* High-contrast overflow scroll buttons (only rendered when tabs overflow on narrow screens) */
+.category-tab-scroll-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  transform: translateY(-50%);
+  border: 1px solid var(--category-scroll-btn-border);
+  border-radius: 999px;
+  background: var(--category-scroll-btn-bg);
+  color: var(--category-scroll-btn-text);
+  box-shadow: 0 6px 16px rgba(2, 10, 18, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.category-tab-scroll-btn--compact {
+  width: 1.55rem;
+  height: 1.55rem;
+}
+
+.category-tab-scroll-btn--start {
+  inset-inline-start: 0.25rem;
+}
+
+.category-tab-scroll-btn--end {
+  inset-inline-end: 0.25rem;
+}
+
+.category-tab-scroll-btn:hover {
+  border-color: var(--category-accent);
+  color: var(--category-active-text);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.category-tab-scroll-btn:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.category-tab-scroll-btn:focus-visible {
+  outline: 2px solid var(--category-accent);
+  outline-offset: 2px;
+}
+
+/* Inline filters on Row 1 only for event views that have their own dedicated Row 2 toolbar */
+.category-inline-filters {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-inline-start: 0.5rem;
+  margin-inline-end: 0.5rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 1px solid var(--category-divider);
+}
+
+/* Row 2: Unified filter & search toolbar (constant height across tabs -> zero globe jump) */
+.category-toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0.32rem 0.75rem 0.32rem 0.5rem;
+  border-top: 1px solid var(--category-toolbar-divider);
+  background-color: var(--category-toolbar-surface);
+}
+
+.category-toolbar-locations {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.1rem;
+  transition: opacity 180ms ease;
+}
+
+.category-toolbar-locations.is-loading {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.category-toolbar-placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 36px;
+  padding: 0.25rem 0.75rem;
+  color: var(--category-inactive-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.category-toolbar-tags-viewport {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  padding-inline-start: 0.6rem;
+  border-inline-start: 1px solid var(--category-divider);
+}
+
+.category-toolbar-tags-viewport.is-empty {
+  border-inline-start: 0;
+  padding-inline-start: 0;
+}
+
+.category-toolbar-tags-viewport .category-tab-scroll-btn--start {
+  inset-inline-start: 0.6rem;
+}
+
+.category-toolbar-tags-viewport .category-tab-scroll-btn--end {
+  inset-inline-end: 0;
+}
+
+.category-toolbar-tags-wrap {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 0.45rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  --fade-size: 2.25rem;
+  --fade-dir: right;
+  --fade-start-pos: 0;
+  --fade-end-pos: 100%;
+  scroll-padding-inline: var(--fade-size);
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--tag-fade-start) 100% no-repeat no-clip,
+    linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--tag-fade-end) 100% no-repeat no-clip;
+  animation-name: tag-reveal-fade-start, tag-hide-fade-end;
+  animation-duration: auto, auto;
+  animation-timing-function: linear, linear;
+  animation-fill-mode: both, both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0px var(--fade-size), calc(100% - var(--fade-size)) 100%;
+}
+
+.category-toolbar-tags-wrap:dir(rtl) {
+  --fade-dir: left;
+  --fade-start-pos: 100%;
+  --fade-end-pos: 0;
+}
+
+.category-toolbar-tags-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.category-toolbar-tags-wrap.is-empty {
+  border-inline-start: 0;
+  padding-inline-start: 0;
+  mask: none;
+  animation: none;
+}
+
+@keyframes tag-reveal-fade-start {
+  from {
+    --tag-fade-start: 0px;
+  }
+  to {
+    --tag-fade-start: var(--fade-size);
+  }
+}
+
+@keyframes tag-hide-fade-end {
+  from {
+    --tag-fade-end: var(--fade-size);
+  }
+  to {
+    --tag-fade-end: 0px;
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .category-toolbar-tags-wrap {
+    animation: none;
+    transition: --tag-fade-start 180ms ease, --tag-fade-end 180ms ease;
+  }
+
+  .category-toolbar-tags-wrap.more-start {
+    --tag-fade-start: var(--fade-size);
+  }
+
+  .category-toolbar-tags-wrap.more-end {
+    --tag-fade-end: var(--fade-size);
+  }
+}
+
+.category-toolbar-tags-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.category-toolbar-tags-inner button:hover {
+  filter: brightness(1.1);
+}
+
+.category-toolbar-tags-inner button:focus-visible {
+  outline: 2px solid var(--category-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .category-toolbar-tags-inner {
+    animation: toolbar-tags-in 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes toolbar-tags-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.directory-search-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  padding-inline: 0.25rem;
+  border: 1px solid var(--category-nav-border);
+  border-radius: 0.32rem;
+  font-family: inherit;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.7;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.directory-search:focus-within .directory-search-kbd {
+  opacity: 0;
+}
+
+/* Smooth directional view entrance when switching tabs in Directory / Gallery */
+@media (prefers-reduced-motion: no-preference) {
+  .tab-view-enter {
+    animation: tab-view-slide-in 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes tab-view-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--tab-slide-x, 0px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-tab-button,
+  .category-tab-dot,
+  .category-tab-scroll-btn,
+  .category-toolbar-locations {
+    transition: none;
+  }
+
+  .category-tab-button:active {
+    transform: none;
+  }
+}

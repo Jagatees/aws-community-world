@@ -29,6 +29,23 @@ export const CATEGORY_LABELS = {
   news: 'News',
 };
 
+export const COMMUNITY_TABS = [
+  { label: 'Heroes', key: 'heroes' },
+  { label: 'Community Builders', key: 'community-builders' },
+  { label: 'User Groups', key: 'user-groups' },
+  { label: 'Student Builder Groups', key: 'cloud-clubs' },
+  { label: 'Kiro Ambassadors', key: 'kiro-ambassadors' },
+  { label: 'Golden Jackets', key: 'golden-jackets' },
+  { label: 'Ambassadors', key: 'aws-ambassadors' },
+];
+
+export const EVENT_TABS = [
+  { label: 'Builder Center Events', key: 'builder-events' },
+  { label: 'Kiro Events', key: 'kiro-events' },
+  { label: 'Builder Lofts', key: 'builder-lofts' },
+  { label: 'News', key: 'news' },
+];
+
 export const VALID_CATEGORIES = new Set(Object.keys(CATEGORY_LABELS));
 export const ICON_VIEW_CATEGORIES = new Set(['heroes', 'community-builders', 'user-groups', 'cloud-clubs', 'kiro-ambassadors', 'aws-ambassadors', 'golden-jackets']);
 export const EVENT_CATEGORIES = new Set(['builder-events', 'kiro-events', 'community-days', 'builder-lofts', 'news']);

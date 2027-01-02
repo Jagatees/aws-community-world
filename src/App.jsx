@@ -1,11 +1,10 @@
 import { lazy, Suspense, useState, useCallback, useEffect, useMemo, useDeferredValue, useRef } from 'react';
-import { CATEGORY_COLORS, CATEGORY_LABELS, VALID_CATEGORIES, ICON_VIEW_CATEGORIES, EVENT_CATEGORIES, TIMED_EVENT_CATEGORIES, EVENT_TOOLBAR_CATEGORIES, NEW_ARRIVAL_CATEGORIES, NEW_ARRIVAL_LABELS } from './utils/categoryMeta';
+import { CATEGORY_COLORS, CATEGORY_LABELS, COMMUNITY_TABS, EVENT_TABS, VALID_CATEGORIES, ICON_VIEW_CATEGORIES, EVENT_CATEGORIES, TIMED_EVENT_CATEGORIES, EVENT_TOOLBAR_CATEGORIES, NEW_ARRIVAL_CATEGORIES, NEW_ARRIVAL_LABELS } from './utils/categoryMeta';
 import LoadingState from './components/LoadingState';
 import { SparkleIcon } from '@phosphor-icons/react';
 import Header from './components/Header';
 import TabNav from './components/TabNav';
 import MobileNavigation from './components/MobileNavigation';
-import TagFilter from './components/TagFilter';
 import EventStatusFilter from './components/EventStatusFilter';
 import BuilderEventFilters from './components/BuilderEventFilters';
 import { DEFAULT_EVENT_FILTERS, readEventFilters, matchesBuilderEventFilters, sortBuilderEvents } from './utils/builderEvents';
@@ -16,7 +15,7 @@ import { calendarDateKey, validCalendarMonth } from './utils/eventCalendarView';
 import { bookPositionFromSearch } from './utils/scrapbookBook';
 import GlobeErrorBoundary from './components/GlobeErrorBoundary';
 import LoadErrorBoundary, { DelayedLoadNotice, LoadablePanel } from './components/LoadErrorBoundary';
-import { useCategory } from './hooks/useCategory';
+import { useCategory, prefetchCategory } from './hooks/useCategory';
 import { useNews } from './hooks/useNews';
 import communityBuilderMeta from './data/community-builders-meta.json';
 import { getRegionForCountry, REGIONS } from './utils/countryRegions';
@@ -243,6 +242,7 @@ export default function App() {
   const [homePose, setHomePose] = useState(null);
   const [splashExiting, setSplashExiting] = useState(false);
   const [activeCategory, setActiveCategory] = useState(routeState.activeCategory);
+  const [tabSlideDirection, setTabSlideDirection] = useState(0);
   const [selectedMember, setSelectedMember] = useState(null);
   const [selectedNewsItems, setSelectedNewsItems] = useState([]);
   const [selectedTag, setSelectedTag] = useState(routeState.selectedTag);
@@ -558,7 +558,6 @@ export default function App() {
         newsItem: item,
       }));
   }, [newsItems]);
-  const filterBarBg = darkMode ? 'rgba(15, 25, 35, 0.55)' : 'rgba(255, 255, 255, 0.58)';
   const styleControlBg = darkMode ? 'rgba(8, 16, 24, 0.78)' : 'rgba(255, 255, 255, 0.86)';
   const styleControlBorder = darkMode ? 'rgba(76, 109, 138, 0.45)' : 'rgba(160, 187, 212, 0.85)';
   const styleControlText = darkMode ? '#DCE7F0' : '#17324B';
@@ -717,6 +716,12 @@ export default function App() {
     setSelectedMember(null);
   }, []);
 
+  const handleCategoryPrefetch = useCallback((category) => {
+    const needsFull = (category === 'community-builders' || category === 'cloud-clubs')
+      && (isListView || isIconView);
+    prefetchCategory(category, needsFull);
+  }, [isIconView, isListView]);
+
   const handleCategoryChange = useCallback((category) => {
     clearLocation();
     setSelectedMember(null);
@@ -731,7 +736,15 @@ export default function App() {
     setEventFilters(DEFAULT_EVENT_FILTERS);
     setSearchQuery('');
     setEventNow(new Date());
-    setActiveCategory(category);
+    setActiveCategory((previousCategory) => {
+      const list = EVENT_CATEGORIES.has(category) ? EVENT_TABS : COMMUNITY_TABS;
+      const prevIndex = list.findIndex((item) => item.key === previousCategory);
+      const nextIndex = list.findIndex((item) => item.key === category);
+      setTabSlideDirection(prevIndex !== -1 && nextIndex !== -1 && prevIndex !== nextIndex
+        ? Math.sign(nextIndex - prevIndex)
+        : 0);
+      return category;
+    });
     if (EVENT_CATEGORIES.has(category) || category === 'kiro-ambassadors') {
       setGlobeDesign(getResponsiveDefaultGlobeDesign());
     } else {
@@ -970,7 +983,9 @@ export default function App() {
           <TabNav
             activeCategory={activeCategory}
             onChange={handleCategoryChange}
+            onPrefetch={handleCategoryPrefetch}
             darkMode={darkMode}
+            loading={loading}
             countries={isKiroView || isAwsAmbassadorView ? [] : regionCountries}
             countryCounts={isKiroView || isAwsAmbassadorView ? {} : countryCounts}
             regions={isKiroView || isAwsAmbassadorView ? [] : regions}
@@ -979,7 +994,11 @@ export default function App() {
             onRegionChange={handleRegionChange}
             selectedCountries={selectedCountries}
             onCountryChange={handleCountryChange}
+            tags={!isCommunityDaysView && !isBuilderLoftsView && !isNewsView && !isEventToolbarView && activeCategory !== 'kiro-ambassadors' && !isKiroView && !isAwsAmbassadorView && hasTagFilters ? tags : []}
+            selectedTag={selectedTag}
+            onTagChange={handleTagChange}
             section={activeSection}
+            isEventToolbarView={isEventToolbarView}
             searchQuery={searchQuery}
             onSearchChange={handleSearchChange}
           />
@@ -1021,22 +1040,6 @@ export default function App() {
             searchQuery={searchQuery}
             onSearchChange={handleSearchChange}
           />
-        )}
-
-        {!isExperimentalView && !isInsightsView && !isWorkshopsView && !isScrapbookView && !isCommunityDaysView && !isBuilderLoftsView && !isNewsView && !isEventToolbarView && activeCategory !== 'kiro-ambassadors' && !isKiroView && !isAwsAmbassadorView && hasTagFilters && (
-          <div
-            className="desktop-tag-filter-bar flex items-center gap-2 overflow-x-auto px-4 py-2"
-            style={{
-              backgroundColor: filterBarBg,
-              backdropFilter: 'blur(18px)',
-              WebkitBackdropFilter: 'blur(18px)',
-              scrollbarWidth: 'none',
-              flexShrink: 0,
-              borderBottom: darkMode ? '1px solid rgba(45, 63, 80, 0.55)' : '1px solid rgba(208, 220, 232, 0.8)',
-            }}
-          >
-            <TagFilter tags={tags} selected={selectedTag} onChange={handleTagChange} darkMode={darkMode} />
-          </div>
         )}
 
         {!showSplash && isTimedEventView && !isEventToolbarView && !isExperimentalView && !isInsightsView && (
@@ -1366,28 +1369,40 @@ export default function App() {
             <>
               {isIconView ? (
                 <Suspense fallback={renderGlobeLoading()}>
-                  <IconArchiveScene
-                    key={`${activeCategory}-${selectedTag ?? 'all'}-${selectedRegions.join('|') || 'all-regions'}-${selectedCountries.join('|') || 'all'}-icons`}
-                    category={activeCategory}
-                    members={directoryMembers}
-                    loading={loading}
-                    darkMode={darkMode}
-                  />
+                  <div
+                    key={`${activeCategory}-icons-stage`}
+                    className="tab-view-enter h-full w-full"
+                    style={{ '--tab-slide-x': `${tabSlideDirection * 14}px` }}
+                  >
+                    <IconArchiveScene
+                      key={`${activeCategory}-${selectedTag ?? 'all'}-${selectedRegions.join('|') || 'all-regions'}-${selectedCountries.join('|') || 'all'}-icons`}
+                      category={activeCategory}
+                      members={directoryMembers}
+                      loading={loading}
+                      darkMode={darkMode}
+                    />
+                  </div>
                 </Suspense>
               ) : isListView ? (
                 <Suspense fallback={renderGlobeLoading()}>
-                  <ListScene
-                    key={`${activeCategory}-${selectedTag ?? 'all'}-${selectedRegions.join('|') || 'all-regions'}-${selectedCountries.join('|') || 'all'}-list`}
-                    category={activeCategory}
-                    members={directoryMembers}
-                    loading={loading}
-                    darkMode={darkMode}
-                    onItemClick={handleMarkerClick}
-                    emptyMessage={searchQuery ? `No entries match “${searchQuery}”.` : isTimedEventView ? 'No events match these filters.' : undefined}
-                    preserveOrder={isEventToolbarView}
-                    emptyHint={searchQuery ? 'Try a different name, location or specialty.' : undefined}
-                    hideSearch
-                  />
+                  <div
+                    key={`${activeCategory}-list-stage`}
+                    className="tab-view-enter h-full w-full"
+                    style={{ '--tab-slide-x': `${tabSlideDirection * 14}px` }}
+                  >
+                    <ListScene
+                      key={`${activeCategory}-${selectedTag ?? 'all'}-${selectedRegions.join('|') || 'all-regions'}-${selectedCountries.join('|') || 'all'}-list`}
+                      category={activeCategory}
+                      members={directoryMembers}
+                      loading={loading}
+                      darkMode={darkMode}
+                      onItemClick={handleMarkerClick}
+                      emptyMessage={searchQuery ? `No entries match “${searchQuery}”.` : isTimedEventView ? 'No events match these filters.' : undefined}
+                      preserveOrder={isEventToolbarView}
+                      emptyHint={searchQuery ? 'Try a different name, location or specialty.' : undefined}
+                      hideSearch
+                    />
+                  </div>
                 </Suspense>
               ) : globeReady ? (
                 <Suspense
@@ -1469,6 +1484,7 @@ export default function App() {
                       borderRadius: '50%',
                       backgroundColor: CATEGORY_COLORS[activeCategory] ?? '#FF9900',
                       animation: 'live-ring 2s ease-out infinite',
+                      transition: 'background-color 280ms ease',
                     }} />
                     <span style={{
                       width: '8px', height: '8px',
@@ -1476,6 +1492,7 @@ export default function App() {
                       backgroundColor: CATEGORY_COLORS[activeCategory] ?? '#FF9900',
                       display: 'block',
                       position: 'relative',
+                      transition: 'background-color 280ms ease',
                     }} />
                   </span>
                   <span style={{ color: darkMode ? '#A7BDCF' : '#537190', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>

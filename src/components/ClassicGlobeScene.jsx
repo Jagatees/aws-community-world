@@ -32,6 +32,9 @@ const motionDuration = (ms) => (window.matchMedia('(prefers-reduced-motion: redu
 export default function ClassicGlobeScene({ category, members, onMarkerClick, cardOpen, darkMode, flyToTarget, zoomCommand, onRendererError }) {
   const containerRef = useRef(null);
   const entranceRef = useRef(0);
+  const categoryEntranceRef = useRef(0);
+  const previousCategoryRef = useRef(category);
+  const pendingSwapRef = useRef(false);
   const globeRef = useRef(null);
   const cameraRef = useRef(null);
   const onMarkerClickRef = useRef(onMarkerClick);
@@ -168,6 +171,21 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
     const frame = requestAnimationFrame(onControlChange);
     return () => { cancelAnimationFrame(frame); controls.removeEventListener('change', onControlChange); };
   }, [category]);
+
+  useLayoutEffect(() => {
+    if (previousCategoryRef.current !== category) {
+      previousCategoryRef.current = category;
+      if (members.length > 0) {
+        categoryEntranceRef.current = performance.now();
+        pendingSwapRef.current = false;
+      } else {
+        pendingSwapRef.current = true;
+      }
+    } else if (pendingSwapRef.current && members.length > 0) {
+      categoryEntranceRef.current = performance.now();
+      pendingSwapRef.current = false;
+    }
+  }, [category, members.length]);
 
   useLayoutEffect(() => {
     if (!globeRef.current) return undefined;
@@ -329,9 +347,16 @@ export default function ClassicGlobeScene({ category, members, onMarkerClick, ca
             onMarkerClickRef.current(selection);
           },
         });
-        const elapsed = performance.now() - entranceRef.current;
+        const now = performance.now();
+        const elapsed = now - entranceRef.current;
+        const swapElapsed = categoryEntranceRef.current > 0 ? now - categoryEntranceRef.current : Infinity;
         const phase = Math.abs(point.lat * 13 + point.lng * 7) % 1;
-        el.style.setProperty('--arrival-delay', (650 + phase * 750 - elapsed) + 'ms');
+        const arrivalDelay = elapsed < 1400
+          ? 650 + phase * 750 - elapsed
+          : swapElapsed < 420
+            ? phase * 150 - swapElapsed
+            : -1000;
+        el.style.setProperty('--arrival-delay', `${arrivalDelay.toFixed(0)}ms`);
         el.style.opacity = String(point.alpha);
         setMarkerAccessibility(point, el, point.exiting || accessibilityPending);
         el.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') highlight(point); });
