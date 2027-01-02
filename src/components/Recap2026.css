@@ -22,7 +22,7 @@
   transition: background-color .35s;
   isolation: isolate;
 }
-.recap26[open] { display: grid; grid-template-rows: 24px auto 1fr auto; }
+.recap26[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 24px auto 1fr auto; }
 .recap26::backdrop { background: #110b28; }
 .recap26 button { cursor: pointer; color: inherit; font: inherit; }
 .recap26 button:focus-visible, .recap26 input:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
@@ -145,4 +145,65 @@
   .recap-stickers img { animation: recap-pop .6s .16s cubic-bezier(.14,.74,.25,1.26) both; }
   .recap-stickers img:nth-of-type(2) { animation-delay: .4s; }
   .recap-stickers img:last-child { animation-delay: .64s; }
+}
+
+.recap-tools select {
+  min-width: 0;
+  width: clamp(145px, 21vw, 310px);
+  height: 44px;
+  padding: 0 14px;
+  font: inherit;
+  border: 1.5px solid var(--ink);
+  border-radius: 32px;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.recap-tools select:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.recap-sound { display: grid; place-items: center; }
+.recap-tools [role=status] { position: absolute; right: 10px; top: 100%; font-size: 13px; }
+.recap-stage[data-chart=true] .recap-art { aspect-ratio: auto; }
+.recap-stage[data-chart=true] .recap-copy h2 { max-width: 15ch; overflow-wrap: anywhere; }
+.recap-stage[data-chart=true] .recap-copy h2 b { font-size: min(11vw, 17vh); }
+.recap-chart {
+  padding: 5cqw;
+  border-radius: 6cqw;
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow: 1.8cqw 1.8cqw 0 var(--pop);
+  font-variant-numeric: tabular-nums;
+}
+.recap-chart figcaption { font-size: 5cqw; line-height: 1.06; letter-spacing: -.045em; margin-bottom: 3cqw; }
+.recap-chart dl { display: grid; gap: 1.7cqw; }
+.recap-chart dl div { position: relative; display: flex; justify-content: space-between; gap: 3cqw; align-items: center; font-size: 4.15cqw; padding-bottom: 1.8cqw; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.recap-chart dd { font-size: 5cqw; letter-spacing: -.04em; white-space: nowrap; }
+.recap-chart i { position: absolute; left: 0; bottom: -1px; height: 1cqw; background: currentColor; border-radius: 2cqw; transform-origin: left; animation: recap-fill .8s ease-out both; }
+@keyframes recap-fill { from { transform: scaleX(.01); } }
+@media (max-width: 760px) {
+  .recap-tools strong { display: none; }
+  .recap-tools select { flex: 1; height: 38px; padding-inline: 8px; font-size: 14px; }
+  .recap26 nav { gap: 3px; }
+  .recap-tools button, .recap-tools input { flex-shrink: 0; }
+}
+@media (max-width: 375px) {
+  .recap-tools button:first-of-type:not([aria-label]) { padding: 0 5px; }
+  .recap-tools select { padding-inline: 4px; font-size: 13px; }
+  .recap-tools { gap: 4px; }
+}
+@media (max-aspect-ratio: 4/5), (max-width: 680px) and (orientation: portrait) {
+  .recap-stage[data-chart=true] .recap-art { width: min(96%, 46dvh); }
+  .recap-stage[data-chart=true] .recap-copy h2 { max-width: none; font-size: min(8vw, 4dvh); }
+  .recap-stage[data-chart=true] .recap-copy h2 b { font-size: min(19vw, 10dvh); }
+  .recap-stage[data-chart=true] .recap-copy p:not(:first-child) { max-width: none; }
+  .recap-chart dl { gap: 1.3cqw; }
+  .recap-chart dl div { padding-bottom: 1.2cqw; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .recap-stage[data-chart=true] .recap-art { width: min(39vw, 62dvh); }
+  .recap-stage[data-chart=true] .recap-copy h2 b { font-size: 12dvh; }
+  .recap-stage[data-chart=true] .recap-copy p:first-child { letter-spacing: .05em; }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  .recap-stage[data-chart=true] .recap-art { width: min(95%, 42dvh); }
 }

@@ -206,6 +206,10 @@ function getWebGlVersion() {
 
 const Recap2026 = lazy(() => import('./components/Recap2026'));
 const recapHash = '#recap-2026';
+function getRecapRoute() {
+  const hash = window.location.hash;
+  return hash === recapHash || /^#recap-2026\/[A-Z]{2}$/.test(hash) ? hash : '';
+}
 const loadCobeGlobeScene = () => import('./components/GlobeScene');
 const CobeGlobeScene = lazy(loadCobeGlobeScene);
 const ClassicGlobeScene = lazy(() => import('./components/ClassicGlobeScene'));
@@ -220,18 +224,18 @@ const GeoLibreScene = lazy(() => import('./components/GeoLibreScene'));
 
 export default function App() {
   const [routeState] = useState(() => getRouteStateFromUrl());
-  const [showRecap, setShowRecap] = useState(() => window.location.hash === recapHash);
+  const [showRecap, setShowRecap] = useState(getRecapRoute);
   useEffect(() => {
-    const sync = () => setShowRecap(window.location.hash === recapHash);
+    const sync = () => setShowRecap(getRecapRoute());
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
   function openRecap() {
-    setShowRecap(true);
+    setShowRecap(recapHash);
   }
   function closeRecap() {
-    setShowRecap(false);
-    if (window.location.hash === recapHash) {
+    setShowRecap('');
+    if (getRecapRoute()) {
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
     }
   }
@@ -1745,7 +1749,7 @@ export default function App() {
     {showRecap && (
       <LoadablePanel label="the 2026 recap" onClose={closeRecap} closeLabel="Close recap"
         pending={<LoadingState message="Opening the 2026 recap..." />}>
-        <Recap2026 onClose={closeRecap} />
+        <Recap2026 key={showRecap} initialCountry={showRecap.split('/')[1]} onClose={closeRecap} />
       </LoadablePanel>
     )}
     {showSplash && (

@@ -1,26 +1,20 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import atlas from 'world-atlas/land-110m.json';
 import './Recap2026.css';
 
-// Fixed historical figures. Later directory refreshes must not change the recap.
-// March 29 and September 2 come from community-growth-history.json. Year-end
-// counts use the last 2026 revision (6bad112). Each entry counts one listing.
-const directories = [
-  ['AWS Heroes', 262, 259],
-  ['Community Builders', 2494, 3042],
-  ['User Groups', 608, 624],
-  ['Student Builder Groups', 623, 1626],
-];
+import { SpeakerHighIcon, SpeakerSlashIcon } from '@phosphor-icons/react';
+import { buildInsights, directories, regions } from '../utils/recap2026';
+
 const number = n => n.toLocaleString('en-US');
 const total = column => directories.reduce((sum, row) => sum + row[column], 0);
 const opening = total(1);
 const closing = total(2);
-const chapters = [
+const globalChapters = [
   {
     date: 'March — December', headline: '2026', title: 'AWS Globe Recap',
-    copy: 'Our first year, from the first pin to the last update.',
+    copy: 'Our first year, from launch to year-end. Pick a country above for its own story.',
     colors: ['#23115c', '#e2ff55', '#ff719e'], art: 'world',
   },
   {
@@ -58,16 +52,30 @@ const chapters = [
     copy: 'The student directory grew from 623 listings in March to 1,626 by December. That’s more than double.',
     colors: ['#dfff59', '#142e25', '#ff825b'], art: 'students',
   },
+  ...buildInsights(),
   {
-    date: 'December 31', headline: number(closing), title: 'Listings at year-end',
+    date: 'December 27', headline: number(closing), title: 'Listings at year-end',
     copy: 'Four directories. ' + number(closing - opening) + ' more listings than in March. Thanks for putting your community on the map.',
     colors: ['#291357', '#e2ff55', '#ff89ba'], art: 'finish',
   },
 ];
 const land = feature(atlas, atlas.objects.land);
 const grid = geoGraticule10();
-const duration = 7500;
-const shareUrl = new URL('#recap-2026', window.location.origin + window.location.pathname).href;
+const pad = n => String(n).padStart(2, '0');
+
+function Chart({ caption, rows }) {
+  const max = Math.max(1, ...rows.map(([, n]) => typeof n === 'number' ? n : 0));
+  return <figure className="recap-chart">
+    <figcaption>{caption}</figcaption>
+    <dl>{rows.map(([label, value], i) => (
+      <div key={i}>
+        <dt>{label}</dt>
+        <dd>{typeof value === 'number' ? number(value) : value}</dd>
+        {typeof value === 'number' && <i aria-hidden="true" style={{ width: value / max * 100 + '%' }} />}
+      </div>
+    ))}</dl>
+  </figure>;
+}
 
 function World({ paused }) {
   const ref = useRef(null);
@@ -148,18 +156,50 @@ function Artwork({ art, paused }) {
   </div>;
 }
 
-export default function Recap2026({ onClose }) {
+export default function Recap2026({ onClose, initialCountry }) {
   const dialog = useRef(null);
   const progress = useRef(null);
   const touch = useRef(null);
+  const audio = useRef(null);
+  const [music, setMusic] = useState(false);
+  const [audioFailed, setAudioFailed] = useState(false);
+  const [country, setCountry] = useState(regions.some(([code]) => code === initialCountry) ? initialCountry : '');
+  const chapters = useMemo(() => country ? buildInsights(country) : globalChapters, [country]);
+  const shareUrl = new URL('#recap-2026' + (country ? '/' + country : ''), window.location.origin + window.location.pathname).href;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [hidden, setHidden] = useState(document.hidden);
   const [share, setShare] = useState('');
   const chapter = chapters[index];
+  const duration = chapter.rows ? 13000 : 8500;
   const final = index === chapters.length - 1;
   const stopped = paused || hidden || final;
   const [bg, ink, accent] = chapter.colors;
+  function changeCountry(event) {
+    const code = event.target.value;
+    setCountry(code);
+    setIndex(0);
+    setShare('');
+    const url = new URL(window.location.href);
+    url.hash = 'recap-2026' + (code ? '/' + code : '');
+    window.history.replaceState(window.history.state, '', url);
+  }
+  useEffect(() => {
+    const player = audio.current;
+    if (!music || hidden || final) return;
+    let active = true;
+    player.volume = 0.42;
+    player.play().catch(() => {
+      if (active) {
+        setMusic(false);
+        setAudioFailed(true);
+      }
+    });
+    return () => {
+      active = false;
+      player.pause();
+    };
+  }, [music, hidden, final]);
   function next() { setIndex(i => (i + 1) % chapters.length); }
   function previous() { setIndex(i => Math.max(0, i - 1)); }
   useEffect(() => {
@@ -183,10 +223,10 @@ export default function Recap2026({ onClose }) {
       { duration, fill: 'both' });
     animation.onfinish = () => setIndex(i => Math.min(i + 1, chapters.length - 1));
     return () => { animation.onfinish = null; animation.cancel(); };
-  }, [index]);
+  }, [index, chapters, duration]);
   useEffect(() => {
     progress.current?.getAnimations().forEach(a => stopped ? a.pause() : a.play());
-  }, [index, stopped]);
+  }, [index, stopped, chapters]);
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(shareUrl);
@@ -201,23 +241,34 @@ export default function Recap2026({ onClose }) {
       style={{ '--paper': bg, '--ink': ink, '--pop': accent }}
       data-paused={paused || hidden} onCancel={event => { event.preventDefault(); onClose(); }}
       onKeyDown={event => {
-        if (event.target.tagName === 'INPUT') return;
+        if (event.target.matches('input, select')) return;
         if (event.key === 'ArrowRight' && !final) next();
         if (event.key === 'ArrowLeft') previous();
       }}>
       <nav aria-label="Recap chapters">
         {chapters.map((item, i) =>
-          <button key={item.art} type="button" aria-label={item.title} aria-current={i === index ? 'step' : undefined}
+          <button key={item.title} type="button" aria-label={item.title} aria-current={i === index ? 'step' : undefined}
             onClick={() => setIndex(i)}><span>{i === index && !final && <i ref={progress} />}</span></button>)}
       </nav>
       <div className="recap-tools">
         <strong>AWS Globe <span> / 2026</span></strong>
+        <select aria-label="Recap country or territory" value={country} onChange={changeCountry}>
+          <option value="">Global</option>
+          {regions.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+        </select>
         {share === 'manual' ? <input aria-label="Recap link" readOnly value={shareUrl} onFocus={e => e.target.select()} autoFocus /> :
           <button type="button" onClick={copyLink} aria-live="polite">{share || 'Copy link'}</button>}
+        <audio ref={audio} loop preload="none" src="/audio/recap-2026.mp3" />
+        {!final && <button type="button" className="recap-sound"
+          title={music ? 'Mute music' : 'Play music'} aria-label={music ? 'Mute music' : 'Play music'}
+          onClick={() => { setAudioFailed(false); setMusic(!music); }}>
+          {music ? <SpeakerHighIcon size={20} /> : <SpeakerSlashIcon size={20} />}
+        </button>}
+        {audioFailed && <span role="status">Music unavailable</span>}
         {!final && <button type="button" aria-label={paused ? 'Play recap' : 'Pause recap'} onClick={() => setPaused(!paused)}>{paused ? '▶' : 'Ⅱ'}</button>}
         <button type="button" aria-label="Close recap" onClick={onClose}>✕</button>
       </div>
-      <div className="recap-stage" key={index}
+      <div className="recap-stage" key={country + index} data-chart={Boolean(chapter.rows)}
         onTouchStart={e => { touch.current = e.touches[0]; }}
         onTouchEnd={e => {
           if (!touch.current) return;
@@ -232,13 +283,14 @@ export default function Recap2026({ onClose }) {
           <p>{chapter.date}</p>
           <h2><b>{chapter.headline}</b>{chapter.title}</h2>
           <p>{chapter.copy}</p>
-          {final && <small>Counts reflect directory coverage. A new listing can represent an existing person or group.</small>}
+          {chapter.note && <small>{chapter.note}</small>}
+          {final && !country && <small>Counts reflect directory coverage. A new listing can represent an existing person or group.</small>}
         </div>
-        <div className="recap-art"><Artwork art={chapter.art} paused={stopped} /></div>
+        <div className="recap-art">{chapter.rows ? <Chart caption={chapter.caption} rows={chapter.rows} /> : <Artwork art={chapter.art} paused={stopped} />}</div>
       </div>
       <div className="recap-controls">
         <button type="button" aria-label="Previous chapter" disabled={!index} onClick={previous}>←</button>
-        <span>0{index + 1} / 0{chapters.length}</span>
+        <span>{pad(index + 1)} / {pad(chapters.length)}</span>
         <button type="button" onClick={next}>{final ? 'Replay ↻' : 'Next →'}</button>
       </div>
     </dialog>
