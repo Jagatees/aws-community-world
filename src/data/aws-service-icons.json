@@ -1323,5 +1323,70 @@
     "src": "/aws-service-icons/aws-sam.png",
     "iconName": "AWS SAM",
     "kind": "brand"
+  },
+  "amazon-connect-overview": {
+    "src": "/aws-service-icons/Arch_Amazon-Connect_48.svg",
+    "iconName": "Amazon Connect",
+    "kind": "service"
+  },
+  "amazon-ergo": {
+    "src": "/aws-service-icons/Arch-Category_Artificial-Intelligence_48.svg",
+    "iconName": "Artificial Intelligence",
+    "kind": "category"
+  },
+  "aws-continuum": {
+    "src": "/aws-service-icons/Arch-Category_Artificial-Intelligence_48.svg",
+    "iconName": "Artificial Intelligence",
+    "kind": "category"
+  },
+  "aws-devops-agent-preview": {
+    "src": "/aws-service-icons/Arch_AWS-DevOps-Agent_48.svg",
+    "iconName": "AWS DevOps Agent",
+    "kind": "service"
+  },
+  "aws-finops-agent": {
+    "src": "/aws-service-icons/Arch_AWS-FinOps-Agent_48.svg",
+    "iconName": "AWS FinOps Agent",
+    "kind": "service"
+  },
+  "aws-graviton": {
+    "src": "/aws-service-icons/Arch-Category_Compute_48.svg",
+    "iconName": "Compute",
+    "kind": "category"
+  },
+  "aws-greenlight": {
+    "src": "/aws-service-icons/Arch-Category_Artificial-Intelligence_48.svg",
+    "iconName": "Artificial Intelligence",
+    "kind": "category"
+  },
+  "aws-quick": {
+    "src": "/aws-service-icons/Arch_Amazon-Quick_48.svg",
+    "iconName": "Amazon Quick",
+    "kind": "service"
+  },
+  "aws-trainium": {
+    "src": "/aws-service-icons/Arch-Category_Compute_48.svg",
+    "iconName": "Compute",
+    "kind": "category"
+  },
+  "catalog-amazon-aurora-dsql": {
+    "src": "/aws-service-icons/Arch_Amazon-Aurora_48.svg",
+    "iconName": "Amazon Aurora",
+    "kind": "family"
+  },
+  "catalog-amazon-eventbridge-scheduler": {
+    "src": "/aws-service-icons/Res_Amazon-EventBridge_Scheduler_48.svg",
+    "iconName": "Amazon EventBridge Scheduler",
+    "kind": "resource"
+  },
+  "nvidia-gpu-based-amazon-ec2-instances": {
+    "src": "/aws-service-icons/Arch_Amazon-EC2_48.svg",
+    "iconName": "Amazon EC2",
+    "kind": "parent"
+  },
+  "strands-agents": {
+    "src": "/aws-service-icons/Arch-Category_Artificial-Intelligence_48.svg",
+    "iconName": "Artificial Intelligence",
+    "kind": "category"
   }
 }

@@ -25,7 +25,10 @@ const CATEGORY_NAMES = {
 };
 
 // Only explicit service/feature relationships, never fuzzy name matches.
+const PRODUCT_RENAMES = { 'Amazon Quick Suite': 'AWS Quick' };
 const PARENTS = {
+  'Amazon Aurora DSQL': 'Amazon Aurora',
+  'Amazon EventBridge Scheduler': 'Amazon EventBridge',
   'AWS Toolkit for Visual Studio': 'AWS Tools and SDKs',
   'Amazon CloudWatch Logs': 'Amazon CloudWatch',
   'Amazon CloudWatch Events': 'Amazon CloudWatch',
@@ -47,7 +50,9 @@ const PARENTS = {
 export function publicUrl(value, domain) {
   if (typeof value !== 'string' || !value.trim()) throw new Error('Missing catalog link.');
   const url = new URL(value, `https://${domain}/`);
-  const officialProductHost = domain === 'aws.amazon.com' && ['kiro.dev'].includes(url.hostname);
+  // Product cards can point directly to these project sites. Workshop links
+  // must still use workshops.aws or one of its subdomains.
+  const officialProductHost = domain === 'aws.amazon.com' && ['kiro.dev', 'strandsagents.com'].includes(url.hostname);
   if (url.protocol !== 'https:' || (!officialProductHost && url.hostname !== domain && !url.hostname.endsWith(`.${domain}`))) throw new Error(`Unexpected catalog link host: ${url.hostname}`);
   url.search = '';
   url.hash = '';
@@ -91,7 +96,8 @@ export function buildCatalog(rawWorkshops, productPayload, checkedAt = new Date(
   const rawTags = unique(rawWorkshops.flatMap(workshop => workshop.attributes?.find(attribute => attribute.name === 'AWS services')?.value?.stringListValue || []));
   const tagServices = new Map();
   for (const name of rawTags) {
-    let service = resolveService(name);
+    const currentName = PRODUCT_RENAMES[name];
+    let service = (currentName && resolveService(currentName)) || resolveService(name);
     const parent = PARENTS[name] ? resolveService(PARENTS[name]) : null;
     if (!service) {
       service = { id: `catalog-${slug(name)}`, name, description: '', category: parent?.category || 'More services & features', categories: parent?.categories || ['More services & features'], url: '', aliases: [], kind: 'catalog' };

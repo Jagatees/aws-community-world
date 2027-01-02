@@ -62,7 +62,7 @@ export function createKiroGuide({ parent, world, invalidate, onReady }) {
     return progress >= total - .01;
   }
   function cancel() { destination = null; path = []; route = []; waiting = false; error = ''; mode = 'roaming'; nextRoam = clock + 2; clearFloor(); invalidate(); }
-  function reset(player) { cancel(); const point = nearPlayer({ ...player, yaw: player.yaw + .4 }, 4); model.root.position.set(point.x, 1.25, point.z); model.root.rotation.y = Math.atan2(player.x - point.x, player.z - point.z); lastPlayer = { ...player }; }
+  function reset(player) { cancel(); const point = nearPlayer({ ...player, yaw: player.yaw + Math.min(.43, player.aspect * .38) }, 4.65); model.root.position.set(point.x, 1.25, point.z); model.root.rotation.y = Math.atan2(player.x - point.x, player.z - point.z); lastPlayer = { ...player }; }
   function call(player) {
     cancel(); lastPlayer = { ...player }; mode = 'coming'; startPath(navigator.route(position(), nearPlayer(player)));
     if (!path.length) { mode = 'ready'; error = 'Choose a service to plan a route.'; onReady(); }

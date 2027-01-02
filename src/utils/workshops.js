@@ -1,18 +1,33 @@
 export const DEFAULT_WORKSHOP_FILTERS = Object.freeze({
-  mode: 'catalog',
+  mode: 'catalog', district: '',
   browse: 'services', service: '', category: '', level: '', language: '',
   duration: '', sort: 'popular', withWorkshops: false, sandbox: false,
 });
+
+export function serviceInitials(name) {
+  const words = name.replace(/^(Amazon|AWS)\s+/, '').split(/\s+/);
+  return (words.length === 1 ? words[0].slice(0, 3) : words.slice(0, 3).map(word => word[0]).join('')).toUpperCase();
+}
 
 export const WORKSHOP_LEVELS = { '100': 'Foundational', '200': 'Intermediate', '300': 'Advanced', '400': 'Expert' };
 const SORTS = ['popular', 'title', 'updated', 'duration'];
 const bounded = value => (value || '').trim().slice(0, 160);
 
+// Preserve previously shared directory and arcade links across AWS product renames.
+const previousServices = new Map([
+  ['catalog-amazon-connect', 'amazon-connect-overview'],
+  ['amazon-quick', 'aws-quick'],
+  ['catalog-amazon-quick-suite', 'aws-quick'],
+  ['aws-devops-agent-(preview)', 'aws-devops-agent-preview'],
+]);
+
 export function readWorkshopFilters(params) {
+  const service = bounded(params.get('service'));
   return {
-    mode: ['world', 'plan'].includes(params.get('mode')) ? params.get('mode') : 'catalog',
-    browse: params.get('browse') === 'workshops' ? 'workshops' : 'services',
-    service: bounded(params.get('service')), category: bounded(params.get('category')),
+    mode: ['world', 'plan', 'city'].includes(params.get('mode')) ? params.get('mode') : 'catalog',
+    district: ['photo', 'tickets', 'crowd'].includes(params.get('district')) ? params.get('district') : '',
+    browse: ['workshops', 'library'].includes(params.get('browse')) ? params.get('browse') : 'services',
+    service: previousServices.get(service) || service, category: bounded(params.get('category')),
     level: Object.hasOwn(WORKSHOP_LEVELS, params.get('level')) ? params.get('level') : '',
     language: /^[a-z]{2,3}$/.test(params.get('language') || '') ? params.get('language') : '',
     duration: ['short', 'medium', 'long'].includes(params.get('duration')) ? params.get('duration') : '',

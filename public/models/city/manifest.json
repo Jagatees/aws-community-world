@@ -1,0 +1,92 @@
+{
+  "amazon-s3": {
+    "file": "amazon-s3.glb",
+    "triangles": 3996,
+    "bytes": 105228
+  },
+  "aws-lambda": {
+    "file": "aws-lambda.glb",
+    "triangles": 2972,
+    "bytes": 90408
+  },
+  "amazon-dynamodb": {
+    "file": "amazon-dynamodb.glb",
+    "triangles": 4428,
+    "bytes": 117460
+  },
+  "amazon-api-gateway": {
+    "file": "amazon-api-gateway.glb",
+    "triangles": 4140,
+    "bytes": 122024
+  },
+  "amazon-cloudfront": {
+    "file": "amazon-cloudfront.glb",
+    "triangles": 5264,
+    "bytes": 127112
+  },
+  "amazon-simple-queue-service-sqs": {
+    "file": "amazon-simple-queue-service-sqs.glb",
+    "triangles": 2778,
+    "bytes": 89316
+  },
+  "amazon-rekognition": {
+    "file": "amazon-rekognition.glb",
+    "triangles": 3072,
+    "bytes": 88588
+  },
+  "aws-glue": {
+    "file": "aws-glue.glb",
+    "triangles": 4794,
+    "bytes": 136192
+  },
+  "amazon-athena": {
+    "file": "amazon-athena.glb",
+    "triangles": 3000,
+    "bytes": 88236
+  },
+  "amazon-cloudwatch": {
+    "file": "amazon-cloudwatch.glb",
+    "triangles": 3048,
+    "bytes": 99944
+  },
+  "amazon-ec2": {
+    "file": "amazon-ec2.glb",
+    "triangles": 2646,
+    "bytes": 105704
+  },
+  "island": {
+    "file": "island.glb",
+    "triangles": 2976,
+    "bytes": 149944
+  },
+  "district-photo": {
+    "file": "district-photo.glb",
+    "triangles": 10037,
+    "bytes": 271896
+  },
+  "district-tickets": {
+    "file": "district-tickets.glb",
+    "triangles": 12112,
+    "bytes": 376728
+  },
+  "district-crowd": {
+    "file": "district-crowd.glb",
+    "triangles": 15497,
+    "bytes": 373312
+  },
+  "kiro": {
+    "file": "kiro.glb",
+    "triangles": 4176,
+    "bytes": 79704
+  },
+  "visitor": {
+    "file": "visitor.glb",
+    "triangles": 1076,
+    "bytes": 30300
+  },
+  "pad": {
+    "file": "pad.glb",
+    "triangles": 1784,
+    "bytes": 47284
+  }
+}

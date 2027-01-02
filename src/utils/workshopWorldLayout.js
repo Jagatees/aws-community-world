@@ -27,6 +27,9 @@ export function buildStreetLayout(services, counts) {
   const rows = LANE_CENTERS.map(() => 0), shops = [], streets = [];
   for (const category of categories) {
     const members = services.filter(service => service.category === category).sort((a, b) => (counts.get(b.id) || 0) - (counts.get(a.id) || 0) || a.name.localeCompare(b.name));
+    // Keep the guide's storefront beside Kiro when a catalog refresh changes the ranking.
+    const guideIndex = members.findIndex(service => service.id === 'aws-kiro');
+    if (guideIndex > 1 && counts.get('aws-kiro')) members.splice(1, 0, ...members.splice(guideIndex, 1));
     const lane = rows.indexOf(Math.min(...rows)), firstRow = rows[lane], rowCount = Math.ceil(members.length / 2);
     const street = { id: category, category, name: `${STREET_NAMES[category] || category} Street`, color: streetColor(category), lane, x: LANE_CENTERS[lane],
       firstRow, rowCount, startZ: firstRow * BLOCK_SPACING - BLOCK_SPACING / 2, endZ: (firstRow + rowCount) * BLOCK_SPACING - BLOCK_SPACING / 2,
@@ -45,7 +48,7 @@ export function buildStreetLayout(services, counts) {
 
 export function buildShopLayout(services, counts) { return buildStreetLayout(services, counts).shops; }
 
-export function streetEntrance(street) { return { x: street.x, z: street.startZ + .6, yaw: Math.PI }; }
+export function streetEntrance(street) { return { x: street.x, z: street.firstRow === 0 ? WORLD_START.z : street.startZ + .6, yaw: Math.PI }; }
 
 export function streetAtPosition(streets, x, z) {
   let nearest = null, minDistance = Infinity;
@@ -73,5 +76,5 @@ export function blockedByShop(shop, x, z) {
 
 export function interiorLayout(workshops) {
   return { depth: Math.max(14, Math.ceil(workshops.length / 4) * 3.2 + 9.5),
-    displays: workshops.map((item, index) => ({ ...item, number: index + 1, x: [-5.25, -2.85, 2.85, 5.25][index % 4], z: -Math.floor(index / 4) * 3.2 })) };
+    displays: workshops.map((item, index) => ({ ...item, number: index + 1, x: [-2.85, 2.85, -5.25, 5.25][index % 4], z: -Math.floor(index / 4) * 3.2 })) };
 }

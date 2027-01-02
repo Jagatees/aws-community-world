@@ -100,7 +100,7 @@ function ServiceBadge({ service }) {
   return <span className="path-service-icon">{icon?.src ? <img decoding="async" loading="lazy" src={icon.src} alt="" /> : service.name.slice(0, 2).toUpperCase()}</span>;
 }
 
-export default function BuildPathPlanner({ darkMode, onBack, initialServiceId = '' }) {
+export default function BuildPathPlanner({ passport, darkMode, onBack, initialServiceId = '' }) {
   const [serviceId, setServiceId] = useState(() => availableServices.find(service => service.id === initialServiceId)?.id
     || availableServices.find(service => service.id === 'amazon-bedrock-1')?.id
     || availableServices[0]?.id || '');
@@ -164,7 +164,7 @@ export default function BuildPathPlanner({ darkMode, onBack, initialServiceId = 
           {featuredSteps.map((step, index) => <li key={step.id}>
             <span className="path-featured-number">{String(index + 1).padStart(2, '0')}</span>
             <div className="path-featured-copy"><strong>{step.label}</strong><h3>{step.workshop.title}</h3><p>{step.rationale}</p></div>
-            <a href={step.workshop.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${step.workshop.title}`}>Open workshop <ArrowSquareOutIcon size={14} /></a>
+            <a onClick={() => passport?.record('recent', step.workshop.id)} href={step.workshop.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${step.workshop.title}`}>Open workshop <ArrowSquareOutIcon size={14} /></a>
           </li>)}
         </ol>
         <p className="path-featured-note">Choose the latest model available in your AWS Region from the live Bedrock catalog. Workshop matches refresh on the first of each month.</p>
@@ -180,7 +180,7 @@ export default function BuildPathPlanner({ darkMode, onBack, initialServiceId = 
             {workshops.length ? workshops.map(workshop => <div className="path-recommendation" key={workshop.id}>
               <div className="path-recommendation-meta"><span>{WORKSHOP_LEVELS[workshop.level] || `Level ${workshop.level}`}</span><span><ClockIcon size={13} /> {workshop.durationHours ? `${workshop.durationHours} hr${workshop.durationHours === 1 ? '' : 's'}` : 'Self-paced'}</span></div>
               <h3>{workshop.title}</h3><p>{workshop.sandboxAvailable ? 'Free sandbox available' : workshop.languages?.length ? `${workshop.languages[0].toUpperCase()} language` : 'Open workshop on AWS'}</p>
-              <a href={workshop.url} target="_blank" rel="noopener noreferrer">Open workshop <ArrowSquareOutIcon size={14} /></a>
+              <a onClick={() => passport?.record('recent', workshop.id)} href={workshop.url} target="_blank" rel="noopener noreferrer">Open workshop <ArrowSquareOutIcon size={14} /></a>
             </div>) : <div className="path-empty">No workshop is listed for this service yet. <a href={catalog.sourceUrl} target="_blank" rel="noopener noreferrer">Browse the AWS catalog <ArrowSquareOutIcon size={13} /></a></div>}
           </div>
         </article>

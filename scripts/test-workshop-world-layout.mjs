@@ -28,6 +28,14 @@ test('each category has one continuous street and each service has exactly one s
   assert.deepEqual(reordered.shops.map(shop => [shop.id, shop.x, shop.z]), layout.map(shop => [shop.id, shop.x, shop.z]), 'Directory ordering does not move storefronts');
 });
 
+test('Kiro stays beside the first open shop as workshop counts change', () => {
+  const services = ['bedrock', 'agentcore', 'aws-kiro'].map(id => ({ id, name: id, category: 'AI & Machine Learning' }));
+  const ranking = new Map([['bedrock', 4], ['agentcore', 3], ['aws-kiro', 1]]);
+  assert.deepEqual(buildStreetLayout(services, ranking).streets[0].shopIds, ['bedrock', 'aws-kiro', 'agentcore']);
+  ranking.delete('aws-kiro');
+  assert.deepEqual(buildStreetLayout(services, ranking).streets[0].shopIds, ['bedrock', 'agentcore', 'aws-kiro']);
+});
+
 test('every service gets a unique walkable address on connected avenues', () => {
   assert.equal(layout.length, catalog.services.length);
   assert.equal(new Set(layout.map(shop => `${shop.x},${shop.z}`)).size, layout.length);

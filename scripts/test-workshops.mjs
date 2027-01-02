@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { buildCatalog, extractWorkshops, publicUrl } from './update-workshops.mjs';
-import { DEFAULT_WORKSHOP_FILTERS as defaults, readWorkshopFilters, writeWorkshopParams, countServiceWorkshops, filterServices, filterWorkshops } from '../src/utils/workshops.js';
+import { DEFAULT_WORKSHOP_FILTERS as defaults, readWorkshopFilters, writeWorkshopParams, countServiceWorkshops, filterServices, filterWorkshops, serviceInitials } from '../src/utils/workshops.js';
 
 const product = (id, title, categories = ['databases']) => ({ item: { name: id, additionalFields: { title, body: '<p>Build &amp; learn</p>', ctaLink: `/${id}/?tracking=1`, badge: '{"value":["Fallback"]}' } }, tags: categories.map(name => ({ tagNamespaceId: 'GLOBAL#aws-tech-category', name })) });
 const workshop = (id, services, level = 'Intermediate - 200', hours = '3') => ({ contentId: id, title: `Learn ${id}`, description: 'Practical database skills', catalogUrl: `https://catalog.workshops.aws/workshops/${id}`, localeCodes: ['en-US', 'ja-JP'], lastUpdatedAt: '2026-10-01T00:00:00Z', attributes: [
@@ -21,6 +21,25 @@ test('imports aliases and feature-parent associations without duplicate counts',
   assert.equal(fixture.services.find(service => service.id === 'rds').description, 'Build & learn');
   assert.equal(filterServices(fixture, defaults, 'IAM')[0].id, 'iam');
   assert.equal(filterWorkshops(fixture, { ...defaults, service: 'rds' }).length, 1);
+});
+
+test('renamed products preserve previous links and workshop tags without duplicate shops', () => {
+  const directory = { items: [product('aws-quick', 'AWS Quick'), product('aurora', 'Amazon Aurora'), product('bridge', 'Amazon EventBridge')], metadata: { totalHits: 3 } };
+  const data = buildCatalog([workshop('quick', ['Amazon Quick Suite', 'AWS Quick']), workshop('db', ['Amazon Aurora DSQL']), workshop('events', ['Amazon EventBridge Scheduler'])], directory);
+  assert.deepEqual(data.workshops.find(item => item.id === 'quick').serviceIds, ['aws-quick']);
+  assert.deepEqual(filterServices(data, defaults, 'Amazon Quick Suite').map(item => item.id), ['aws-quick']);
+  assert.deepEqual(data.workshops.find(item => item.id === 'db').serviceIds, ['catalog-amazon-aurora-dsql', 'aurora']);
+  assert.deepEqual(data.workshops.find(item => item.id === 'events').serviceIds, ['catalog-amazon-eventbridge-scheduler', 'bridge']);
+  for (const [service, id] of [['amazon-quick', 'aws-quick'], ['catalog-amazon-quick-suite', 'aws-quick'], ['catalog-amazon-connect', 'amazon-connect-overview']]) {
+    const params = new URLSearchParams({ service, mode: 'world' });
+    assert.equal(readWorkshopFilters(params).service, id);
+  }
+});
+
+test('unmapped service signs and cards use short readable labels', () => {
+  assert.equal(serviceInitials('Amazon S3'), 'S3');
+  assert.equal(serviceInitials('AWS Lambda'), 'LAM');
+  assert.equal(serviceInitials('Amazon Elastic Container Service'), 'ECS');
 });
 
 test('uses all official technology categories for filtering', () => {
@@ -55,6 +74,10 @@ test('rejects incomplete source payloads and duplicate workshop IDs', () => {
 test('accepts official public links and rejects unsafe or unrelated destinations', () => {
   assert.equal(publicUrl('/quick/', 'aws.amazon.com'), 'https://aws.amazon.com/quick/');
   assert.equal(publicUrl('https://kiro.dev/', 'aws.amazon.com'), 'https://kiro.dev/');
+  assert.equal(publicUrl('https://strandsagents.com/?did=ap_card&trk=ap_card', 'aws.amazon.com'), 'https://strandsagents.com/');
+  assert.throws(() => publicUrl('https://strandsagents.com/', 'workshops.aws'));
+  assert.throws(() => publicUrl('https://strandsagents.com.example/', 'aws.amazon.com'));
+  assert.throws(() => publicUrl('https://elsewhere.strandsagents.com/', 'aws.amazon.com'));
   for (const url of ['javascript:alert(1)', 'https://evil.example/workshop', 'https://aws.amazon.com.evil.example/', 'http://aws.amazon.com/']) assert.throws(() => publicUrl(url, 'aws.amazon.com'));
   assert.throws(() => publicUrl(undefined, 'workshops.aws'));
 });

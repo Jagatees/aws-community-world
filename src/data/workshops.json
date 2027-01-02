@@ -1,8 +1,8 @@
 {
   "sourceUrl": "https://builder.aws.com/build/workshops",
   "servicesSourceUrl": "https://aws.amazon.com/products/",
-  "checkedAt": "2026-11-23T08:34:48.227Z",
-  "productCount": 233,
+  "checkedAt": "2027-01-02T09:14:25.558Z",
+  "productCount": 243,
   "services": [
     {
       "id": "amazon-api-gateway",
@@ -80,9 +80,21 @@
       "kind": "product"
     },
     {
+      "id": "catalog-amazon-aurora-dsql",
+      "name": "Amazon Aurora DSQL",
+      "description": "",
+      "category": "Databases",
+      "categories": [
+        "Databases"
+      ],
+      "url": "",
+      "aliases": [],
+      "kind": "catalog"
+    },
+    {
       "id": "amazon-bedrock-1",
       "name": "Amazon Bedrock",
-      "description": "Build with foundation models",
+      "description": "The trusted platform to run inference and build agents at scale",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
@@ -94,7 +106,7 @@
     {
       "id": "amazon-bedrock-agentcore",
       "name": "Amazon Bedrock AgentCore",
-      "description": "Accelerate agents to production with composable services that work with any framework, any model",
+      "description": "The platform to build, connect, and optimize production agents, with any frameworks and models",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
@@ -227,7 +239,7 @@
     {
       "id": "amazon-comprehend",
       "name": "Amazon Comprehend",
-      "description": "Discover insights and relationships in text",
+      "description": "Derive and understand valuable insights from text within documents",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
@@ -237,16 +249,16 @@
       "kind": "product"
     },
     {
-      "id": "catalog-amazon-connect",
+      "id": "amazon-connect-overview",
       "name": "Amazon Connect",
-      "description": "",
-      "category": "More services & features",
+      "description": "Purpose-built AI solutions designed to deliver business outcomes for customer experience, supply chain operations, high volume hiring, and healthcare",
+      "category": "AI & Machine Learning",
       "categories": [
-        "More services & features"
+        "AI & Machine Learning"
       ],
-      "url": "",
+      "url": "https://aws.amazon.com/products/connect/",
       "aliases": [],
-      "kind": "catalog"
+      "kind": "product"
     },
     {
       "id": "amazon-connect",
@@ -531,6 +543,18 @@
       "kind": "product"
     },
     {
+      "id": "amazon-ergo",
+      "name": "Amazon Ergo",
+      "description": "A fast, cost-effective frontier open weight model for software engineering and agentic workflows",
+      "category": "AI & Machine Learning",
+      "categories": [
+        "AI & Machine Learning"
+      ],
+      "url": "https://aws.amazon.com/ergo",
+      "aliases": [],
+      "kind": "product"
+    },
+    {
       "id": "amazon-eventbridge",
       "name": "Amazon EventBridge",
       "description": "Serverless event bus for SaaS apps & AWS services",
@@ -542,6 +566,19 @@
       "url": "https://aws.amazon.com/eventbridge/",
       "aliases": [],
       "kind": "product"
+    },
+    {
+      "id": "catalog-amazon-eventbridge-scheduler",
+      "name": "Amazon EventBridge Scheduler",
+      "description": "",
+      "category": "Application Integration",
+      "categories": [
+        "Application Integration",
+        "Serverless"
+      ],
+      "url": "",
+      "aliases": [],
+      "kind": "catalog"
     },
     {
       "id": "amazon-finspace",
@@ -750,12 +787,12 @@
     {
       "id": "amazon-lex",
       "name": "Amazon Lex",
-      "description": "Build voice and text chatbots",
+      "description": "Build conversational interfaces into any application using voice and text",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
       ],
-      "url": "https://aws.amazon.com/lex/",
+      "url": "https://aws.amazon.com/pm/lex/",
       "aliases": [],
       "kind": "product"
     },
@@ -780,6 +817,18 @@
         "Front End Web & Mobile"
       ],
       "url": "https://aws.amazon.com/location/",
+      "aliases": [],
+      "kind": "product"
+    },
+    {
+      "id": "amazon-lookout-for-equipment",
+      "name": "Amazon Lookout for Equipment",
+      "description": "Detect abnormal equipment behavior by analyzing sensor data",
+      "category": "AI & Machine Learning",
+      "categories": [
+        "AI & Machine Learning"
+      ],
+      "url": "https://aws.amazon.com/lookout-for-equipment/",
       "aliases": [],
       "kind": "product"
     },
@@ -948,12 +997,36 @@
     {
       "id": "amazon-nova",
       "name": "Amazon Nova",
-      "description": "Price performant multimodal and content generation models with frontier intelligence",
+      "description": "Cost-effective, customizable, and trusted models for enterprise AI",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
       ],
       "url": "https://aws.amazon.com/nova/",
+      "aliases": [],
+      "kind": "product"
+    },
+    {
+      "id": "nova-act",
+      "name": "Amazon Nova Act",
+      "description": "Build fleets of reliable agents to automate production UI workflows at scale",
+      "category": "AI & Machine Learning",
+      "categories": [
+        "AI & Machine Learning"
+      ],
+      "url": "https://aws.amazon.com/nova/act/",
+      "aliases": [],
+      "kind": "product"
+    },
+    {
+      "id": "nova-forge",
+      "name": "Amazon Nova Forge",
+      "description": "Build your own frontier models using Nova",
+      "category": "AI & Machine Learning",
+      "categories": [
+        "AI & Machine Learning"
+      ],
+      "url": "https://aws.amazon.com/nova/forge/",
       "aliases": [],
       "kind": "product"
     },
@@ -984,7 +1057,7 @@
     {
       "id": "amazon-personalize",
       "name": "Amazon Personalize",
-      "description": "Build real-time recommendations into your applications",
+      "description": "Elevate customer experiences with ML-powered personalization",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
@@ -1009,7 +1082,7 @@
     {
       "id": "amazon-polly",
       "name": "Amazon Polly",
-      "description": "Turn text into life-like speech",
+      "description": "Deploy high-quality, natural-sounding human voices in dozens of languages",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
@@ -1053,18 +1126,6 @@
       "url": "https://aws.amazon.com/qldb/",
       "aliases": [],
       "kind": "product"
-    },
-    {
-      "id": "catalog-amazon-quick-suite",
-      "name": "Amazon Quick Suite",
-      "description": "",
-      "category": "More services & features",
-      "categories": [
-        "More services & features"
-      ],
-      "url": "",
-      "aliases": [],
-      "kind": "catalog"
     },
     {
       "id": "amazon-quicksight",
@@ -1156,7 +1217,7 @@
     {
       "id": "amazon-rekognition",
       "name": "Amazon Rekognition",
-      "description": "Analyze image and video",
+      "description": "Extract information from images and videos for automated visual analysis at scale",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
@@ -1333,7 +1394,7 @@
     {
       "id": "amazon-textract",
       "name": "Amazon Textract",
-      "description": "Extract text and data from documents",
+      "description": "Automatically extract text, handwriting, layout elements, and data from any document",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
@@ -1357,7 +1418,7 @@
     {
       "id": "amazon-transcribe",
       "name": "Amazon Transcribe",
-      "description": "Automatic speech recognition",
+      "description": "Convert speech to text with high accuracy",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
@@ -1369,7 +1430,7 @@
     {
       "id": "amazon-translate",
       "name": "Amazon Translate",
-      "description": "Natural and fluent language translation",
+      "description": "Fluent and accurate machine translation",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
@@ -1869,6 +1930,18 @@
       "kind": "product"
     },
     {
+      "id": "aws-continuum",
+      "name": "AWS Continuum",
+      "description": "Autonomous security service that discovers, prioritizes, validates, and remediates security risks at machine speed, within the guardrails you define",
+      "category": "AI & Machine Learning",
+      "categories": [
+        "AI & Machine Learning"
+      ],
+      "url": "https://aws.amazon.com/continuum/",
+      "aliases": [],
+      "kind": "product"
+    },
+    {
       "id": "aws-control-tower",
       "name": "AWS Control Tower",
       "description": "Set up and govern a secure, compliant multi-account environment",
@@ -2042,7 +2115,7 @@
     {
       "id": "aws-devops-agent-preview",
       "name": "AWS DevOps Agent",
-      "description": "Drive operational excellence with a frontier agent that resolves and proactively prevents incidents",
+      "description": "AI agent for code change review, incident resolution, and operational optimization across AWS, multicloud, and on-premises environments",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
@@ -2234,6 +2307,18 @@
       "kind": "product"
     },
     {
+      "id": "aws-finops-agent",
+      "name": "AWS FinOps Agent",
+      "description": "AI agent for cost monitoring, cost optimization, and cost anomaly detection",
+      "category": "AI & Machine Learning",
+      "categories": [
+        "AI & Machine Learning"
+      ],
+      "url": "https://aws.amazon.com/finops-agent/",
+      "aliases": [],
+      "kind": "product"
+    },
+    {
       "id": "aws-firewall-manager",
       "name": "AWS Firewall Manager",
       "description": "Central management of firewall rules",
@@ -2266,6 +2351,30 @@
         "Analytics"
       ],
       "url": "https://aws.amazon.com/glue/",
+      "aliases": [],
+      "kind": "product"
+    },
+    {
+      "id": "aws-graviton",
+      "name": "AWS Graviton",
+      "description": "A family of processors designed to deliver the best price performance for agentic AI CPU workloads running in Amazon EC2",
+      "category": "AI & Machine Learning",
+      "categories": [
+        "AI & Machine Learning"
+      ],
+      "url": "https://aws.amazon.com/pm/ec2-graviton/",
+      "aliases": [],
+      "kind": "product"
+    },
+    {
+      "id": "aws-greenlight",
+      "name": "AWS Greenlight",
+      "description": "An automated reasoning service that keeps agents within bounds and on task, so you can trust them with complex work",
+      "category": "AI & Machine Learning",
+      "categories": [
+        "AI & Machine Learning"
+      ],
+      "url": "https://aws.amazon.com/greenlight",
       "aliases": [],
       "kind": "product"
     },
@@ -2334,7 +2443,7 @@
     {
       "id": "aws-inferentia",
       "name": "AWS Inferentia",
-      "description": "Machine learning inference chip",
+      "description": "AI chip for high performance at the lowest cost in Amazon EC2 for deep learning and generative AI inference applications",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
@@ -2460,7 +2569,9 @@
         "Security, Identity & Compliance"
       ],
       "url": "https://aws.amazon.com/kms/",
-      "aliases": [],
+      "aliases": [
+        "AWS Key Management Service (AWS KMS)"
+      ],
       "kind": "product"
     },
     {
@@ -2693,15 +2804,17 @@
       "kind": "product"
     },
     {
-      "id": "amazon-quick",
+      "id": "aws-quick",
       "name": "AWS Quick",
       "description": "AI-powered workspace for work with research, business insights, automation, and no-code app building",
-      "category": "Business Applications",
+      "category": "AI & Machine Learning",
       "categories": [
-        "Business Applications"
+        "AI & Machine Learning"
       ],
       "url": "https://aws.amazon.com/quick/",
-      "aliases": [],
+      "aliases": [
+        "Amazon Quick Suite"
+      ],
       "kind": "product"
     },
     {
@@ -2947,6 +3060,18 @@
       "kind": "product"
     },
     {
+      "id": "aws-trainium",
+      "name": "AWS Trainium",
+      "description": "AI chip designed to deliver high performance at lower cost for modern deep learning AI training and inference workloads",
+      "category": "AI & Machine Learning",
+      "categories": [
+        "AI & Machine Learning"
+      ],
+      "url": "https://aws.amazon.com/ai/machine-learning/trainium/",
+      "aliases": [],
+      "kind": "product"
+    },
+    {
       "id": "aws-transfer-family",
       "name": "AWS Transfer Family",
       "description": "Fully managed SFTP, FTPS, and FTP service",
@@ -2961,7 +3086,7 @@
     {
       "id": "aws-transform",
       "name": "AWS Transform",
-      "description": "The first agentic AI service to accelerate the transformation of Windows, mainframe, VMware, and more.",
+      "description": "The first agentic AI service to accelerate the transformation of Windows, mainframe, VMware, and more",
       "category": "Migration",
       "categories": [
         "Migration"
@@ -3154,7 +3279,7 @@
     {
       "id": "aws-kiro",
       "name": "Kiro",
-      "description": "Bring engineering rigor to agentic development",
+      "description": "The engineering agent for shipping quality code",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
@@ -3176,26 +3301,14 @@
       "kind": "product"
     },
     {
-      "id": "nova-act",
-      "name": "Nova Act",
-      "description": "Build fleets of reliable agents to automate production UI workflows at scale",
+      "id": "nvidia-gpu-based-amazon-ec2-instances",
+      "name": "NVIDIA GPU-based Amazon EC2 Instances",
+      "description": "Secure and reliable NVIDIA GPU-based compute for AI training and inference at scale",
       "category": "AI & Machine Learning",
       "categories": [
         "AI & Machine Learning"
       ],
-      "url": "https://aws.amazon.com/nova/act/",
-      "aliases": [],
-      "kind": "product"
-    },
-    {
-      "id": "nova-forge",
-      "name": "Nova Forge",
-      "description": "Build your own frontier models using Nova",
-      "category": "AI & Machine Learning",
-      "categories": [
-        "AI & Machine Learning"
-      ],
-      "url": "https://aws.amazon.com/nova/forge/",
+      "url": "https://aws.amazon.com/nvidia/",
       "aliases": [],
       "kind": "product"
     },
@@ -3208,6 +3321,18 @@
         "Containers"
       ],
       "url": "https://aws.amazon.com/rosa/",
+      "aliases": [],
+      "kind": "product"
+    },
+    {
+      "id": "strands-agents",
+      "name": "Strands Agents",
+      "description": "Open-source toolkit to build production-ready agents with any model, on any cloud",
+      "category": "AI & Machine Learning",
+      "categories": [
+        "AI & Machine Learning"
+      ],
+      "url": "https://strandsagents.com/",
       "aliases": [],
       "kind": "product"
     },
@@ -3347,7 +3472,7 @@
     {
       "id": "d2ed0c4d-732c-4df5-864a-5c5509d22977",
       "title": "Add Web Search to Your AI Agents on AWS",
-      "description": "Learn how to add real-time web search capabilities to AI agents and applications on AWS. Explore two paths: a managed MCP connector via AgentCore Gateway (works with any model) and the Bedrock built-in web search tool. Build agents using Strands SDK, LangChain, or raw tool-calling, and integrate with developer tools like Claude Code and Codex.",
+      "description": "Learn how to add web search to AI agents and applications on AWS, with retrieval that stays inside AWS. Compare three paths: the AgentCore Gateway Web Search and Web Answer connectors (over MCP), the Bedrock built-in web search tool, and the AgentCore Web Search API called directly from your code. Build agents with the Strands Agents SDK, LangChain or raw tool calling, connect Claude Code and Codex, and apply advanced techniques that keep agentic search accurate, cited and within budget.",
       "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/d2ed0c4d-732c-4df5-864a-5c5509d22977",
       "services": [
         "Amazon Bedrock AgentCore",
@@ -3361,11 +3486,11 @@
         "Machine Learning (ML/AI)"
       ],
       "level": "300",
-      "durationHours": 3,
+      "durationHours": 4,
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-17T19:18:13Z",
+      "updatedAt": "2026-12-09T18:19:17Z",
       "createdAt": "2026-08-27T15:28:47Z",
       "sandboxAvailable": false
     },
@@ -3393,7 +3518,7 @@
         "ko",
         "ja"
       ],
-      "updatedAt": "2026-08-20T18:53:23Z",
+      "updatedAt": "2026-11-26T10:17:12Z",
       "createdAt": "2025-05-01T06:02:39Z",
       "sandboxAvailable": false
     },
@@ -3446,7 +3571,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-16T09:12:57Z",
+      "updatedAt": "2026-11-25T17:51:59Z",
       "createdAt": "2026-09-03T12:05:49Z",
       "sandboxAvailable": false
     },
@@ -3476,7 +3601,7 @@
         "en",
         "ko"
       ],
-      "updatedAt": "2026-10-14T23:14:18Z",
+      "updatedAt": "2026-12-02T00:36:18Z",
       "createdAt": "2024-03-26T18:54:06Z",
       "sandboxAvailable": false
     },
@@ -3486,14 +3611,14 @@
       "description": "Build the offline optimization layer for payment fraud detection. Ingest 24M transactions into Apache Iceberg, construct a Neptune knowledge graph revealing fraud rings, and train a unified XGBoost ensemble combining transaction foundation model embeddings, GNN graph embeddings, and traditional features. Deploy AI agents on Amazon Bedrock AgentCore that autonomously investigate patterns, score customers with explainable predictions, and generate detection rules — compressing weeks into minutes.",
       "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/027b661c-4083-431d-8357-147bee42e867",
       "services": [
-        "Amazon Bedrock",
         "Amazon SageMaker",
-        "Amazon Simple Storage Service (Amazon S3)"
+        "Amazon Bedrock AgentCore",
+        "Amazon Neptune"
       ],
       "serviceIds": [
-        "amazon-bedrock-1",
         "amazon-sagemaker-1",
-        "amazon-s3"
+        "amazon-bedrock-agentcore",
+        "amazon-neptune"
       ],
       "topics": [
         "Analytics",
@@ -3501,12 +3626,12 @@
         "Generative AI",
         "Machine Learning (ML/AI)"
       ],
-      "level": "300",
+      "level": "400",
       "durationHours": 4,
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-20T17:30:50Z",
+      "updatedAt": "2026-12-18T20:12:53Z",
       "createdAt": "2026-05-11T11:37:02Z",
       "sandboxAvailable": false
     },
@@ -3596,7 +3721,7 @@
         "es",
         "pt"
       ],
-      "updatedAt": "2026-11-05T13:57:58Z",
+      "updatedAt": "2026-12-01T07:37:54Z",
       "createdAt": "2026-06-01T16:49:20Z",
       "sandboxAvailable": false
     },
@@ -3624,7 +3749,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-19T16:04:06Z",
+      "updatedAt": "2026-12-08T21:27:12Z",
       "createdAt": "2026-04-23T17:20:50Z",
       "sandboxAvailable": false
     },
@@ -3670,7 +3795,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-21T13:34:00Z",
+      "updatedAt": "2026-11-30T16:25:35Z",
       "createdAt": "2021-07-22T17:51:18Z",
       "sandboxAvailable": false
     },
@@ -3731,7 +3856,7 @@
         "Amazon Q"
       ],
       "serviceIds": [
-        "catalog-amazon-connect",
+        "amazon-connect-overview",
         "amazon-q"
       ],
       "topics": [
@@ -3746,7 +3871,7 @@
         "ja",
         "ko"
       ],
-      "updatedAt": "2026-11-18T11:03:29Z",
+      "updatedAt": "2026-12-16T18:26:57Z",
       "createdAt": "2024-05-28T20:34:10Z",
       "sandboxAvailable": false
     },
@@ -3759,7 +3884,7 @@
         "Amazon Connect"
       ],
       "serviceIds": [
-        "catalog-amazon-connect"
+        "amazon-connect-overview"
       ],
       "topics": [
         "Contact Center"
@@ -3842,7 +3967,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-12T23:49:34Z",
+      "updatedAt": "2026-12-29T19:56:04Z",
       "createdAt": "2023-07-27T21:05:14Z",
       "sandboxAvailable": false
     },
@@ -3873,7 +3998,7 @@
         "ja",
         "ko"
       ],
-      "updatedAt": "2026-11-08T23:09:11Z",
+      "updatedAt": "2026-12-02T00:48:02Z",
       "createdAt": "2023-10-06T19:07:28Z",
       "sandboxAvailable": false
     },
@@ -3956,7 +4081,7 @@
         "en",
         "ja"
       ],
-      "updatedAt": "2026-11-17T03:51:28Z",
+      "updatedAt": "2026-12-17T20:03:58Z",
       "createdAt": "2023-02-16T15:45:34Z",
       "sandboxAvailable": false
     },
@@ -4035,7 +4160,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-09-11T20:25:33Z",
+      "updatedAt": "2026-12-17T07:54:34Z",
       "createdAt": "2021-07-22T17:18:37Z",
       "sandboxAvailable": false
     },
@@ -4043,7 +4168,7 @@
       "id": "24d19e6d-0c60-4732-8861-343f20ef2b7f",
       "title": "Amazon MSK Connect",
       "description": "Amazon MSK Connect lab is a Lab designed to gain hands-on experience with running popular open-source connectors on a serverless infrastructure, created and managed by Amazon MSK Connect. Learn how to replicate data for synchronization use-cases and more through data streams managed by Amazon MSK.",
-      "url": "https://catalog.workshops.aws/workshops/24d19e6d-0c60-4732-8861-343f20ef2b7f",
+      "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/24d19e6d-0c60-4732-8861-343f20ef2b7f",
       "services": [
         "Amazon Managed Streaming for Apache Kafka (Amazon MSK)",
         "Amazon Relational Database Service (Amazon RDS)",
@@ -4065,7 +4190,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-04-21T02:11:02Z",
+      "updatedAt": "2026-12-17T19:50:02Z",
       "createdAt": "2024-01-10T14:44:36Z",
       "sandboxAvailable": false
     },
@@ -4157,7 +4282,7 @@
         "Amazon QuickSight"
       ],
       "serviceIds": [
-        "catalog-amazon-quick-suite",
+        "aws-quick",
         "amazon-quicksight"
       ],
       "topics": [
@@ -4169,7 +4294,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-08-31T15:42:13Z",
+      "updatedAt": "2026-11-30T15:57:25Z",
       "createdAt": "2026-02-10T21:00:29Z",
       "sandboxAvailable": false
     },
@@ -4396,7 +4521,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-16T22:19:50Z",
+      "updatedAt": "2026-11-24T11:57:24Z",
       "createdAt": "2021-09-07T05:36:47Z",
       "sandboxAvailable": false
     },
@@ -4404,7 +4529,7 @@
       "id": "386fd39b-01a5-44e9-9836-264c10039160",
       "title": "Amplify Workshop",
       "description": "The Amplify Gen 2 Workshop provides developers with a hands-on experience in the code-first Amplify developer ecosystem. Participants will deploy a serverless backend using AppSync, DynamoDB, and Cognito along with a React client frontend via a CI/CD pipeline built in Amplify. Participants will learn to build with new AWS Amplify CDK constructs, scripts, Amplify Hosting, and libraries. Participants also explore related app dev topics such as authentication, data modelling, and UI development.",
-      "url": "https://catalog.workshops.aws/workshops/386fd39b-01a5-44e9-9836-264c10039160",
+      "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/386fd39b-01a5-44e9-9836-264c10039160",
       "services": [
         "Amazon Cognito",
         "AWS Amplify",
@@ -4420,13 +4545,12 @@
         "Front-End Web & Mobile",
         "Serverless"
       ],
-      "level": "200",
+      "level": "300",
       "durationHours": 2,
       "languages": [
-        "en",
-        "ja"
+        "en"
       ],
-      "updatedAt": "2026-06-10T21:28:23Z",
+      "updatedAt": "2026-12-14T18:42:56Z",
       "createdAt": "2023-08-29T17:30:49Z",
       "sandboxAvailable": false
     },
@@ -4591,10 +4715,9 @@
       "durationHours": 4,
       "languages": [
         "en",
-        "ja",
-        "ko"
+        "ja"
       ],
-      "updatedAt": "2026-10-05T21:14:04Z",
+      "updatedAt": "2026-11-27T21:12:16Z",
       "createdAt": "2025-02-04T08:30:34Z",
       "sandboxAvailable": false
     },
@@ -4621,7 +4744,7 @@
         "ko",
         "ja"
       ],
-      "updatedAt": "2026-11-02T17:37:21Z",
+      "updatedAt": "2026-12-07T16:35:46Z",
       "createdAt": "2023-01-17T17:01:11Z",
       "sandboxAvailable": false
     },
@@ -4647,7 +4770,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-10-07T23:00:36Z",
+      "updatedAt": "2026-11-25T20:09:52Z",
       "createdAt": "2024-08-05T15:42:56Z",
       "sandboxAvailable": false
     },
@@ -4813,7 +4936,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-09-25T18:49:22Z",
+      "updatedAt": "2026-12-30T19:02:23Z",
       "createdAt": "2023-07-27T20:20:21Z",
       "sandboxAvailable": false
     },
@@ -5004,7 +5127,7 @@
         "en",
         "ko"
       ],
-      "updatedAt": "2026-11-12T00:34:57Z",
+      "updatedAt": "2026-12-27T01:53:25Z",
       "createdAt": "2025-06-21T03:22:20Z",
       "sandboxAvailable": false
     },
@@ -5283,9 +5406,10 @@
       "durationHours": 8,
       "languages": [
         "en",
-        "ko"
+        "ko",
+        "ja"
       ],
-      "updatedAt": "2026-11-20T18:45:11Z",
+      "updatedAt": "2026-11-30T02:03:54Z",
       "createdAt": "2023-03-03T19:32:57Z",
       "sandboxAvailable": false
     },
@@ -5373,7 +5497,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-09-28T12:47:24Z",
+      "updatedAt": "2026-11-25T23:24:30Z",
       "createdAt": "2026-02-24T10:12:27Z",
       "sandboxAvailable": false
     },
@@ -5432,6 +5556,32 @@
       "sandboxAvailable": false
     },
     {
+      "id": "767bc5b8-1d33-40e2-8969-f8653db64756",
+      "title": "AWS Quick Administration Workshop",
+      "description": "Welcome to the AWS Quick Administration Workshop. This hands-on workshop guides you through building a well-governed, enterprise-ready AWS Quick deployment using practical business scenarios.",
+      "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/767bc5b8-1d33-40e2-8969-f8653db64756",
+      "services": [
+        "Amazon Quick Suite"
+      ],
+      "serviceIds": [
+        "aws-quick"
+      ],
+      "topics": [
+        "Business Applications",
+        "Generative AI"
+      ],
+      "level": "400",
+      "durationHours": 8,
+      "languages": [
+        "en",
+        "ko",
+        "zh"
+      ],
+      "updatedAt": "2026-12-10T15:31:27Z",
+      "createdAt": "2026-06-24T15:24:16Z",
+      "sandboxAvailable": false
+    },
+    {
       "id": "bc479913-643f-4adb-80a7-115626fba1c0",
       "title": "AWS Quick for Automotive & Manufacturing: From Data to Decisions",
       "description": "Welcome! This hands-on workshop guides you through the key features of the AWS Quick using a practical automotive and manufacturing scenario — from Chat and Spaces to Flows and QuickSight analytics, run end-to-end.",
@@ -5441,7 +5591,7 @@
         "Amazon QuickSight"
       ],
       "serviceIds": [
-        "catalog-amazon-quick-suite",
+        "aws-quick",
         "amazon-quicksight"
       ],
       "topics": [
@@ -5468,7 +5618,7 @@
         "Amazon Quick Suite"
       ],
       "serviceIds": [
-        "catalog-amazon-quick-suite"
+        "aws-quick"
       ],
       "topics": [
         "Business Applications",
@@ -5481,7 +5631,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-18T17:15:44Z",
+      "updatedAt": "2026-12-18T20:01:43Z",
       "createdAt": "2026-02-03T21:32:03Z",
       "sandboxAvailable": true
     },
@@ -5508,7 +5658,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-22T00:02:27Z",
+      "updatedAt": "2026-11-26T03:37:56Z",
       "createdAt": "2021-08-17T09:49:12Z",
       "sandboxAvailable": false
     },
@@ -5546,11 +5696,13 @@
       "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/a28c032c-1454-4872-aae0-bae0876283ff",
       "services": [
         "AWS Identity & Access Management (IAM)",
-        "AWS Transform"
+        "AWS Transform",
+        "AWS Transform Custom"
       ],
       "serviceIds": [
         "aws-identity-and-access-management-iam",
-        "aws-transform"
+        "aws-transform",
+        "catalog-aws-transform-custom"
       ],
       "topics": [
         "Builder Experience",
@@ -5561,7 +5713,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-22T23:29:45Z",
+      "updatedAt": "2026-12-15T10:28:42Z",
       "createdAt": "2025-08-08T21:07:38Z",
       "sandboxAvailable": true
     },
@@ -5590,31 +5742,8 @@
       "sandboxAvailable": false
     },
     {
-      "id": "7aa26276-eea0-4aab-acc6-466454b50706",
-      "title": "AWS Transform for SQL Server",
-      "description": "AWS Transform for SQL Server Modernization - Offline Source migrating SQL Server to Amazon Aurora PostgreSQL",
-      "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/7aa26276-eea0-4aab-acc6-466454b50706",
-      "services": [
-        "AWS Transform"
-      ],
-      "serviceIds": [
-        "aws-transform"
-      ],
-      "topics": [
-        "Databases"
-      ],
-      "level": "300",
-      "durationHours": 2,
-      "languages": [
-        "en"
-      ],
-      "updatedAt": "2026-11-12T20:38:29Z",
-      "createdAt": "2026-05-26T18:29:49Z",
-      "sandboxAvailable": false
-    },
-    {
       "id": "97a3b199-9414-434d-9f8b-3fe8a82ab10c",
-      "title": "AWS Transform for VMware Migrations",
+      "title": "AWS Transform for Migrations",
       "description": "In this workshop, you will gain hands-on experience with AWS Transform capabilities to perform Assessment and Discovery of your on-premises environment and create a Total Cost of Ownership (TCO) analysis to build a compelling business case for cloud adoption. You will also learn how to quickly migrate applications running on VMware environments to AWS — leveraging the power of Agentic AI tools, note this workshop does not support self-paced, only AWS-lead events by using Workshop Studio.",
       "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/97a3b199-9414-434d-9f8b-3fe8a82ab10c",
       "services": [
@@ -5635,13 +5764,33 @@
       "level": "300",
       "durationHours": 3,
       "languages": [
-        "en",
-        "ja",
-        "ko",
-        "zh"
+        "en"
       ],
-      "updatedAt": "2026-10-28T11:11:55Z",
+      "updatedAt": "2026-12-16T17:25:59Z",
       "createdAt": "2025-02-10T20:07:44Z",
+      "sandboxAvailable": false
+    },
+    {
+      "id": "7aa26276-eea0-4aab-acc6-466454b50706",
+      "title": "AWS Transform for SQL Server",
+      "description": "AWS Transform for SQL Server Modernization - Offline Source migrating SQL Server to Amazon Aurora PostgreSQL",
+      "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/7aa26276-eea0-4aab-acc6-466454b50706",
+      "services": [
+        "AWS Transform"
+      ],
+      "serviceIds": [
+        "aws-transform"
+      ],
+      "topics": [
+        "Databases"
+      ],
+      "level": "300",
+      "durationHours": 2,
+      "languages": [
+        "en"
+      ],
+      "updatedAt": "2026-11-29T23:07:05Z",
+      "createdAt": "2026-05-26T18:29:49Z",
       "sandboxAvailable": false
     },
     {
@@ -5698,7 +5847,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-22T20:51:34Z",
+      "updatedAt": "2026-12-15T15:52:13Z",
       "createdAt": "2026-05-19T14:29:06Z",
       "sandboxAvailable": false
     },
@@ -5762,7 +5911,7 @@
         "Amazon Connect"
       ],
       "serviceIds": [
-        "catalog-amazon-connect"
+        "amazon-connect-overview"
       ],
       "topics": [
         "Communication Applications",
@@ -5777,7 +5926,7 @@
         "pt",
         "ko"
       ],
-      "updatedAt": "2026-11-16T13:13:46Z",
+      "updatedAt": "2026-12-13T16:42:13Z",
       "createdAt": "2026-06-02T18:34:23Z",
       "sandboxAvailable": false
     },
@@ -5804,7 +5953,7 @@
         "es",
         "pt"
       ],
-      "updatedAt": "2026-11-12T03:38:40Z",
+      "updatedAt": "2026-12-22T00:06:42Z",
       "createdAt": "2026-05-21T00:21:17Z",
       "sandboxAvailable": true
     },
@@ -5830,7 +5979,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-08-18T11:19:32Z",
+      "updatedAt": "2026-11-24T22:02:58Z",
       "createdAt": "2026-02-12T16:28:36Z",
       "sandboxAvailable": false
     },
@@ -5967,7 +6116,7 @@
         "ko",
         "ja"
       ],
-      "updatedAt": "2026-11-19T00:31:16Z",
+      "updatedAt": "2026-12-01T21:38:17Z",
       "createdAt": "2021-08-04T05:06:33Z",
       "sandboxAvailable": false
     },
@@ -5997,6 +6146,35 @@
       ],
       "updatedAt": "2026-08-11T18:09:09Z",
       "createdAt": "2024-04-18T20:12:53Z",
+      "sandboxAvailable": false
+    },
+    {
+      "id": "db5d015b-544e-4243-b398-e54e8ef6d393",
+      "title": "Building Modern Web Applications on AWS Serverless",
+      "description": "In this session, discover how to build full-stack web applications entirely on AWS serverless services - from API endpoints and business logic to data persistence and authentication. Explore how serverless simplifies common web framework patterns while delivering built-in high availability and pay-per-use economics. Whether you're migrating an existing web app or starting from scratch, you'll leave with practical blueprints for production-ready serverless web development.",
+      "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/db5d015b-544e-4243-b398-e54e8ef6d393",
+      "services": [
+        "Amazon Aurora DSQL",
+        "Amazon API Gateway",
+        "Amazon CloudFront"
+      ],
+      "serviceIds": [
+        "catalog-amazon-aurora-dsql",
+        "amazon-aurora",
+        "amazon-api-gateway",
+        "amazon-cloudfront"
+      ],
+      "topics": [
+        "Serverless",
+        "Front-End Web & Mobile"
+      ],
+      "level": "400",
+      "durationHours": 3,
+      "languages": [
+        "en"
+      ],
+      "updatedAt": "2026-12-17T14:48:07Z",
+      "createdAt": "2026-08-25T12:21:01Z",
       "sandboxAvailable": false
     },
     {
@@ -6049,7 +6227,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-09-14T20:37:33Z",
+      "updatedAt": "2026-12-30T20:26:13Z",
       "createdAt": "2023-06-29T15:00:24Z",
       "sandboxAvailable": true
     },
@@ -6186,7 +6364,7 @@
         "en",
         "ja"
       ],
-      "updatedAt": "2026-11-10T09:53:38Z",
+      "updatedAt": "2026-12-05T03:21:50Z",
       "createdAt": "2022-04-01T15:03:24Z",
       "sandboxAvailable": false
     },
@@ -6211,7 +6389,7 @@
         "ko",
         "ja"
       ],
-      "updatedAt": "2026-11-16T19:26:12Z",
+      "updatedAt": "2026-12-14T20:13:21Z",
       "createdAt": "2025-09-08T09:29:42Z",
       "sandboxAvailable": true
     },
@@ -6268,7 +6446,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-10-13T15:48:26Z",
+      "updatedAt": "2026-12-15T20:57:15Z",
       "createdAt": "2026-05-20T19:24:09Z",
       "sandboxAvailable": false
     },
@@ -6387,6 +6565,33 @@
       "sandboxAvailable": false
     },
     {
+      "id": "12046a8a-f080-4001-9693-e7531952516e",
+      "title": "Deep Dive into Lambda Managed Instances (LMI)",
+      "description": "AWS Lambda Managed Instances (LMI) runs your Lambda functions on dedicated EC2 instances with multi-concurrent execution environments, EC2 pricing, and no cold starts. This hands-on workshop walks you through deciding when LMI fits your workload, deploying your first capacity provider and function, tuning the concurrency-based scaling model, right-sizing compute with the cost calculator, isolating tenants with separate capacity providers, and applying KMS encryption and compliance controls.",
+      "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/12046a8a-f080-4001-9693-e7531952516e",
+      "services": [
+        "AWS Lambda",
+        "Amazon EventBridge",
+        "Amazon EventBridge Scheduler"
+      ],
+      "serviceIds": [
+        "aws-lambda",
+        "amazon-eventbridge",
+        "catalog-amazon-eventbridge-scheduler"
+      ],
+      "topics": [
+        "Serverless"
+      ],
+      "level": "300",
+      "durationHours": 2,
+      "languages": [
+        "en"
+      ],
+      "updatedAt": "2026-12-14T18:42:52Z",
+      "createdAt": "2026-07-16T14:12:41Z",
+      "sandboxAvailable": false
+    },
+    {
       "id": "bb62b5d7-313f-4733-88cd-9c1aa41c724d",
       "title": "Deploy large Generative AI models with high performance and scale using SageMaker AI",
       "description": "This workshop provides 400 level guidance and best practices in deploying ML and FM models to Amazon SageMaker AI.",
@@ -6413,8 +6618,8 @@
     },
     {
       "id": "767d3081-b4fa-4e08-81da-17e5c94a1a08",
-      "title": "Dive Deep into AWS DevOps Agent",
-      "description": "Learn how AWS DevOps Agent resolves and proactively prevents incidents, continuously improving reliability/performance of your application. Reduce MTTR, automate root cause analysis, and implement proactive improvements to AWS infrastructure and observability. Features modular format allowing participants to choose relevant modules for their specific needs. To fix transient deployment failures: Login with ops role →CloudFormation →Update workshop-team-stack →Wait 30min →Revalidate deployment.",
+      "title": "Dive Deep into AWS Ops Agent (formerly DevOps Agent)",
+      "description": "Learn how AWS Ops Agent resolves and proactively prevents incidents, continuously improving reliability/performance of your application. Reduce MTTR, automate root cause analysis, and implement proactive improvements to AWS infrastructure and observability. Features modular format allowing participants to choose relevant modules for their specific needs. To fix transient deployment failures: Login with ops role →CloudFormation →Update workshop-team-stack →Wait 30min →Revalidate deployment.",
       "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/767d3081-b4fa-4e08-81da-17e5c94a1a08",
       "services": [
         "AWS DevOps Agent"
@@ -6428,13 +6633,9 @@
       "level": "300",
       "durationHours": 3,
       "languages": [
-        "en",
-        "ja",
-        "ko",
-        "zh",
-        "es"
+        "en"
       ],
-      "updatedAt": "2026-11-19T14:03:02Z",
+      "updatedAt": "2026-12-11T00:53:08Z",
       "createdAt": "2025-12-16T20:02:46Z",
       "sandboxAvailable": false
     },
@@ -6492,7 +6693,7 @@
         "en",
         "ja"
       ],
-      "updatedAt": "2026-10-30T20:58:38Z",
+      "updatedAt": "2026-11-29T00:24:00Z",
       "createdAt": "2025-07-18T16:26:34Z",
       "sandboxAvailable": false
     },
@@ -6520,6 +6721,34 @@
       ],
       "updatedAt": "2026-07-09T15:40:39Z",
       "createdAt": "2025-10-07T17:42:04Z",
+      "sandboxAvailable": false
+    },
+    {
+      "id": "9588fbb3-febe-44c1-87ca-36b09be4765d",
+      "title": "ECRE Workshop: Smart Buildings & Semantic Search",
+      "description": "ECRE Business Use Cases workshop. Currently contains 2 use cases: Semantic Search for Real Estate; Smart and Sustainable Buildings using IoT and Graphana.",
+      "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/9588fbb3-febe-44c1-87ca-36b09be4765d",
+      "services": [
+        "Amazon Bedrock",
+        "Amazon OpenSearch Service",
+        "AWS IoT Core"
+      ],
+      "serviceIds": [
+        "amazon-bedrock-1",
+        "amazon-opensearch-service",
+        "aws-iot-core"
+      ],
+      "topics": [
+        "Engineering, Construction, & Real Estate",
+        "Internet of Things (IoT)"
+      ],
+      "level": "300",
+      "durationHours": 2,
+      "languages": [
+        "en"
+      ],
+      "updatedAt": "2026-11-23T13:45:39Z",
+      "createdAt": "2025-04-24T19:40:29Z",
       "sandboxAvailable": false
     },
     {
@@ -6606,7 +6835,7 @@
       ],
       "serviceIds": [
         "amazon-sagemaker-1",
-        "catalog-amazon-quick-suite"
+        "aws-quick"
       ],
       "topics": [
         "Generative AI",
@@ -6619,6 +6848,31 @@
       ],
       "updatedAt": "2026-06-08T19:13:55Z",
       "createdAt": "2022-07-14T22:06:15Z",
+      "sandboxAvailable": false
+    },
+    {
+      "id": "59ccb7c5-8113-44b1-bec7-6cded3e1e0ad",
+      "title": "Fine-tune NVIDIA Nemotron 3 model on Amazon SageMaker AI serverless Model Customization",
+      "description": "In this hands-on workshop, you will learn how to fine-tune NVIDIA's Nemotron 3 models using Amazon SageMaker AI's serverless model customization capabilities and SageMaker Training jobs. Starting from a pre-trained Nemotron Nano foundation model, you will prepare a domain-specific dataset, execute a supervised fine-tuning (SFT) job, evaluate model improvements, and deploy the customized model for inference all without managing any training infrastructure.",
+      "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/59ccb7c5-8113-44b1-bec7-6cded3e1e0ad",
+      "services": [
+        "Amazon Bedrock",
+        "Amazon SageMaker"
+      ],
+      "serviceIds": [
+        "amazon-bedrock-1",
+        "amazon-sagemaker-1"
+      ],
+      "topics": [
+        "Generative AI"
+      ],
+      "level": "300",
+      "durationHours": 2,
+      "languages": [
+        "en"
+      ],
+      "updatedAt": "2026-12-17T14:36:28Z",
+      "createdAt": "2026-07-14T16:35:46Z",
       "sandboxAvailable": false
     },
     {
@@ -6674,7 +6928,7 @@
         "pt",
         "es"
       ],
-      "updatedAt": "2026-11-21T05:45:00Z",
+      "updatedAt": "2026-11-27T00:18:43Z",
       "createdAt": "2026-05-08T22:52:59Z",
       "sandboxAvailable": false
     },
@@ -6784,7 +7038,7 @@
         "ko",
         "ja"
       ],
-      "updatedAt": "2026-10-14T15:38:25Z",
+      "updatedAt": "2026-12-03T17:50:55Z",
       "createdAt": "2024-07-05T18:09:42Z",
       "sandboxAvailable": false
     },
@@ -6817,7 +7071,7 @@
     {
       "id": "c770f35f-90a9-4e02-8985-4ef912bddb77",
       "title": "Getting started with AgentCore (Official Workshop)",
-      "description": "Getting started on AgentCore: Let's build an end-to-end use case using Amazon Bedrock AgentCore. The Getting started with Agentcore workshop will be available with AgentCore CLI v1 on Nov 23rd/24th.",
+      "description": "Getting started on AgentCore: Let's build an end-to-end use case using Amazon Bedrock AgentCore.",
       "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/c770f35f-90a9-4e02-8985-4ef912bddb77",
       "services": [
         "Amazon Bedrock AgentCore"
@@ -6835,7 +7089,7 @@
         "ja",
         "zh"
       ],
-      "updatedAt": "2026-11-22T20:39:28Z",
+      "updatedAt": "2026-12-25T15:41:37Z",
       "createdAt": "2026-03-20T20:07:46Z",
       "sandboxAvailable": true
     },
@@ -6848,7 +7102,7 @@
         "Amazon Connect"
       ],
       "serviceIds": [
-        "catalog-amazon-connect"
+        "amazon-connect-overview"
       ],
       "topics": [
         "Communication Applications",
@@ -6972,8 +7226,8 @@
     {
       "id": "2a9bf1b1-82cd-4519-b756-4d519fbb4350",
       "title": "Getting Started With Multicloud on AWS",
-      "description": "A hands-on level 300 workshop helping AWS customers manage and govern multicloud environments. Addresses operational challenges from M&A, leveraging differentiated CSP capabilities, or managing portfolio companies. Covers centralized operations, observability, security, compliance, authorization, and networking across multiple Cloud Service Providers using AWS services.",
-      "url": "https://catalog.workshops.aws/workshops/2a9bf1b1-82cd-4519-b756-4d519fbb4350",
+      "description": "A hands-on level 300 workshop helping AWS customers manage and govern multicloud environments. Addresses operational challenges from M&A, leveraging differentiated CSP capabilities, or managing portfolio companies. Covers centralized operations, observability, security, compliance, authorization, and networking across multiple Cloud Service Providers using AWS services. * Instructor note: get a valid Megaport promo code from and share it only with participants.",
+      "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/2a9bf1b1-82cd-4519-b756-4d519fbb4350",
       "services": [
         "Amazon CloudWatch",
         "AWS IAM Identity Center",
@@ -6995,7 +7249,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-07-29T17:16:00Z",
+      "updatedAt": "2026-12-15T09:22:46Z",
       "createdAt": "2024-08-09T16:11:57Z",
       "sandboxAvailable": false
     },
@@ -7008,7 +7262,7 @@
         "Amazon Quick Suite"
       ],
       "serviceIds": [
-        "catalog-amazon-quick-suite"
+        "aws-quick"
       ],
       "topics": [
         "Generative AI"
@@ -7102,7 +7356,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-08-18T03:24:43Z",
+      "updatedAt": "2026-11-25T23:14:39Z",
       "createdAt": "2024-09-10T13:47:08Z",
       "sandboxAvailable": false
     },
@@ -7372,7 +7626,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-10-24T10:03:52Z",
+      "updatedAt": "2026-12-14T18:43:23Z",
       "createdAt": "2023-04-12T14:26:51Z",
       "sandboxAvailable": false
     },
@@ -7476,7 +7730,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-10T13:29:11Z",
+      "updatedAt": "2026-11-25T17:09:36Z",
       "createdAt": "2026-07-15T16:27:16Z",
       "sandboxAvailable": false
     },
@@ -7500,7 +7754,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-20T10:44:12Z",
+      "updatedAt": "2026-12-09T04:03:03Z",
       "createdAt": "2026-08-25T19:50:22Z",
       "sandboxAvailable": false
     },
@@ -7526,7 +7780,7 @@
         "ja",
         "fr"
       ],
-      "updatedAt": "2026-11-19T10:02:19Z",
+      "updatedAt": "2026-11-26T10:44:25Z",
       "createdAt": "2025-09-19T09:40:20Z",
       "sandboxAvailable": false
     },
@@ -7832,7 +8086,7 @@
         "en",
         "zh"
       ],
-      "updatedAt": "2026-10-23T03:11:22Z",
+      "updatedAt": "2026-12-17T05:33:07Z",
       "createdAt": "2026-04-17T12:46:28Z",
       "sandboxAvailable": false
     },
@@ -7859,7 +8113,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-20T16:26:35Z",
+      "updatedAt": "2026-11-23T12:40:58Z",
       "createdAt": "2026-09-07T10:15:55Z",
       "sandboxAvailable": false
     },
@@ -7943,7 +8197,7 @@
         "de",
         "ko"
       ],
-      "updatedAt": "2026-11-16T12:22:50Z",
+      "updatedAt": "2026-12-03T08:51:45Z",
       "createdAt": "2025-09-01T21:06:27Z",
       "sandboxAvailable": true
     },
@@ -8001,13 +8255,13 @@
         "ko",
         "ja"
       ],
-      "updatedAt": "2026-11-16T18:47:18Z",
+      "updatedAt": "2026-12-24T08:47:53Z",
       "createdAt": "2021-02-05T17:36:38Z",
       "sandboxAvailable": false
     },
     {
       "id": "daa2a765-04db-4399-aaa7-fddc8d07e9e1",
-      "title": "Platform Engineering on EKS",
+      "title": "Platform Engineering on EKS (PEEKS)",
       "description": "We build production-ready IDP platforms on Amazon EKS, combining CNCF tools with AWS services. Explore hands-on experience with Amazon Q Developer, managed databases, Backstage, ArgoCD, Crossplane, and OAM. Learn to accelerate platform adoption using GenAI-powered tools and automated delivery pipelines. Built on EKS Blueprints and CNOE, our solution enables modern cloud-native development on AWS. There is also a 2hour version :Accelerate platform engineering on Amazon EKS (CON401)",
       "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/daa2a765-04db-4399-aaa7-fddc8d07e9e1",
       "services": [
@@ -8035,14 +8289,14 @@
         "ko",
         "pt"
       ],
-      "updatedAt": "2026-11-18T17:52:43Z",
+      "updatedAt": "2026-12-28T13:29:46Z",
       "createdAt": "2024-04-19T19:49:12Z",
       "sandboxAvailable": false
     },
     {
       "id": "5451c5c8-c657-4885-addd-3d3518081959",
       "title": "PostgreSQL Fundamentals for Developers",
-      "description": "This workshops helps developer to gain essential skillset of Aurora PostgreSQL to develop their application. This module covers following topics: Connect to your PostgreSQL Database Secure your Database Create your schema objects Advanced developer capabilities Backup your database Monitor database performance using Performance Insights Optimize your queries",
+      "description": "Learn the Amazon Aurora PostgreSQL skills you need to build applications, with hands-on labs. Connect with psql, create users and grant permissions, then build a schema with tables, indexes, constraints and views. Write procedures, functions, triggers and advanced SQL. Back up and restore with Aurora snapshots and pg_dump. Monitor performance with CloudWatch Database Insights and tune queries with EXPLAIN and indexes. Includes Java and .NET examples and an optional Database Efficiency module.",
       "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/5451c5c8-c657-4885-addd-3d3518081959",
       "services": [
         "Amazon Aurora"
@@ -8058,7 +8312,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-08-18T07:46:14Z",
+      "updatedAt": "2026-12-28T01:58:57Z",
       "createdAt": "2024-06-26T05:26:45Z",
       "sandboxAvailable": false
     },
@@ -8111,7 +8365,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-08-31T14:00:18Z",
+      "updatedAt": "2026-11-24T04:47:30Z",
       "createdAt": "2022-01-07T21:11:47Z",
       "sandboxAvailable": false
     },
@@ -8218,7 +8472,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-13T06:37:34Z",
+      "updatedAt": "2026-11-27T13:07:46Z",
       "createdAt": "2023-06-14T13:18:09Z",
       "sandboxAvailable": false
     },
@@ -8248,7 +8502,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-20T11:37:05Z",
+      "updatedAt": "2026-12-08T21:36:39Z",
       "createdAt": "2025-05-01T21:40:55Z",
       "sandboxAvailable": false
     },
@@ -8289,7 +8543,7 @@
         "Amazon Q"
       ],
       "serviceIds": [
-        "catalog-amazon-connect",
+        "amazon-connect-overview",
         "amazon-q"
       ],
       "topics": [
@@ -8328,10 +8582,34 @@
       "durationHours": 2,
       "languages": [
         "en",
-        "ko"
+        "ko",
+        "ja"
       ],
-      "updatedAt": "2026-09-24T20:05:21Z",
+      "updatedAt": "2026-11-29T19:17:36Z",
       "createdAt": "2025-07-16T15:38:54Z",
+      "sandboxAvailable": false
+    },
+    {
+      "id": "5263e272-4d68-40e2-93da-592efeeb9537",
+      "title": "Securing Bedrock AgentCore using the AWS AI Security Framework",
+      "description": "This workshop provides a holistic view of securing Amazon Bedrock AgentCore using the AWS AI Security Framework.",
+      "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/5263e272-4d68-40e2-93da-592efeeb9537",
+      "services": [
+        "Amazon Bedrock AgentCore"
+      ],
+      "serviceIds": [
+        "amazon-bedrock-agentcore"
+      ],
+      "topics": [
+        "Security, Identity, and Compliance"
+      ],
+      "level": "300",
+      "durationHours": 7,
+      "languages": [
+        "en"
+      ],
+      "updatedAt": "2026-12-30T20:30:25Z",
+      "createdAt": "2026-07-29T12:19:27Z",
       "sandboxAvailable": false
     },
     {
@@ -8393,7 +8671,7 @@
     {
       "id": "548b5be9-2da8-4c93-82f7-b0b474108ab3",
       "title": "Serverless Model Customization with Amazon SageMaker AI",
-      "description": "This workshop provides hands-on experience with serverless model customization on Amazon SageMaker AI. Attendees will learn to prepare datasets, run serverless fine-tuning with LoRA across SFT, DPO, RLVR, and RLAIF, deploy fine-tuned models, and evaluate them using LLM-as-a-Judge.",
+      "description": "Hands-on model customization on Amazon SageMaker AI. Prepare datasets, run serverless LoRA fine-tuning with SFT, DPO, RLVR and RLAIF, deploy the models and evaluate them with LLM-as-a-Judge. In the new training session APIs lab, write your own reinforcement learning loop with rewards from a math checker, a code sandbox or a tool-using agent, while SageMaker AI manages the GPUs. The training session APIs lab runs in us-west-2.",
       "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/548b5be9-2da8-4c93-82f7-b0b474108ab3",
       "services": [
         "Amazon SageMaker"
@@ -8409,7 +8687,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-16T08:51:59Z",
+      "updatedAt": "2026-12-16T16:11:23Z",
       "createdAt": "2026-01-16T08:24:18Z",
       "sandboxAvailable": false
     },
@@ -8545,7 +8823,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-10-23T08:50:50Z",
+      "updatedAt": "2026-11-23T22:00:26Z",
       "createdAt": "2026-02-13T10:01:01Z",
       "sandboxAvailable": false
     },
@@ -8553,7 +8831,7 @@
       "id": "f4734fd8-d4ca-4926-a211-ac57679acfb4",
       "title": "SQL Server on AWS Workshop",
       "description": "Learn how to migrate your SQL workloads to AWS, running on EC2 or managed environments. You will also learn about best practices for storage solutions for your SQL workloads on AWS, and modernizing your SQL server toward Amazon Aurora.",
-      "url": "https://catalog.workshops.aws/workshops/f4734fd8-d4ca-4926-a211-ac57679acfb4",
+      "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/f4734fd8-d4ca-4926-a211-ac57679acfb4",
       "services": [
         "Amazon RDS for SQL Server",
         "Amazon Elastic Compute Cloud (Amazon EC2)",
@@ -8574,7 +8852,7 @@
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-04-14T12:59:47Z",
+      "updatedAt": "2026-12-27T19:57:42Z",
       "createdAt": "2021-07-23T03:28:31Z",
       "sandboxAvailable": false
     },
@@ -8587,7 +8865,7 @@
         "Amazon Quick Suite"
       ],
       "serviceIds": [
-        "catalog-amazon-quick-suite"
+        "aws-quick"
       ],
       "topics": [
         "Analytics",
@@ -8599,7 +8877,7 @@
         "en",
         "ko"
       ],
-      "updatedAt": "2026-11-13T02:24:25Z",
+      "updatedAt": "2026-11-25T08:57:50Z",
       "createdAt": "2025-10-27T00:49:05Z",
       "sandboxAvailable": true
     },
@@ -8708,9 +8986,10 @@
       "languages": [
         "en",
         "pt",
-        "ko"
+        "ko",
+        "ja"
       ],
-      "updatedAt": "2026-11-16T19:46:40Z",
+      "updatedAt": "2026-12-11T18:10:54Z",
       "createdAt": "2024-03-31T23:56:13Z",
       "sandboxAvailable": false
     },
@@ -8763,12 +9042,12 @@
         "Generative AI",
         "Management & Governance"
       ],
-      "level": "300",
+      "level": "400",
       "durationHours": 5,
       "languages": [
         "en"
       ],
-      "updatedAt": "2026-11-21T20:03:09Z",
+      "updatedAt": "2026-11-24T18:24:08Z",
       "createdAt": "2026-06-07T12:16:03Z",
       "sandboxAvailable": false
     },
@@ -8881,6 +9160,34 @@
       ],
       "updatedAt": "2026-08-24T16:12:24Z",
       "createdAt": "2021-06-16T22:22:29Z",
+      "sandboxAvailable": false
+    },
+    {
+      "id": "e5c827e7-b4ee-40f1-9917-ed15e66872b4",
+      "title": "Workshop: Bridging Financial Messages to Blockchain Settlement on AWS",
+      "description": "This workshop shows how to connect traditional financial messaging (SWIFT, ISO 20022) with blockchain settlement. You’ll build a hybrid system that ingests messages, converts them into canonical settlement instructions, and executes tokenized asset issuance, transfer, and redemption on-chain, with AWS KMS signing, Chainlink orchestration, audit trails, idempotency, EIP-712 signing, and multi-network support.",
+      "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/e5c827e7-b4ee-40f1-9917-ed15e66872b4",
+      "services": [
+        "Amazon API Gateway",
+        "AWS Key Management Service (AWS KMS)",
+        "AWS Lambda"
+      ],
+      "serviceIds": [
+        "amazon-api-gateway",
+        "aws-key-management-service",
+        "aws-lambda"
+      ],
+      "topics": [
+        "Blockchain",
+        "Financial Services"
+      ],
+      "level": "300",
+      "durationHours": 2,
+      "languages": [
+        "en"
+      ],
+      "updatedAt": "2026-12-14T20:47:01Z",
+      "createdAt": "2026-04-16T13:32:58Z",
       "sandboxAvailable": false
     }
   ]
