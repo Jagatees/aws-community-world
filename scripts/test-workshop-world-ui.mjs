@@ -78,10 +78,20 @@ try {
     await page.locator('.world-canvas canvas').focus(); await page.keyboard.press('e');
     const item = stock.find(workshop => workshop.title === itemTitle);
     assert.ok(item, 'Nearby item is a real workshop belonging to this service');
-    const link = page.getByRole('link', { name: 'Open workshop', exact: true }); await link.waitFor();
-    assert.equal(await link.getAttribute('href'), item.url); assert.equal(await link.getAttribute('target'), '_blank');
+    const link = page.getByRole('link', { name: 'Start workshop', exact: true }); await link.waitFor();
+    assert.equal(await link.getAttribute('href'), item.url); assert.equal(await link.getAttribute('target'), null);
+    const computer = page.getByRole('dialog', { name: 'Workshop details' });
+    assert.equal(await computer.locator('h2').textContent(), itemTitle);
+    assert.ok((await computer.innerText()).includes(item.description));
+    await computer.locator('.cabinet-links button').first().click();
+    await computer.getByRole('button', { name: 'Back to workshop', exact: true }).last().click();
+    assert.equal(await link.getAttribute('href'), item.url);
+    assert.equal(await computer.evaluate(node => node.scrollWidth <= node.clientWidth), true);
+    await page.locator('.world-canvas[data-computer="ready"]').waitFor();
+    assert.equal(await computer.evaluate(node => getComputedStyle(node).opacity), '1');
     await page.screenshot({ path: `tmp/workshops/walk-qa/${label}-item.png` });
     await page.getByRole('button', { name: 'Keep exploring the shop', exact: true }).click();
+    await page.locator('.world-canvas[data-computer="idle"]').waitFor();
     await directory(page, 'Workshops');
     assert.deepEqual((await page.locator('[data-workshop-item]').evaluateAll(nodes => nodes.map(node => node.dataset.workshopItem))).sort(), stock.map(item => item.id).sort(), 'All workshop items are accessible without shelf pagination');
     await page.getByRole('button', { name: 'Close panel', exact: true }).click();
@@ -109,7 +119,7 @@ try {
     assert.ok(Math.hypot(stillBlocked.x - blocked.x, stillBlocked.z - blocked.z) < .1, 'Closed shutter blocks further movement');
     assert.equal(new URL(page.url()).searchParams.get('service'), null);
     await page.keyboard.press('e'); await page.getByRole('region', { name: 'Closed shop' }).waitFor();
-    assert.equal(await page.getByRole('link', { name: 'Open workshop', exact: true }).count(), 0);
+    assert.equal(await page.getByRole('link', { name: 'Start workshop', exact: true }).count(), 0);
     await page.screenshot({ path: `tmp/workshops/walk-qa/${label}-closed.png` });
     await page.getByRole('button', { name: 'Keep walking', exact: true }).click();
     await page.getByRole('button', { name: 'Streets', exact: true }).click();
@@ -139,6 +149,12 @@ try {
   await page.getByRole('button', { name: 'Open directory', exact: true }).click();
   await page.locator(`[data-shop="${bedrock.id}"]`).click();
   await page.locator('[data-workshop-item]').first().click();
-  assert.ok(await page.getByRole('link', { name: 'Open workshop', exact: true }).getAttribute('href'));
+  const start = page.getByRole('link', { name: 'Start workshop', exact: true });
+  const destination = await start.getAttribute('href');
+  assert.ok(stock.some(item => item.url === destination));
+  await page.route(destination, route => route.fulfill({ contentType: 'text/html', body: 'Workshop destination' }));
+  await start.click();
+  await page.waitForURL(destination);
+  assert.equal(page.context().pages().length, 1);
 } finally { await fallbackBrowser.close(); }
 console.log('Walkable world passed: keyboard/touch movement, physical entry and exit, workshop interaction, all inventory, closed-door collision, filters, themes, history, mobile layout, and WebGL fallback.');

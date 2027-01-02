@@ -3,7 +3,7 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import icons from '../data/aws-service-icons.json';
 import { createKiroGuide } from './kiroWorldGuide';
-import { BLOCK_SPACING, DISPLAY_HALF_DEPTH, DISPLAY_HALF_WIDTH, LANE_CENTERS, ROOM_HALF_WIDTH, WORLD_START, blockedByShop, buildStreetLayout, interiorLayout, shopEntrance, shopLocalPosition, streetAtPosition, streetColor, streetEntrance } from './workshopWorldLayout';
+import { BLOCK_SPACING, DISPLAY_HALF_DEPTH, DISPLAY_HALF_WIDTH, LANE_CENTERS, ROOM_HALF_WIDTH, WORLD_START, blockedByShop, buildStreetLayout, interiorLayout, shopEntrance, shopLocalPosition, streetAtPosition, streetEntrance } from './workshopWorldLayout';
 
 const shortName = name => name.replace(/^(Amazon|AWS)\s+/, '');
 const EYE_HEIGHT = 1.72;
@@ -25,20 +25,21 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
   const shopsById = new Map(layout.map(shop => [shop.id, shop]));
   const stock = new Map(layout.map(shop => [shop.id, workshops.filter(item => item.serviceIds.includes(shop.id)).sort((a, b) => a.title.localeCompare(b.title))]));
   const scene = new THREE.Scene();
-  const sky = darkMode ? '#91b7e5' : '#a6cdef';
-  const fog = new THREE.Fog(sky, 38, 110);
+  const sky = darkMode ? '#ae6799' : '#ff9e88';
+  const fog = new THREE.Fog(sky, 24, 95);
   scene.background = new THREE.Color(sky); scene.fog = fog;
   const camera = new THREE.PerspectiveCamera(68, 1, .08, 180);
   camera.rotation.order = 'YXZ'; camera.position.set(WORLD_START.x, EYE_HEIGHT, WORLD_START.z);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   // Only nearby streamed buildings cast shadows, and idle frames reuse the map.
   renderer.shadowMap.autoUpdate = false;
   const canvas = renderer.domElement;
   canvas.tabIndex = 0; canvas.setAttribute('aria-label', 'Walk through the workshop world. W A S D to move, arrow keys to turn, drag to look, E to interact.');
   host.appendChild(canvas);
+  host.dataset.computer = 'idle';
   const outside = new THREE.Group(); scene.add(outside);
   const geometry = new THREE.BoxGeometry(1, 1, 1), plane = new THREE.PlaneGeometry(1, 1), puff = new THREE.SphereGeometry(1, 16, 10);
   const cylinder = new THREE.CylinderGeometry(1, 1, 1, 16);
@@ -52,12 +53,12 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
   const raycaster = new THREE.Raycaster(), cursor = new THREE.Vector2();
   const { minX, maxX, minZ, maxZ } = bounds;
   const centerX = (minX + maxX) / 2, worldWidth = maxX - minX;
-  const sun = new THREE.DirectionalLight('#fff0d7', 3.2);
+  const sun = new THREE.DirectionalLight('#ffdab8', 2.15);
   sun.position.set(-16, 30, -15); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = .12; sun.shadow.bias = -.0005;
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 75 });
   scene.add(sun, sun.target);
-  scene.add(new THREE.HemisphereLight('#e1edff', '#8c88a1', 1.65));
+  scene.add(new THREE.HemisphereLight('#cfbcff', '#a176ab', 1.55));
 
   function invalidate() { if (!disposed && !unavailable && !frame) frame = requestAnimationFrame(render); }
   function material(color, glow = false) {
@@ -149,61 +150,68 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
     }, undefined, () => {}));
     texture.colorSpace = THREE.SRGBColorSpace; sign(owner, parent, position, [size, size], texture);
   }
-  function serverPanel(parent, x, z, accent, open) {
-    roundBox(parent, [x, 1.7, z], [3.05, 3.25, .48], '#2c4058', .22);
-    roundBox(parent, [x, 1.7, z + .25], [2.67, 2.91, .12], '#111e33', .12);
-    for (let row = 0; row < 5; row++) {
-      const y = .55 + row * .57;
-      roundBox(parent, [x, y, z + .34], [2.5, .46, .2], '#34465e', .07);
-      for (let vent = 0; vent < 4; vent++) box(parent, [x - .78 + vent * .36, y, z + .45], [.23, .035, .015], '#111f34');
-      sphere(parent, [x + 1, y, z + .47], [.065, .065, .035], open ? '#ffc56d' : '#737b86');
-      box(parent, [x + .8, y, z + .46], [.035, .13, .03], open ? '#a4fff0' : '#8892a5', open);
-    }
-    box(parent, [x, .1, z], [2.8, .07, .52], accent, open);
+  // Flatten the underside so the head clears the entrance and the vestibule.
+  const headShape = new THREE.SphereGeometry(1, 32, 20);
+  const vertices = headShape.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    if (vertices.getY(i) < 0) vertices.setY(i, vertices.getY(i) * .42);
   }
-  function planter(parent, x, z, scale = 1, leafy = false) {
-    const pot = group(parent, [x, 0, z]); pot.scale.setScalar(scale);
-    roundBox(pot, [0, .33, 0], [1.18, .66, .95], '#f1e5d2', .18);
-    roundBox(pot, [0, .65, 0], [.95, .045, .72], '#55594a', .05);
-    if (leafy) {
-      drum(pot, [0, 1.05, 0], [.035, .8, .035], '#68874a');
-      for (let i = 0; i < 7; i++) {
-        const angle = i * 2.4, leaf = sphere(pot, [Math.sin(angle) * .19, .98 + i % 3 * .14, Math.cos(angle) * .18], [.16, .48, .09], i % 2 ? '#55855a' : '#91ab58');
-        leaf.rotation.set(Math.cos(angle) * .5, angle, Math.sin(angle) * .5);
+  headShape.computeVertexNormals();
+  batchable.add(headShape);
+  const coats = ['#ff725c', '#69dcca', '#ffbd35', '#b987ff', '#61aaff', '#ff7bae'];
+  const toyVariant = shop => (shop.block * 2 + shop.avenue + Number(shop.rotation < 0)) % coats.length;
+  // Each tent is a giant toy animal. All feet and windows sit inside the shop footprint.
+  function toyHouse(root, shop, open) {
+    const variant = toyVariant(shop);
+    const coat = coats[variant];
+    const cream = '#fff0cb', ink = '#311c44';
+    const head = group(root, [0, 5.52, -.4]);
+    const face = new THREE.Mesh(headShape, material(coat));
+    face.scale.set(4.95, 3.44, 4.72);
+    head.add(face);
+    for (const side of [-1, 1]) {
+      const ear = group(head, [side * 2.75, 2.94, .95]);
+      ear.rotation.z = -side * .32;
+      const height = [1.46, 2.94, 1.25, 1.8, 2.45, 1.1][variant];
+      sphere(ear, [0, 0, 0], [1.25, height, 1.05], coat);
+      sphere(ear, [0, .02, .42], [.9, height * .78, .77], '#ff7593');
+      sphere(head, [side * 1.47, 1.61, 3.82], [.34, .47, .29], ink);
+      sphere(head, [side * 1.56, 1.76, 4.08], [.095, .11, .07], cream);
+      sphere(head, [side * 2.38, .92, 3.59], [.56, .23, .21], '#ff547b');
+      sphere(head, [side * .42, 1.1, 4.14], [.58, .42, .31], cream);
+      roundBox(root, [side * 3.16, 2.1, -.15], [3.72, 4.2, 8.72], coat, .72);
+      const window = group(root, [side * 3.22, 1.98, 4.22]);
+      for (const [radius, z, color] of [[1.38, 0, ink], [1.28, .1, cream], [1.15, .2, open ? '#ffad46' : '#574572']]) {
+        drum(window, [0, 0, z], [radius, .17, radius], color, open && z === .2).rotation.x = Math.PI / 2;
       }
-    } else {
-      [[-.3, .86, .06, .38], [.24, .98, -.05, .48], [.06, .88, .22, .38], [-.12, 1.2, -.15, .36]].forEach(([px, py, pz, r], i) => sphere(pot, [px, py, pz], [r, r, r], ['#6b9858', '#92ac59', '#507e57', '#b3bf65'][i]));
+      for (const angle of [0, Math.PI / 2]) box(window, [0, 0, .32], [.11, 2.36, .11], ink).rotation.z = angle;
+      for (let j = -1; j <= 1; j++) sphere(window, [j * .53, -1.55, .1], [.44, .48, .46], cream);
+      for (let j = 0; j < 3; j++) {
+        const flower = group(root, [side * 4.63, 0, 4.35 - j * .6]);
+        const h = 1.12 + j * .48;
+        drum(flower, [0, h / 2, 0], [.043, h, .043], '#3e9a77');
+        sphere(flower, [0, h, 0], [.36, .36, .36], candy[(variant + j) % 4]);
+        sphere(flower, [-.1, h + .14, .28], [.09, .09, .09], cream);
+      }
     }
-    return pot;
-  }
-  function streetLamp(parent, x, z, accent) {
-    const lamp = group(parent, [x, 0, z]);
-    drum(lamp, [0, 3.4, 0], [.055, 6.8, .055], '#566379');
-    roundBox(lamp, [.3, 6.75, 0], [.7, .13, .17], '#566379', .06);
-    drum(lamp, [.6, 6.72, 0], [.28, .12, .28], '#d8b788');
-    drum(lamp, [.6, 6.65, 0], [.22, .025, .22], '#ffe1a4', true);
-    roundBox(lamp, [0, .13, 0], [.25, .26, .25], '#f1e5d2', .06);
-    roundBox(lamp, [-.38, 5.8, 0], [.65, 1.25, .08], accent, .06);
-    cloud(lamp, -.38, 5.82, .09, .075);
+    sphere(head, [0, 1.38, 4.39], [.25, .18, .16], ink);
+    roundBox(root, [0, 4.64, 4.21], [8.52, 2.27, .65], '#ffc052', .31);
+    roundBox(root, [0, 4.64, 4.54], [8.18, 1.95, .15], ink, .16);
+    icon(root, root, [-3.14, 4.65, 4.64], 1.4, shop);
+    sign(root, root, [.78, 4.65, 4.64], [6.14, 1.65], textTexture(root, shortName(shop.name), open ? `${shop.count} WORKSHOPS` : 'NO WORKSHOPS YET', null, true));
+    for (let i = -7; i <= 7; i++) {
+      const color = i % 2 ? coat : cream;
+      box(root, [i * .59, 3.49, 4.69], [.59, .12, 1.04], color).rotation.x = .22;
+      roundBox(root, [i * .59, 3.29, 5.18], [.59, .32, .14], color, .1);
+      for (const y of [3.64, 5.65]) box(root, [i * .54, y, 4.55], [.11, .11, .08], cream, true);
+    }
   }
   function storefront(shop) {
     const root = group(outside, [shop.x, 0, shop.z]); root.rotation.y = shop.rotation;
     root.scale.y = .85;
     root.userData.castShadow = true;
-    const open = Boolean(shop.count), accent = open ? shop.streetColor : '#78869b';
-    // The collision footprint stays fixed while the facade becomes a soft server shop.
-    roundBox(root, [0, 4.62, 0], [10, 2.35, 9.1], '#344764', .45);
-    box(root, [0, 1.8, -4.4], [10, 3.6, .2], '#dcc6a6');
-    for (const x of [-4.9, 4.9]) {
-      roundBox(root, [x, 1.8, 0], [.3, 3.6, 8.8], '#425671', .12);
-      box(root, [x, 3.35, 0], [.32, .065, 8.5], '#ffe2ac', open);
-      for (let z = -3; z <= 3; z += 1.5) roundBox(root, [x * 1.02, 1.65, z], [.08, 2.3, .13], '#8593a7', .04);
-    }
-    roundBox(root, [0, .025, .1], [10.25, .12, 9.5], '#e4ddda', .05);
-    box(root, [0, .04, 4.84], [9.8, .04, .07], '#ffdda1', open);
-    roundBox(root, [0, 5.78, 0], [10.15, .18, 9.15], '#b7a2d7', .08);
-    cloud(root, 0, 6.1, .5, 1.45);
-    for (const side of [-1, 1]) serverPanel(root, side * 3.25, 4.38, accent, open);
+    const open = Boolean(shop.count);
+    toyHouse(root, shop, open);
     for (const x of [-1.32, 1.32]) {
       roundBox(root, [x, 1.75, 4.55], [.25, 3.5, .48], '#e3c89e', .1);
       box(root, [x * .92, 1.75, 4.81], [.04, 3.1, .03], '#ffe2ab', open);
@@ -218,7 +226,7 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
       roundBox(root, [0, 1.73, -.65], [2.9, .16, 1.15], '#f2ddbd', .07);
       roundBox(root, [0, 2.3, -.8], [1.7, .95, .15], '#304d67', .1);
       icon(root, root, [0, 2.3, -.7], .7, shop);
-      planter(root, 1.8, -.5, .8, true);
+
       const door = group(root, [0, 0, 4.63]); door.userData.dynamic = true; door.userData.open = 0;
       const glass = resource(root, new THREE.MeshStandardMaterial({ color: '#c8e5eb', transparent: true, opacity: .14, roughness: .18, depthWrite: false }));
       for (const side of [-1, 1]) {
@@ -235,14 +243,17 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
       for (let i = 0; i < 15; i++) box(root, [0, .18 + i * .22, 4.79], [2.35, .04, .04], '#5b697b');
       sign(root, root, [0, 1.75, 4.84], [2.15, 1], textTexture(root, 'CLOSED', 'No workshops yet'));
     }
-    roundBox(root, [0, 4.65, 4.55], [10.2, 2.25, .65], accent, .3);
-    roundBox(root, [.62, 4.65, 4.9], [8.3, 1.92, .12], '#263e56', .18);
-    roundBox(root, [-3.95, 4.65, 4.94], [1.75, 1.85, .19], '#344761', .15);
-    icon(root, root, [-3.95, 4.65, 5.05], 1.45, shop);
-    sign(root, root, [.65, 4.65, 4.98], [7.8, 1.8], textTexture(root, shortName(shop.name), open ? `${shop.count} WORKSHOPS · COME EXPLORE` : 'NO WORKSHOPS YET', null, true));
-    roundBox(root, [0, 3.49, 4.65], [9.1, .07, .2], '#ffdc9a', .03, open);
-    for (const side of [-1, 1]) planter(root, side * 4.55, 4.35, .88, side === 1);
-    streetLamp(root, -5.1, 4.3, accent);
+    // Hang the lights between buildings, above the walkable area.
+    if (shop.rotation > 0) {
+      const strand = group(root, [0, 0, 9.5]);
+      for (let i = -6; i <= 6; i++) {
+        const y = 7.2 + .03 * i * i;
+        box(strand, [0, y, i * .77], [.035, .04, .8], '#412550').rotation.x = -i * .062;
+        drum(strand, [0, y - .12, i * .77], [.05, .24, .05], '#49234e');
+        drum(strand, [0, y - .37, i * .77], [.14, .35, .14], i % 2 ? '#ff5277' : '#ffcf59', true);
+        drum(strand, [0, y - .37, i * .77], [.145, .065, .145], '#fff4b2', true);
+      }
+    }
     batchStaticGeometry(root);
     return root;
   }
@@ -250,13 +261,22 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
   function tiledFloor(owner, parent, x, z, width, depth, warm = false, y = .015) {
     const element = document.createElement('canvas'); element.width = element.height = 512;
     const ctx = element.getContext('2d');
-    ctx.fillStyle = warm ? '#a49281' : '#6c81a0'; ctx.fillRect(0, 0, 512, 512);
-    const palette = warm ? ['#dbc8b1', '#e4d1b9', '#d3bfa7', '#e2cdb3'] : ['#a8bdd9', '#b5c5de', '#9eafd0', '#afbed7'];
+    ctx.fillStyle = warm ? '#a49281' : '#291d49'; ctx.fillRect(0, 0, 512, 512);
+    const palette = warm ? ['#573987', '#302150', '#573987', '#302150'] : ['#493665', '#483868', '#423264', '#453568'];
     for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) {
       const px = col * 128, py = row * 128;
       ctx.fillStyle = palette[(row * 3 + col) % palette.length]; ctx.fillRect(px + 1, py + 1, 125, 125);
       ctx.fillStyle = '#ffffff38'; ctx.fillRect(px + 2, py + 2, 123, 1); ctx.fillRect(px + 2, py + 2, 1, 123);
       ctx.fillStyle = '#13274618'; ctx.fillRect(px + 2, py + 125, 123, 1);
+    }
+    // Scatter printed confetti over the midway without adding draw calls.
+    for (let i = 1; i <= 74; i++) {
+      ctx.save();
+      ctx.translate(8 + (i * 137 % 496), 8 + (i * i * 53 % 496));
+      ctx.rotate(i * 2.4);
+      ctx.fillStyle = ['#ff7388', '#ffce64', '#75efdb', '#bb85ff'][i % 4];
+      ctx.fillRect(-2, -5, 4, 10);
+      ctx.restore();
     }
     const map = resource(owner, new THREE.CanvasTexture(element)); map.colorSpace = THREE.SRGBColorSpace;
     map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(width / 6.4, depth / 6.4);
@@ -265,13 +285,14 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
     const mesh = new THREE.Mesh(plane, mat); mesh.position.set(x, y, z); mesh.rotation.x = -Math.PI / 2; mesh.scale.set(width, depth, 1); mesh.receiveShadow = true; parent.add(mesh);
   }
 
+  const candy = ['#ff477b', '#ffac24', '#23e0cd', '#a473ff'];
   // A connected cloud deck: compact lanes and circuit traces, with no falling gaps.
   box(outside, [centerX, -.3, (maxZ + minZ - 1) / 2], [worldWidth + 1, .55, maxZ - minZ + 1], '#d7d4e1');
   tiledFloor(outside, outside, centerX, (maxZ + minZ) / 2, worldWidth + 1, maxZ - minZ, false);
   for (const x of LANE_CENTERS) {
     for (const side of [-1, 1]) {
-      box(outside, [x + side * 4.25, .032, (maxZ - 12) / 2], [.12, .02, maxZ + 12], '#c7fff0', true);
-      box(outside, [x + side * 4.05, .032, (maxZ - 12) / 2], [.035, .02, maxZ + 12], '#f0f1ff', true);
+      box(outside, [x + side * 3.6, .032, (maxZ - 12) / 2], [.12, .02, maxZ + 12], '#ff637f', true);
+      box(outside, [x + side * 3.35, .032, (maxZ - 12) / 2], [.035, .02, maxZ + 12], '#ffd568', true);
     }
   }
   const paint = [];
@@ -303,17 +324,102 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
     }
   }
   for (let x = minX; x <= maxX; x += 11) batchStaticGeometry(cloud(outside, x, -1.7, -14, 2.2));
-  // A ringed planet and distant cloud islands give the compact district a sky-world setting.
-  sphere(outside, [18, 25, 65], [8, 8, 8], '#c2a9e0');
-  const ringGeometry = resource(outside, new THREE.TorusGeometry(11, .25, 8, 80));
-  const ring = new THREE.Mesh(ringGeometry, material('#ebc6ee')); ring.position.set(18, 25, 65); ring.rotation.set(1.1, .2, -.3); outside.add(ring);
+  // A twilight dome follows the viewer, while the attractions stay in world space.
+  const dome = new THREE.Mesh(resource(outside, new THREE.SphereGeometry(150, 48, 32)),
+    resource(outside, new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false,
+      vertexShader: `varying vec3 dir;
+        void main(){ dir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+      fragmentShader: `varying vec3 dir;
+        void main(){
+          vec3 d = normalize(dir);
+          vec3 sky = mix(vec3(1.,.38,.26), vec3(.24,.095,.48), smoothstep(.01,.38,d.y));
+          sky = mix(sky, vec3(.014,.018,.14), smoothstep(.26,.86,d.y));
+          vec3 p = d * 92.;
+          float seed = fract(sin(dot(floor(p),vec3(13.,71.,31.)))*4231.);
+          float star = (1.-smoothstep(.02,.16,length(fract(p)-.5))) * step(.80,seed);
+          gl_FragColor = vec4(sky + star * smoothstep(.12,.42,d.y),1.);
+          #include <colorspace_fragment>
+        }`,
+    })));
+  outside.add(dome);
+  const wheel = group(outside, [0, 16, 43]);
+  wheel.userData.dynamic = true;
+  const cabins = [];
+  for (const radius of [8.5, 9, 2]) {
+    const rim = new THREE.Mesh(resource(wheel, new THREE.TorusGeometry(radius, .095, 6, 96)),
+      material(radius === 9 ? '#ff577c' : '#ffcf66', true));
+    wheel.add(rim);
+  }
+  for (let i = 0; i < 16; i++) {
+    const angle = i * Math.PI / 8;
+    const arm = group(wheel); arm.rotation.z = angle;
+    box(arm, [0, 4.5, 0], [.105, 9, .14], '#ffd194', true);
+    box(arm, [1.62, 8.16, 0], [.11, 3.36, .11], '#ff87b2', true).rotation.z = 1.37;
+    const cabin = group(wheel, [-9 * Math.sin(angle), 9 * Math.cos(angle), -.55]);
+    cabin.userData.dynamic = true;
+    roundBox(cabin, [0, -.62, 0], [1.55, .85, 1.1], candy[i % 4], .25, true);
+    roundBox(cabin, [0, .07, 0], [1.32, .65, .95], '#492b73', .13);
+    roundBox(cabin, [0, .46, 0], [1.59, .2, 1.1], '#ffe296', .1, true);
+    batchStaticGeometry(cabin); cabins.push(cabin);
+  }
+  drum(wheel, [0, 0, 0], [1.68, 1.4, 1.68], '#fc557a', true).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 4; i++) box(wheel, [0, 0, -.75], [.25, 2.6, .1], '#fff4ac', true).rotation.z = i * Math.PI / 4;
+  batchStaticGeometry(wheel);
+  for (const side of [-1, 1]) {
+    box(outside, [side * 2.25, 11, 44], [.62, 11.5, .65], '#662f79').rotation.z = side * .42;
+    cloud(outside, side * 4.5, 6, 44, 1.8);
+  }
+  const balloons = [];
+  for (let i = 0; i < 12; i++) {
+    const balloon = group(outside, [(i % 3) * 32 + (i % 2 ? -14 : 9), 11 + i % 4 * 2, 12 + i * 10]);
+    balloon.userData.dynamic = true;
+    for (let j = 0; j < 12; j++) {
+      const a = j * Math.PI / 6;
+      sphere(balloon, [Math.sin(a) * 1.36, 0, Math.cos(a) * 1.36], [.91, 2.65, .91], j % 2 ? candy[i % 4] : '#fff0ba');
+    }
+    drum(balloon, [0, -2.38, 0], [1.28, .47, 1.28], candy[i % 4], true);
+    for (const side of [-1, 1]) box(balloon, [side * .65, -3, 0], [.06, 1.4, .06], '#44274f');
+    roundBox(balloon, [0, -3.9, 0], [1.6, .9, 1.4], '#dc7132', .2);
+    batchStaticGeometry(balloon); balloons.push(balloon);
+  }
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let festivalTime = 0;
+  function updateFestival(delta) {
+    dome.position.copy(camera.position);
+    if (motion.matches || paused || !focused || document.hidden) return;
+    festivalTime += delta;
+    wheel.rotation.z = festivalTime * .16;
+    for (const cabin of cabins) cabin.rotation.z = -wheel.rotation.z;
+    balloons.forEach((balloon, i) => {
+      balloon.position.y = 11 + i % 4 * 2 + Math.sin(festivalTime * .85 + i) * .65;
+      balloon.rotation.z = .09 * Math.sin(festivalTime + i);
+    });
+  }
   for (let i = 0; i < 12; i++) batchStaticGeometry(cloud(outside, -15 + (i % 4) * 32, 15 + (i % 3) * 5, 30 + Math.floor(i / 4) * 45, 1.7 + i % 2));
   const stripes = new THREE.InstancedMesh(geometry, material('#c9f9ef', true), paint.length);
   const dummy = new THREE.Object3D();
   paint.forEach((p, i) => { dummy.position.set(p[0], p[1], p[2]); dummy.scale.set(p[3], p[4], p[5]); dummy.updateMatrix(); stripes.setMatrixAt(i, dummy.matrix); }); outside.add(stripes);
   const distant = new THREE.InstancedMesh(geometry, material('#ffffff'), layout.length);
-  function distantMatrix(index, hidden) { const shop = layout[index]; dummy.position.set(shop.x, 2.6, shop.z); dummy.scale.set(hidden ? 0 : 9, hidden ? 0 : 5.2, hidden ? 0 : 10); dummy.updateMatrix(); distant.setMatrixAt(index, dummy.matrix); }
-  layout.forEach((shop, index) => { distantMatrix(index, false); distant.setColorAt(index, new THREE.Color(shop.count ? '#667f9e' : '#7e8999')); }); outside.add(distant);
+  const distantHeads = new THREE.InstancedMesh(puff, distant.material, layout.length);
+  function distantMatrix(index, hidden) {
+    const shop = layout[index];
+    dummy.position.set(shop.x, 1.8, shop.z);
+    dummy.scale.set(hidden ? 0 : 8.6, hidden ? 0 : 3.6, hidden ? 0 : 10);
+    dummy.updateMatrix();
+    distant.setMatrixAt(index, dummy.matrix);
+    dummy.position.y = 4.7;
+    dummy.scale.set(hidden ? 0 : 4.72, hidden ? 0 : 2.92, hidden ? 0 : 4.95);
+    dummy.updateMatrix();
+    distantHeads.setMatrixAt(index, dummy.matrix);
+  }
+  layout.forEach((shop, index) => {
+    distantMatrix(index, false);
+    const color = new THREE.Color(coats[toyVariant(shop)]);
+    distant.setColorAt(index, color);
+    distantHeads.setColorAt(index, color);
+  });
+  outside.add(distant, distantHeads);
   batchStaticGeometry(outside);
   const playerPosition = () => ({ x: camera.position.x, z: camera.position.z, yaw });
   const guide = createKiroGuide({ parent: outside, world, invalidate, onReady: () => { stop(); if (document.pointerLockElement === canvas) document.exitPointerLock(); onGuideReady(); } });
@@ -328,53 +434,47 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
       if (distance < 38 && !detailed.has(shop.id)) { detailed.set(shop.id, storefront(shop)); distantMatrix(index, true); }
       else if (distance > 48 && detailed.has(shop.id)) { disposeGroup(detailed.get(shop.id)); detailed.delete(shop.id); doors.delete(shop.id); distantMatrix(index, false); }
     });
-    distant.instanceMatrix.needsUpdate = true;
+    distant.instanceMatrix.needsUpdate = distantHeads.instanceMatrix.needsUpdate = true;
     renderer.shadowMap.needsUpdate = true;
   }
   function buildInterior(shop) {
     room = group(scene); roomData = interiorLayout(stock.get(shop.id));
     const depth = roomData.depth, center = 8 - depth / 2, width = ROOM_HALF_WIDTH * 2;
-    const accent = streetColor(shop.category);
+
     box(room, [0, -.12, center], [width, .2, depth], '#bfa98d');
     tiledFloor(room, room, 0, center, width, depth, true, 0);
     for (const x of [-1.45, 1.45]) box(room, [x, .015, center], [.075, .02, depth], '#ffe5a7', true);
-    box(room, [0, 5.8, center], [width, .2, depth], '#c0a084');
+    box(room, [0, 5.8, center], [width, .2, depth], '#341645');
     for (const x of [-ROOM_HALF_WIDTH, ROOM_HALF_WIDTH]) {
-      box(room, [x, 2.9, center], [.2, 5.8, depth], '#e5caaa');
-      box(room, [x * .98, .32, center], [.15, .64, depth], '#b99775');
+      box(room, [x, 2.9, center], [.2, 5.8, depth], '#361e58');
+      box(room, [x * .98, .32, center], [.15, .64, depth], '#9a4b98');
       box(room, [x * .98, 3.3, center], [.15, .09, depth], '#ffdda3', true);
     }
-    box(room, [0, 2.9, 8 - depth], [width, 5.8, .2], '#e5caaa');
-    for (const side of [-1, 1]) box(room, [side * (ROOM_HALF_WIDTH + 1.5) / 2, 2.9, 8], [ROOM_HALF_WIDTH - 1.5, 5.8, .2], '#e5caaa');
+    box(room, [0, 2.9, 8 - depth], [width, 5.8, .2], '#361e58');
+    for (const side of [-1, 1]) box(room, [side * (ROOM_HALF_WIDTH + 1.5) / 2, 2.9, 8], [ROOM_HALF_WIDTH - 1.5, 5.8, .2], '#361e58');
     const exitSign = sign(room, room, [0, 3.35, 7.85], [2.7, .7], textTexture(room, 'EXIT', '', '#2b7667')); exitSign.rotation.y = Math.PI;
-    const outsideView = sign(room, room, [0, 1.55, 8.15], [3, 3.1], textTexture(room, 'BACK TO', 'THE CLOUD', '#91b7e5')); outsideView.rotation.y = Math.PI;
-    // Repeated curved timber ribs and cloud pendants form the shop's vaulted canopy.
-    const archPoints = Array.from({ length: 17 }, (_, i) => {
-      const t = i / 16 * Math.PI; return new THREE.Vector3(-Math.cos(t) * 7.25, 3.75 + Math.sin(t) * 1.85, 0);
-    });
-    const arch = new THREE.CatmullRomCurve3(archPoints);
-    const beamGeometry = resource(room, new THREE.TubeGeometry(arch, 32, .15, 6, false));
-    const stripGeometry = resource(room, new THREE.TubeGeometry(arch, 32, .033, 6, false));
-    for (let z = 5.5; z > 9 - depth; z -= 4.8) {
-      const beam = new THREE.Mesh(beamGeometry, material('#b5906e')); beam.position.z = z; room.add(beam);
-      const strip = new THREE.Mesh(stripGeometry, material('#ffdc9b', true)); strip.position.set(0, -.16, z + .02); room.add(strip);
+    const outsideView = sign(room, room, [0, 1.55, 8.15], [3, 3.1], textTexture(room, 'BACK TO', 'THE FAIR', '#91b7e5')); outsideView.rotation.y = Math.PI;
+    // The tent opens into a pinball arcade with converging ceiling stripes.
+    for (let i = -7; i <= 7; i++) {
+      box(room, [i, 5.83 - Math.abs(i) * .19, center], [1.04, .15, depth], i % 2 ? '#673e94' : '#fc586b').rotation.z = -Math.sign(i) * .19;
+    }
+    for (let z = 5; z > 9 - depth; z -= 3.2) {
       for (const side of [-1, 1]) {
-        drum(room, [side * 5.1, 4.05, z - 1], [.015, 1.25, .015], '#8e7968');
-        cloud(room, side * 5.1, 3.45, z - 1, .3);
-        drum(room, [side * 5.1, 3.22, z - 1], [.37, .04, .22], '#ffe9bb', true);
+        const x = side * 7.21;
+        box(room, [x, 2.2, z], [.14, 4.4, .13], '#ff7196', true);
+        drum(room, [x, 2.5, z - 1.6], [1.1, .13, 1.1], '#8a43a8').rotation.z = Math.PI / 2;
+        drum(room, [x - side * .1, 2.5, z - 1.6], [.94, .12, .94], '#ffb437', true).rotation.z = Math.PI / 2;
+        box(room, [side * 2.8, 4.98, z], [.08, .7, .08], '#2a173d');
+        drum(room, [side * 2.8, 4.55, z], [.47, .24, .47], '#ffdc88', true);
       }
     }
     const rear = 8 - depth + .25;
-    roundBox(room, [0, 2.75, rear], [5.8, 4.4, .14], '#bfa386', .5);
-    roundBox(room, [0, 2.75, rear + .1], [5.3, 3.9, .12], '#ffe1a7', .45, true);
-    roundBox(room, [0, 2.75, rear + .2], [5.1, 3.7, .12], '#b89778', .4);
-    cloud(room, 0, 3, rear + .4, .55);
-    roundBox(room, [0, .6, rear + .5], [4, 1.2, .7], '#a88661', .12);
-    roundBox(room, [0, 1.23, rear + .5], [4.2, .12, .9], '#f0d8b4', .05);
-    for (const x of [-6.6, 6.6]) {
-      planter(room, x, 5.5, 1.05, true);
-      for (let z = 1; z > 10 - depth; z -= 6.4) planter(room, x, z, .9, true);
+    for (let i = 0; i < 24; i++) {
+      const spoke = group(room, [0, 2.9, rear]);
+      spoke.rotation.z = i * Math.PI / 12;
+      box(spoke, [0, 1.93, 0], [.17, 1.47, .1], candy[i % 4], true);
     }
+    icon(room, room, [0, 2.9, rear + .1], 2.1, shop);
     for (const x of [-2.45, 2.45]) drum(room, [x, 4.65, -2], [.022, 1.65, .022], '#8c785e');
     roundBox(room, [0, 3.75, -2], [6.25, 1.65, .3], '#d6bd9c', .32);
     roundBox(room, [0, 3.75, -1.83], [6.02, 1.43, .12], '#2e4b5e', .26);
@@ -383,26 +483,21 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
     const warmLight = new THREE.PointLight('#ffd5a0', 16, 18, 2); warmLight.position.set(0, 3.6, 2); room.add(warmLight);
     roomData.displays.forEach(item => {
       const stand = group(room, [item.x, 0, item.z]);
-      roundBox(stand, [0, .52, 0], [1.8, 1.04, 1.35], '#2d4256', .13);
-      roundBox(stand, [0, 1.1, 0], [2.05, .14, 1.55], '#edd5b3', .065);
-      for (let row = 0; row < 3; row++) {
-        roundBox(stand, [0, .26 + row * .25, .69], [1.5, .19, .08], '#445569', .03);
-        box(stand, [-.58, .26 + row * .25, .75], [.08, .08, .03], '#a4ffe6', true);
-        box(stand, [-.37, .26 + row * .25, .75], [.08, .04, .03], '#ffc871', true);
-        for (let j = 0; j < 3; j++) box(stand, [.14 + j * .29, .26 + row * .25, .75], [.18, .025, .03], '#192c40');
-      }
-      roundBox(stand, [0, 1.23, -.12], [.65, .07, .4], '#52667a', .03);
-      box(stand, [0, 1.45, -.2], [.12, .4, .12], '#cbb995');
-      const kit = roundBox(stand, [0, 1.98, -.18], [1.98, 1.3, .2], '#e7d4bb', .12);
-      roundBox(stand, [0, 2, -.065], [1.79, 1.1, .045], '#29465d', .055);
-      const cover = sign(room, stand, [0, 2, -.035], [1.68, .99], textTexture(room, item.title, `${String(item.number).padStart(2, '0')}  ·  ${item.level || 'SELF-PACED'}`, '#29465d'));
-      roundBox(stand, [0, 1.2, .47], [.85, .055, .25], '#c7b89f', .025);
-      const deskPlant = planter(stand, .8, .4, .22, true); deskPlant.position.y = 1.18;
-      // Stools stay within each display's existing collision footprint.
-      drum(stand, [0, .25, .82], [.22, .5, .22], '#638578');
-      drum(stand, [0, .53, .82], [.3, .12, .22], '#e6cda9');
-      box(stand, [.7, 1.18, .5], [.1, .025, .05], accent);
+      const shell = candy[item.number % 4];
+      roundBox(stand, [0, .58, -.18], [1.96, 1.16, 1.3], shell, .15);
+      roundBox(stand, [0, .55, .48], [1.6, .8, .1], '#30204b', .09);
+      for (const x of [-.2, .2]) box(stand, [x, .7, .54], [.13, .29, .06], '#ffbc56', true);
+      roundBox(stand, [0, 1.11, .36], [2.08, .17, 1.12], '#472967', .07);
+      drum(stand, [-.56, 1.29, .75], [.045, .22, .045], '#c6b1e4');
+      sphere(stand, [-.56, 1.41, .75], [.12, .12, .12], '#ff385a');
+      for (let j = 0; j < 3; j++) drum(stand, [.16 + j * .25, 1.23, .68], [.103, .07, .103], candy[j], true);
+      roundBox(stand, [0, 2.05, -.47], [2.12, 1.75, .7], shell, .14);
+      box(stand, [0, 2.76, -.1], [1.8, .12, .1], '#ffdb76', true);
+      const kit = roundBox(stand, [0, 1.98, -.18], [1.98, 1.3, .2], '#311748', .12);
+      roundBox(stand, [0, 2, -.065], [1.79, 1.1, .045], '#221937', .055);
+      const cover = sign(room, stand, [0, 2, -.035], [1.68, .99], textTexture(room, item.title, `${String(item.number).padStart(2, '0')}  ·  ${item.level || 'SELF-PACED'}`, '#221937'));
       kit.userData.itemId = item.id; cover.userData.itemId = item.id;
+      item.cover = cover;
       targets.push(kit, cover);
     });
     // Only the monitor and its screen remain separate for item raycasting.
@@ -511,12 +606,52 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
     }
     return Boolean(turn || length);
   }
+  // Use a separate lens for the cabinet so closing it restores the exact player pose.
+  const computerCamera = camera.clone();
+  // Keep the lens in the gap between rows. Adjust the FOV, not the distance,
+  // to fit the 1.1-unit screen in the browser's 80% viewport height.
+  const screenDistance = 1.89;
+  const screenFov = THREE.MathUtils.radToDeg(2 * Math.atan(1.1 / (1.6 * screenDistance)));
+  const screenPose = new THREE.Vector3();
+  let display = null, zoom = 0;
+  function viewComputer(id) {
+    if (display) display.cover.visible = true;
+    display = id ? roomData?.displays.find(item => item.id === id) : null;
+    host.dataset.computer = display ? 'approaching' : 'idle';
+    if (display) {
+      screenPose.set(display.x, 2, display.z - .035 + screenDistance);
+      // Only animate within the same clear aisle. A directory jump or side
+      // approach from another row would pass through the intervening games.
+      const inAisle = camera.position.z >= display.z + DISPLAY_HALF_DEPTH &&
+        !roomData.displays.some(other => other.z > display.z && other.z - DISPLAY_HALF_DEPTH <= camera.position.z);
+      zoom = motion.matches || !inAisle || screenPose.distanceTo(camera.position) > 4.5 ? 1 : 0;
+    }
+    invalidate();
+  }
+  function renderComputer(delta) {
+    zoom = Math.min(1, zoom + delta / .38);
+    const progress = zoom * zoom * (3 - 2 * zoom);
+    computerCamera.aspect = camera.aspect;
+    computerCamera.fov = THREE.MathUtils.lerp(camera.fov, screenFov, progress);
+    computerCamera.updateProjectionMatrix();
+    computerCamera.position.lerpVectors(camera.position, screenPose, progress);
+    computerCamera.quaternion.identity().slerp(camera.quaternion, 1 - progress);
+    display.cover.visible = zoom < 1;
+    renderer.render(scene, computerCamera);
+    if (zoom < 1) invalidate();
+    else {
+      host.dataset.computer = 'ready';
+      lastTime = 0;
+    }
+  }
   function render(now) {
     frame = 0; if (disposed || unavailable) return;
     const elapsed = Math.max(0, lastTime ? (now - lastTime) / 1000 : 1 / 60);
     const delta = Math.min(.25, elapsed); lastTime = now;
+    if (inside && display) { renderComputer(delta); return; }
     // Keep walking speed stable on slower GPUs, with small collision-safe steps.
-    const steps = Math.max(1, Math.ceil(delta / .035)); let moving = false;
+    // Keep a walking step below 8 cm so repeated contact with shutters stays stable.
+    const steps = Math.max(1, Math.ceil(delta / .022)); let moving = false;
     for (let i = 0; i < steps; i++) moving = step(delta / steps) || moving;
     if (!economical && elapsed > .065) slowFrames++; else slowFrames = Math.max(0, slowFrames - 1);
     if (!economical && slowFrames >= 8) {
@@ -524,6 +659,7 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, .85)); resize();
     }
     updateCamera(); stream();
+    if (!inside) updateFestival(delta);
     const guiding = guide.update(delta, now, playerPosition(), !inside && !paused && focused && !document.hidden);
     let animating = false;
     if (!inside) for (const [id, door] of doors) {
@@ -573,7 +709,7 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
   const pointerLockChange = () => { if (document.pointerLockElement !== canvas) stop(); };
   const cancelPointer = () => { pointer = null; };
   const visibility = () => { if (document.hidden) { stop(); cancelAnimationFrame(frame); frame = 0; } else invalidate(); };
-  const contextLost = event => { event.preventDefault(); unavailable = true; stop(); cancelAnimationFrame(frame); frame = 0; onUnavailable(); };
+  const contextLost = event => { event.preventDefault(); delete host.dataset.computer; unavailable = true; stop(); cancelAnimationFrame(frame); frame = 0; onUnavailable(); };
   const blur = () => { focused = false; stop(); }, regainFocus = () => { focused = true; invalidate(); };
   const events = [[canvas, 'pointerdown', pointerDown], [canvas, 'pointermove', pointerMove], [canvas, 'pointerup', pointerUp], [canvas, 'pointercancel', cancelPointer], [canvas, 'webglcontextlost', contextLost], [window, 'keydown', keydown], [window, 'keyup', keyup], [window, 'blur', blur], [window, 'focus', regainFocus], [document, 'mousemove', mouseMove], [document, 'pointerlockchange', pointerLockChange], [document, 'visibilitychange', visibility]];
   events.forEach(([target, name, fn]) => target.addEventListener(name, fn));
@@ -584,14 +720,14 @@ export function createWorkshopWorld(host, { services, workshops, counts, darkMod
   queueMicrotask(() => { if (!disposed) publish(true); }); invalidate();
   function callGuide() { if (inside) leave(); stop(); guide.call(playerPosition()); publish(true); focus(); invalidate(); }
   return {
-    focus, visit, visitStreet, leave, interact, callGuide,
+    focus, visit, visitStreet, leave, interact, callGuide, viewComputer,
     guideTo(id) { if (inside) leave(); stop(); guide.guideTo(id, playerPosition()); publish(true); focus(); invalidate(); },
     cancelGuide() { guide.cancel(); publish(true); invalidate(); },
     move(direction, pressed) { if (paused && pressed) return; if (pressed) movement.add(direction); else movement.delete(direction); invalidate(); },
-    pause(value) { paused = value; stop(); if (value && document.pointerLockElement === canvas) document.exitPointerLock(); invalidate(); },
+    pause(value) { if (paused === value) return; paused = value; stop(); if (value && document.pointerLockElement === canvas) document.exitPointerLock(); invalidate(); },
     setService(id) { if ((inside?.id || '') === (id || '')) return; const shop = shopsById.get(id); if (shop?.count) enter(shop, false); else if (inside) leave(false); else if (shop) { visit(id); queueMicrotask(() => { if (!disposed) onLeave(); }); } },
     mouseLook() { focus(); try { const result = canvas.requestPointerLock?.(); result?.catch(() => {}); } catch { /* Drag-to-look remains available. */ } },
     home() { if (inside) leave(); stop(); camera.position.set(WORLD_START.x, EYE_HEIGHT, WORLD_START.z); yaw = WORLD_START.yaw; pitch = 0; guide.reset(playerPosition()); stream(true); publish(true); focus(); invalidate(); },
-    dispose() { disposed = true; stop(); cancelAnimationFrame(frame); observer.disconnect(); if (document.pointerLockElement === canvas) document.exitPointerLock(); events.forEach(([target, name, fn]) => target.removeEventListener(name, fn)); guide.dispose(); for (const owner of detailed.values()) disposeGroup(owner); disposeGroup(room); disposeGroup(outside); geometry.dispose(); plane.dispose(); puff.dispose(); cylinder.dispose(); for (const value of rounded.values()) value.dispose(); vertexMaterial.dispose(); glowMaterial.dispose(); for (const value of materials.values()) value.dispose(); sun.shadow.dispose(); distant.dispose(); stripes.dispose(); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); },
+    dispose() { disposed = true; stop(); cancelAnimationFrame(frame); observer.disconnect(); if (document.pointerLockElement === canvas) document.exitPointerLock(); events.forEach(([target, name, fn]) => target.removeEventListener(name, fn)); guide.dispose(); for (const owner of detailed.values()) disposeGroup(owner); disposeGroup(room); disposeGroup(outside); geometry.dispose(); plane.dispose(); puff.dispose(); headShape.dispose(); cylinder.dispose(); for (const value of rounded.values()) value.dispose(); vertexMaterial.dispose(); glowMaterial.dispose(); for (const value of materials.values()) value.dispose(); sun.shadow.dispose(); distant.dispose(); distantHeads.dispose(); stripes.dispose(); scene.clear(); renderer.dispose(); renderer.forceContextLoss(); delete host.dataset.computer; canvas.remove(); },
   };
 }

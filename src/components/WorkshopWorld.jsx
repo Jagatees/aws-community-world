@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, ArrowSquareOutIcon, ArrowUpIcon, CompassIcon, CubeIcon, DoorOpenIcon, ListIcon, MagnifyingGlassIcon, MoonIcon, StorefrontIcon, SunIcon, XIcon } from '@phosphor-icons/react';
+import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpIcon, CompassIcon, CubeIcon, DoorOpenIcon, ListIcon, MagnifyingGlassIcon, MoonIcon, StorefrontIcon, SunIcon, XIcon } from '@phosphor-icons/react';
 import catalog from '../data/workshops.json';
 import icons from '../data/aws-service-icons.json';
 import { countServiceWorkshops, DEFAULT_WORKSHOP_FILTERS, filterServices, languageName, WORKSHOP_LEVELS } from '../utils/workshops';
@@ -32,6 +32,51 @@ function MiniMap({ position, inside, guide }) {
 
 function HoldButton({ name, direction, engine, children }) {
   return <button type="button" aria-label={name} onPointerDown={event => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); engine.current?.move(direction, true); }} onPointerUp={() => engine.current?.move(direction, false)} onPointerCancel={() => engine.current?.move(direction, false)} onLostPointerCapture={() => engine.current?.move(direction, false)} onKeyDown={event => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); engine.current?.move(direction, true); } }} onKeyUp={() => engine.current?.move(direction, false)} onBlur={() => engine.current?.move(direction, false)}>{children}</button>;
+}
+
+function WorkshopComputer({ item, close }) {
+  const [product, setProduct] = useState(null);
+  const heading = useRef(null);
+  const services = item.serviceIds.map(id => catalog.services.find(service => service.id === id)).filter(Boolean);
+  const destination = new URL(item.url);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.closest('article').scrollTo(0, 0);
+  }, [product]);
+
+  return <section className="cabinet-browser" role="dialog" aria-label="Workshop details">
+    <header>
+      <button type="button" onClick={product ? () => setProduct(null) : close} aria-label={product ? 'Previous page' : 'Back to arcade'}><ArrowLeftIcon /></button>
+      <span title={product?.url || item.url}>{product ? product.name : destination.hostname + destination.pathname}</span>
+      <button type="button" onClick={close} aria-label="Close computer"><XIcon /></button>
+    </header>
+    <article tabIndex={0} aria-label="Workshop content">
+      <div className="cabinet-label">{product ? 'Service guide' : 'AWS workshop preview'}</div>
+      <h2 tabIndex={-1} ref={heading}>{product?.name || item.title}</h2>
+      {product ? <>
+        <p>{product.description || product.category}</p>
+        {product.url && <a href={product.url}>View service page <ArrowRightIcon /></a>}
+      </> : <>
+        <div className="cabinet-meta">
+          <span>{item.level ? `${item.level} · ${WORKSHOP_LEVELS[item.level]}` : 'Self-paced'}</span>
+          {item.durationHours > 0 && <span>{item.durationHours} {item.durationHours === 1 ? 'hour' : 'hours'}</span>}
+          {item.languages.length > 0 && <span>{item.languages.map(languageName).join(', ')}</span>}
+          {item.sandboxAvailable && <span>Sandbox available</span>}
+        </div>
+        <p>{item.description}</p>
+        {item.topics.length > 0 && <p className="cabinet-topics">{item.topics.join(' · ')}</p>}
+        <h3>Services in this workshop</h3>
+        <div className="cabinet-links">{services.map(service =>
+          <button type="button" key={service.id} onClick={() => setProduct(service)}><Icon service={service} />{service.name}<ArrowRightIcon /></button>
+        )}</div>
+      </>}
+    </article>
+    <footer>
+      <button type="button" onClick={close}>Keep exploring the shop</button>
+      {product ? <button type="button" className="cabinet-action" onClick={() => setProduct(null)}>Back to workshop</button>
+        : <a className="cabinet-action" href={item.url}>Start workshop <ArrowRightIcon /></a>}
+    </footer>
+  </section>;
 }
 
 export default function WorkshopWorld({ filters, onChange, searchQuery, darkMode, onThemeChange }) {
@@ -72,7 +117,8 @@ export default function WorkshopWorld({ filters, onChange, searchQuery, darkMode
   }, [darkMode]);
   useEffect(() => { engine.current?.setService(filters.service); }, [filters.service, darkMode]);
   useEffect(() => { engine.current?.pause(directory || Boolean(selected) || Boolean(closedShop)); }, [directory, selected, closedShop, darkMode]);
-  useEffect(() => { if (selected || closedShop) detailHeading.current?.focus({ preventScroll: true }); }, [selected, closedShop]);
+  useEffect(() => { engine.current?.viewComputer(selected?.id); }, [selected, darkMode]);
+  useEffect(() => { if (closedShop) detailHeading.current?.focus({ preventScroll: true }); }, [closedShop]);
   useEffect(() => { if (directory) directoryHeading.current?.focus({ preventScroll: true }); }, [directory, directoryMode]);
   const set = (patch, options) => onChange({ ...filters, ...patch }, options);
   const visit = id => {
@@ -102,9 +148,9 @@ export default function WorkshopWorld({ filters, onChange, searchQuery, darkMode
 
   return <main className="workshops-page workshop-world walking-world" data-theme={darkMode ? 'dark' : 'light'} aria-label="Walkable workshop world" onKeyDown={event => { if (event.key === 'Escape') closePanel(); }}>
     <header className="world-topbar"><h1><StorefrontIcon size={22} /> Workshop world</h1><div className="world-top-actions"><button type="button" className="workshop-button secondary" onClick={showStreets} aria-expanded={directory && directoryMode === 'streets'}><CompassIcon size={17} /><span>Streets</span></button><button type="button" className="workshop-button secondary" onClick={toggleDirectory} aria-expanded={directory && directoryMode === 'shops'}><MagnifyingGlassIcon size={17} /><span>{service ? 'Workshops' : 'Find a shop'}</span></button><button type="button" className="workshop-button secondary" onClick={() => set({ mode: 'catalog' }, { navigate: true })}><ArrowLeftIcon size={16} /><span>Card view</span></button><button type="button" className="workshop-theme" onClick={() => onThemeChange(!darkMode)} aria-label={`Switch to ${darkMode ? 'light' : 'dark'} theme`}>{darkMode ? <SunIcon size={19} /> : <MoonIcon size={19} />}</button></div></header>
-    <div className="world-viewport"><div ref={host} className="world-canvas" />
-      {!unavailable && <>
-        <div className="world-location"><span style={activeStreet ? { borderColor: activeStreet.color } : undefined}>{service ? 'INSIDE THE SERVER SHOP' : 'CATEGORY STREET'}</span><h2>{service?.name || status.location}</h2><p>{service ? `${stock.length} workshops · ${activeStreet?.name || ''}` : activeStreet ? `${activeStreet.shopCount} services · ${activeStreet.openCount} open shops · Walk right in.` : 'Pick a category in Streets to start exploring.'}</p></div>
+    <div className="world-viewport"><div ref={host} className="world-canvas" inert={Boolean(selected)} />
+      {!unavailable && !selected && <>
+        <div className="world-location"><span style={activeStreet ? { borderColor: activeStreet.color } : undefined}>{service ? 'WORKSHOP ARCADE' : 'CLOUD CARNIVAL'}</span><h2>{service?.name || status.location}</h2><p>{service ? `${stock.length} workshops · ${activeStreet?.name || ''}` : activeStreet ? `${activeStreet.shopCount} services · ${activeStreet.openCount} open shops · Walk right in.` : 'Pick a category in Streets to start exploring.'}</p></div>
         <div className="world-crosshair" aria-hidden="true" /><MiniMap position={status.position} inside={Boolean(service)} guide={helper} />
         {!service && <aside className={`world-kiro ${helper?.destination ? 'is-guiding' : ''}`} aria-label="Kiro guide" data-mode={helper?.mode || 'roaming'} data-waiting={helper?.waiting || false}>
           <button type="button" className="world-call-kiro" aria-label="Call Kiro" onClick={summonKiro}><img decoding="async" loading="lazy" src="/aws-service-icons/kiro.svg" alt="" width="32" height="32" /><span><strong>{helper?.destination ? 'Kiro is your guide' : 'Call Kiro'}</strong><small>{helper?.destination ? 'Choose another service' : 'Come here & help me explore'}</small></span></button>
@@ -118,11 +164,11 @@ export default function WorkshopWorld({ filters, onChange, searchQuery, darkMode
         {service && <button type="button" className="world-exit" onClick={leave}><DoorOpenIcon size={17} /> Exit shop</button>}
         <button type="button" className="world-home" aria-label="Return to world entrance" onClick={() => engine.current?.home()}><CompassIcon size={19} /></button>
       </>}
-      {unavailable && <div className="world-unavailable" role="status"><CubeIcon size={38} /><h2>3D is unavailable in this browser</h2><p>You can still browse every service and workshop in the directory.</p><button type="button" className="workshop-button" onClick={() => setDirectory(true)}><ListIcon /> Open directory</button></div>}
-      {(directory || selected || closedShop) && <div className="world-panel" role="region" aria-label={selected ? 'Workshop details' : closedShop ? 'Closed shop' : directoryMode === 'guide' ? 'Kiro service guide' : directoryMode === 'streets' ? 'Category streets' : 'World directory'}>
-        <div className="world-panel-top"><span>{selected ? 'WORKSHOP ITEM' : closedShop ? 'SHOP CLOSED' : directoryMode === 'guide' ? 'KIRO · YOUR STREET GUIDE' : directoryMode === 'streets' ? 'EXPLORE BY CATEGORY' : service ? 'IN THIS SHOP' : 'SERVICE DIRECTORY'}</span><button type="button" aria-label="Close panel" onClick={closePanel}><XIcon size={21} /></button></div>
-        {selected ? <article className="workshop-world-detail"><h2 ref={detailHeading} tabIndex={-1}>{selected.title}</h2><div className="workshop-world-item-meta"><span>{selected.level ? `${selected.level} · ${WORKSHOP_LEVELS[selected.level]}` : 'Self-paced'}</span><span>{selected.durationHours ? `${selected.durationHours} hours` : 'Duration not listed'}</span>{selected.sandboxAvailable && <span>Sandbox available</span>}</div><p>{selected.description}</p><small>{selected.languages.map(languageName).join(', ')}</small><a className="workshop-button" href={selected.url} target="_blank" rel="noopener noreferrer">Open workshop <ArrowSquareOutIcon size={17} /></a><small>Opens the AWS workshop in a new tab.</small><button type="button" className="world-text-button" onClick={closePanel}>Keep exploring the shop</button></article>
-          : closedShop ? <article className="workshop-world-detail"><Icon service={closedShop} /><h2 ref={detailHeading} tabIndex={-1}>{closedShop.name}</h2><p>This shop is closed because no workshops are listed in the current catalog. This does not mean the AWS service is closed.</p><button type="button" className="workshop-button" onClick={closePanel}>Keep walking</button></article>
+      {unavailable && !selected && <div className="world-unavailable" role="status"><CubeIcon size={38} /><h2>3D is unavailable in this browser</h2><p>You can still browse every service and workshop in the directory.</p><button type="button" className="workshop-button" onClick={() => setDirectory(true)}><ListIcon /> Open directory</button></div>}
+      {selected && <WorkshopComputer key={selected.id} item={selected} close={closePanel} />}
+      {(directory || closedShop) && <div className="world-panel" role="region" aria-label={closedShop ? 'Closed shop' : directoryMode === 'guide' ? 'Kiro service guide' : directoryMode === 'streets' ? 'Category streets' : 'World directory'}>
+        <div className="world-panel-top"><span>{closedShop ? 'SHOP CLOSED' : directoryMode === 'guide' ? 'KIRO · YOUR STREET GUIDE' : directoryMode === 'streets' ? 'EXPLORE BY CATEGORY' : service ? 'IN THIS SHOP' : 'SERVICE DIRECTORY'}</span><button type="button" aria-label="Close panel" onClick={closePanel}><XIcon size={21} /></button></div>
+        {closedShop ? <article className="workshop-world-detail"><Icon service={closedShop} /><h2 ref={detailHeading} tabIndex={-1}>{closedShop.name}</h2><p>This shop is closed because no workshops are listed in the current catalog. This does not mean the AWS service is closed.</p><button type="button" className="workshop-button" onClick={closePanel}>Keep walking</button></article>
           : directoryMode === 'guide' ? <><div className="world-kiro-intro"><img decoding="async" loading="lazy" src="/aws-service-icons/kiro.svg" alt="Kiro" width="48" height="48" /><h2 ref={directoryHeading} tabIndex={-1}>Where shall we go?</h2></div><p className="world-panel-note">Choose a service. I’ll lead you along a purple floor trail and wait if you fall behind. Use the walking controls to follow me.</p><div className="workshop-search"><MagnifyingGlassIcon size={18} /><input aria-label="Find a service for Kiro" placeholder="Find a service…" value={guideSearch} onChange={event => { setGuideSearch(event.target.value); setGuideLimit(30); }} /></div><label className="workshop-select"><span>Category</span><select aria-label="Kiro service category" value={guideCategory} onChange={event => { setGuideCategory(event.target.value); setGuideLimit(30); }}><option value="">All categories</option>{CATEGORIES.map(category => <option key={category}>{category}</option>)}</select></label><div className="world-directory-items">{guideServices.slice(0, guideLimit).map(shop => <button type="button" key={shop.id} data-guide-service={shop.id} onClick={() => guideTo(shop.id)}><Icon service={shop} /><span><strong>{shop.name}</strong><small>{ADDRESSES.find(address => address.id === shop.id).streetName} · {COUNTS.get(shop.id) ? `${COUNTS.get(shop.id)} workshops` : 'Closed · No workshops yet'}</small></span><ArrowRightIcon /></button>)}</div>{!guideServices.length && <p className="world-panel-note">No services match. Try a different name or category.</p>}{guideServices.length > guideLimit && <button type="button" className="workshop-button secondary" onClick={() => setGuideLimit(value => value + 30)}>Show more services</button>}</>
           : directoryMode === 'streets' ? <><h2 ref={directoryHeading} tabIndex={-1}>Choose a street</h2><p className="world-panel-note">Each category has its own street. Jump there, then walk into a service shop.</p><div className="world-street-list">{STREETS.map(street => <button type="button" key={street.id} data-street={street.id} aria-label={`Visit ${street.name}`} onClick={() => visitStreet(street.id)} style={{ '--street-color': street.color }}><span className="world-street-marker"><CompassIcon size={20} /></span><span><strong>{street.name}</strong><small>{street.category}</small><span>{street.shopCount} services · {street.openCount ? `${street.openCount} open shops` : 'No workshops yet'}{activeStreet?.id === street.id ? ' · You are here' : ''}</span></span><ArrowRightIcon size={16} /></button>)}</div><p className="world-panel-note">Each service has one shop on its primary category street. The shop directory also finds services listed in other categories.</p></>
           : <><h2 ref={directoryHeading} tabIndex={-1}>{service ? service.name : 'Where do you want to go?'}</h2>
